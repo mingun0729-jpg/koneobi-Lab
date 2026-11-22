@@ -1,0 +1,25 @@
+{
+  "name": "커너비 Lab · 전기전자 실습 예습",
+  "short_name": "커너비 Lab",
+  "description": "전기전자공학과 1학년 실습(교류회로·디지털 논리회로·PLC·전기기능사 실기·전자기학) 예습·복습 앱",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0b7a70",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
