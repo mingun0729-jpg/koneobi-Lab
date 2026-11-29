@@ -12961,6 +12961,11 @@ function stageTabs(tabs, panes, cls){
 /* ---------- 입력 읽기: 빈칸, 숫자 아님, 단위를 붙임, 범위 밖을 나눠서 알려요 ---------- */
 const normU = t => String(t || '').replace(/\s+/g, '').replace(/μ/g, 'µ').replace(/ohm|옴/gi, 'Ω');
 const NONNEG = /^(p|n|µ|μ|m|k|M)?(Ω|Hz|s|F|H)$|^Vpp$|\/div$|^칸$|^%$|^배$/;
+const SI_POWER = {p:-12, n:-9, u:-6, 'µ':-6, m:-3, '':0, k:3, K:3, M:6, G:9};
+function splitUnit(unit){
+  const parts = /^([pnuµmkKMG]?)(Vpp|Hz|Ω|V|A|s|F|H|W|J|C)(\/(?:div|m))?$/.exec(unit);
+  return parts && {quantity:parts[2] + (parts[3] || ''), power:SI_POWER[parts[1]]};
+}
 function readNum(raw, unit, o = {}){
   const t0 = String(raw ?? '').trim();
   if(!t0) return {ok:false, why:'empty', msg:'아직 입력하지 않았어요.'};
@@ -12968,10 +12973,15 @@ function readNum(raw, unit, o = {}){
   if(/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?(\D|$)/.test(t)) t = t.replace(/,(?=\d{3})/g, ''); else t = t.replace(/^([+-]?\d+),(\d+)/, '$1.$2');
   const m = /^([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s*(.*)$/.exec(t);
   if(!m) return {ok:false, why:'nan', msg:`「${t0}」은(는) 숫자로 읽을 수 없어요. 숫자만 써요.`};
-  const v = parseFloat(m[1]), rest = normU(m[2]), U = normU(unit);
+  let v = parseFloat(m[1]);
+  const rest = normU(m[2]), U = normU(unit);
   if(rest && !(U && rest === U)){
-    if(/^(p|n|µ|u|m|k|K|M|G)?(Ω|V|Vpp|A|Hz|s|F|H|W|J|C|°|%)?$/.test(rest)) return {ok:false, why:'unit', msg:`숫자 뒤에 「${m[2].trim()}」을(를) 붙였어요. 칸 옆 단위(${unit || '없음'})에 맞춰 바꾼 숫자만 써요.`};
-    return {ok:false, why:'nan', msg:`「${t0}」은(는) 숫자로 읽을 수 없어요. 숫자만 써요.`};
+    const from = splitUnit(rest), to = splitUnit(U);
+    if(from && to && from.quantity === to.quantity){
+      v *= 10 ** (from.power - to.power);
+    }else{
+      return {ok:false, why:'unit', msg:U ? `이 칸은 ${unit} 단위예요. 입력한 단위 「${m[2].trim()}」를 확인해 주세요.` : '이 칸에는 단위 없이 숫자를 입력해 주세요.'};
+    }
   }
   if(!isFinite(v) || Math.abs(v) > 1e15) return {ok:false, why:'range', msg:'값이 너무 커요. 단위를 다시 확인해요.'};
   if(o.nonneg && v < 0) return {ok:false, why:'range', msg:`${unit} 값은 음수가 될 수 없어요.`};
@@ -13031,7 +13041,7 @@ const S3HINT = {
   small:'파형이 너무 작으면 칸 수를 셀 수 없어요. V/div를 줄여 세로 2~8칸에 들어오게 해요.',
   clip:'파형이 화면을 넘치면 꼭짓점이 안 보여요. V/div를 키워 꼭짓점이 화면 안에 들어오게 해요.',
   noread:'위 꼭짓점과 아래 꼭짓점 사이 세로 칸 수를 세요. 작은 눈금 하나는 0.2칸이에요. 칸 수 × V/div = Vpp예요.',
-  badread:'숫자만 입력해요. 단위 V는 칸 옆에 이미 있어요.',
+  badread:'전압을 입력해요. 0.5 또는 500 mV처럼 적을 수 있어요.',
   read:'위 꼭짓점과 아래 꼭짓점 사이 세로 칸 수를 다시 세요. 작은 눈금 하나는 0.2칸이에요. 칸 수 × 지금의 V/div = Vpp예요.',
   stale:'배율을 맞추면 화면 아래 V/div 표시가 바뀌어요(예: 200 mV → 2 V). 파형 높이 칸 수는 그대로여도 곱하는 값이 달라졌어요. 바뀐 V/div로 다시 곱해요.',
   ok:'이미 통과했어요. 실제 장비 단계에서 같은 현상을 확인해요.'
@@ -13113,7 +13123,7 @@ const CHECK = {
 };
 
 /* ---------- 화면 ---------- */
-const APP_VER = 70;
+const APP_VER = 71;
 /* 자동 화면 확인을 실제로 돌린 버전과 실습 수. 돌리지 않은 버전에서는 소개에 확인했다고 적지 않아요 */
 const CHECKED = {ver:57, n:178};
 const View = $('#view');
@@ -13163,10 +13173,29 @@ const OPT_IDS = new Set(['p-c', 'e-cform', 'e-piezo', 'e-rote', 'e-maxw']);
 const isOpt = m => !!m && (!!m.concept || OPT_IDS.has(m.id));
 const isPractice = m => !!m && !m.ai && !isOpt(m);
 const labShort = id => labOf(id).short || labOf(id).name;
+function missionMatches(m, words){
+  const key = [labShort(m.lab), m.title, m.tag || ''].join(' ').toLowerCase();
+  return words.every(word => key.includes(word));
+}
+function missionSearch(){
+  const list = h('ul', {class:'reclist', hidden:true});
+  const status = h('small', {role:'status'});
+  const field = h('input', {id:'missionQuery', class:'inp', type:'search', placeholder:'예: 시정수, 직렬공진', oninput:draw});
+  function draw(){
+    const query = field.value.trim().toLowerCase();
+    const words = query.split(/\s+/);
+    const hits = query ? MISSIONS.filter(m => !m.ai && labOf(m.lab) && missionMatches(m, words)) : [];
+    list.replaceChildren(...hits.map(m => h('li', null, h('a', {href:'#m-' + m.id}, h('span', {class:'mb'}, h('b', null, m.title), h('small', null, labShort(m.lab)))))));
+    list.hidden = hits.length === 0;
+    status.textContent = !query ? '' : hits.length ? hits.length + '개 실습' : '일치하는 실습이 없어요. 과목명이나 다른 실습어로 찾아보세요.';
+  }
+  return h('section', {class:'tabsec'}, h('label', {class:'hsh', for:'missionQuery'}, '실습 검색'), field, status, list);
+}
 function home(){
   const q = lastVisit();
   View.replaceChildren(...[
     h('h1', {class:'vh'}, '커너비 Lab 홈'),
+    missionSearch(),
     h('nav', {class:'hsub', 'aria-label':'과목 고르기'}, ...HOME_ORDER.filter(labOf).map(id => h('a', {class:'hcard', href:'#lab-' + id, 'data-lab':id}, homeIco(id), h('span', {class:'hl'}, h('b', null, labShort(id)), h('span', {class:'hgo', html:CHEV}))))),
     q ? h('section', {class:'hrecent', 'aria-labelledby':'hrecH'}, h('h2', {class:'hsh', id:'hrecH'}, '최근 실습'),
       h('div', {class:'hrow'}, homeIco(q.m.lab), h('b', {class:'hrname'}, labShort(q.m.lab) + ' · ' + q.m.title), h('a', {class:'hcont', id:'contGo', href:q.href, 'aria-label':q.m.title + ' 이어하기'}, '이어하기', h('span', {html:ARROW})))) : null,
@@ -13386,8 +13415,8 @@ function progressBox(){
   const allR = MISSIONS.map(m => [m, Store.d.m[m.id]]).filter(q => q[1]), rs = allR.filter(q => isPractice(q[0])), mineR = allR.filter(q => q[0].ai), optR = allR.filter(q => !q[0].ai && isOpt(q[0]));
   if(!allR.length) return null;
   const n = f => rs.filter(([m, r]) => f(m, r)).length, sum = k => rs.reduce((a, [, r]) => a + (+r[k] || 0), 0), kd = (m, r) => simKind(m, r);
-  const typed = r => r.bench && r.bench.val && Object.values(r.bench.val).some(v => readNum(v).ok);
-  const cells = [['과정 열람', n((m, r) => kd(m, r) === 'view' || kd(m, r) === 'self'), '앱이 채점하지 않음'], ['개념·계산 문제 정답', n((m, r) => calcDone(r)), '앱이 채점 · 풀이 보기 전에 맞힌 것'], ['회로·측정 자동 채점 통과', n((m, r) => kd(m, r) === 'auto'), '앱이 채점'], ['실습실 수행 직접 체크', n((m, r) => r.bench && r.bench.done), '본인 체크'], ['실측값 직접 입력', n((m, r) => typed(r)), '본인 입력']];
+  const typed = (m, r) => (m.bench?.fields || []).some(f => readNum(r.bench?.val?.[f.k], f.unit).ok);
+  const cells = [['과정 열람', n((m, r) => kd(m, r) === 'view' || kd(m, r) === 'self'), '앱이 채점하지 않음'], ['개념·계산 문제 정답', n((m, r) => calcDone(r)), '앱이 채점 · 풀이 보기 전에 맞힌 것'], ['회로·측정 자동 채점 통과', n((m, r) => kd(m, r) === 'auto'), '앱이 채점'], ['실습실 수행 직접 체크', n((m, r) => r.bench && r.bench.done), '본인 체크'], ['실측값 직접 입력', n((m, r) => typed(m, r)), '본인 입력']];
   const legacy = n((m, r) => kd(m, r) === 'legacy'), shown = n((m, r) => r.shown && !calcDone(r));
   return h('section', {class:'prog', 'aria-label':'학습 기록'}, h('h2', {class:'sh'}, '내 학습 기록'), h('p', {class:'snote'}, '숫자는 과제 수예요. 같은 과제를 여러 번 통과해도 1개로 세요.'),
     h('dl', {class:'progl'}, ...cells.map(([t, v, s]) => h('div', {'data-k':t}, h('dt', null, t, h('small', null, s)), h('dd', null, String(v))))),
