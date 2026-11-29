@@ -1095,6 +1095,18 @@ body[data-tab] .urow,body[data-tab] .units[data-wide="1"] .udetail,body[data-tab
 @media (min-width:760px){.pwb-r{top:66px;z-index:15}}
 @media (min-width:1000px){.dbside{top:66px;max-height:calc(100vh - 76px)}}
 @media (min-width:1000px) and (min-height:640px){.emrview{top:66px}}
+/* v71: PLC 9~11장 — 값(워드) 타임차트 줄, 비교 접점, 응용 명령 상자, 포인터, FND·디지털 스위치, 인수 입력 */
+.tq .q-w{fill:#f2f5fa;stroke:var(--ink);stroke-width:1.3}.tq .q-w.y{fill:#1f6fd11c;stroke:#1f6fd1}.tq .q-wt{font:600 10.5px var(--f-mono);fill:var(--ink);text-anchor:middle}
+.lad .ct.k-q .qb{fill:#fff8e6;stroke:#a87700;stroke-width:1.6}.lad .ct.k-q .qt{font:600 11px var(--f-mono);fill:var(--ink);text-anchor:middle}.lad .ct.k-q.live .qb{fill:#17744a22;stroke:#17744a}
+.lad .cl.ap rect:not(.hit):not(.tp){fill:#f3f6fb}.lad .cl.ap.live rect:not(.hit):not(.tp){fill:#ff5a4a33}.lad .ptr{font:700 11px var(--f-mono);fill:#a85a00;text-anchor:end}
+.pkinds.five{grid-template-columns:repeat(5,minmax(0,1fr))}.pkinds.seven{grid-template-columns:repeat(4,minmax(0,1fr))}.pkinds.apps{grid-template-columns:repeat(auto-fill,minmax(60px,1fr))}.pkinds.apps small{font-size:10px}
+@media (min-width:520px){.pkinds.seven{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.pcmp,.papp{display:grid;gap:8px}.opdw{display:grid;gap:4px;flex:1;min-width:0}.opd{width:140px;max-width:100%;font-family:var(--f-mono);text-transform:uppercase}.chips{display:flex;flex-wrap:wrap;gap:4px}.chips button{min-height:34px;padding:2px 8px;border:1px solid var(--line);background:var(--panel);font:600 12px var(--f-mono);color:var(--ink);cursor:pointer;border-radius:6px}.perr{color:#b3261e;font-size:13px;margin:0}.perr:empty{display:none}
+.fnd{display:grid;justify-items:center;gap:2px}.fnd .fd{font:700 30px/1 var(--f-mono);letter-spacing:4px;background:#1d1f22;color:#ff5a3d;padding:6px 10px;border-radius:6px;min-width:64px;text-align:center}.fnd small{font-size:10.5px;color:var(--ink2)}
+.dsw{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.dsw .dg{display:grid;justify-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:2px}.dsw .dg b{font:700 22px var(--f-mono);min-width:26px;text-align:center}.dsw .dg button{min-width:42px;min-height:32px;border:0;background:transparent;cursor:pointer;font-size:13px;color:var(--accent)}.dsw small{font-size:10.5px;color:var(--ink2);width:100%}
+.tcv .dmon{color:#1f4fd1}
+/* v73: PLC 다른 정답 예 */
+.pans .palt{border:1px solid var(--line);background:var(--panel);padding:0 10px;margin-top:6px}.pans .palt[open]{padding-bottom:8px}.pans .palt summary{font-weight:600}.pans>h3.sh{margin-top:14px}
 </style>
 <div class="app">
   <header class="top"><a id="homeLink" class="brand" href="#home">커너비 Lab</a><span class="ycmark" id="ycMark"></span><span class="maker">학생 제작</span><span id="saveSt" class="savest" role="status"></span></header>
@@ -1482,7 +1494,9 @@ function digSolve(board, mem){
 return {COLS, tieOf, tieLabel, UF, wireNets, BAND, BANDC, bands, fmtR, fmtC, fmtL, capCode, si, buildAC, resp, tauOf, coilR, RS, probeState, direct, H, synth, stats, M, acDiag, partName, IC, icPin, pinAt, pinRole, digSolve, harm};
 })();
 
-/* MELSEC 래더 연습실의 실행·채점 코어를 그대로 가져왔어요 */
+/* MELSEC 래더 연습실의 실행·채점 코어를 그대로 가져왔어요
+   v71: 교재 9~11장 — 데이터 레지스터 D, 상수 K·H, 자릿수 지정(K2Y20 등), 비교 접점(LD= 등), 응용 명령(MOV·BMOV·FMOV·DMOV·BIN·BCD·+·-·*·/·INC·DEC, P 붙이면 펄스),
+   마스터 컨트롤 MC·MCR, 점프 CJ·SCJ와 포인터 P. 비트만 쓰는 예전 회로는 예전과 같은 결과가 나와요 */
 const PLC = (function(){
 'use strict';
 const SCAN = 1; // ms (1스캔 = 1ms)
@@ -1490,11 +1504,21 @@ const KIND = {LD:'a',LDI:'b',LDP:'p',LDF:'f',AND:'a',ANI:'b',ANDP:'p',ANDF:'f',O
 const OUTS = new Set(['OUT','SET','RST','PLS','PLF']);
 const NOARG = new Set(['ANB','ORB','MPS','MRD','MPP','END','NOP']);
 const has = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
-const isLd = op => has(KIND,op) && op.startsWith('LD');
-const isAnd = op => has(KIND,op) && op.startsWith('AN');
-const isOr = op => has(KIND,op) && op.startsWith('OR');
+const CMPF = {'=':(a,b) => a === b, '<>':(a,b) => a !== b, '>':(a,b) => a > b, '<':(a,b) => a < b, '>=':(a,b) => a >= b, '<=':(a,b) => a <= b};
+const cmpOf = op => { const m = /^(LD|AND|OR)(<>|>=|<=|=|>|<)$/.exec(op || ''); return m ? {pos:m[1], c:m[2]} : null; };
+const isLd = op => (has(KIND,op) && op.startsWith('LD')) || /^LD(<>|>=|<=|=|>|<)$/.test(op);
+const isAnd = op => (has(KIND,op) && op.startsWith('AN')) || /^AND(<>|>=|<=|=|>|<)$/.test(op);
+const isOr = op => (has(KIND,op) && op.startsWith('OR')) || /^OR(<>|>=|<=|=|>|<)$/.test(op);
+/* 응용 명령 인수 역할: s 읽기(K·H·D·KnX/Y/M·T/C 현재값) / d 쓰기(D·KnY·KnM) / D 데이터 레지스터만 / n 개수(K) / N 네스팅 / b 비트(Y·M) / P 포인터 */
+const APPS = {MOV:[['s','d']], DMOV:[['s','D']], BMOV:[['D','D','n']], FMOV:[['s','D','n']], BIN:[['s','d']], BCD:[['s','d']],
+  '+':[['s','d'],['s','s','d']], '-':[['s','d'],['s','s','d']], '*':[['s','s','D']], '/':[['s','s','D']], INC:[['d']], DEC:[['d']],
+  MC:[['N','b']], CJ:[['P']], SCJ:[['P']]};
+const NOPULSE = new Set(['MC','CJ','SCJ']);
+const appOf = op => { if(has(APPS, op)) return {base:op, pulse:false}; if(op && op.length > 1 && op.endsWith('P') && has(APPS, op.slice(0, -1)) && !NOPULSE.has(op.slice(0, -1))) return {base:op.slice(0, -1), pulse:true}; return null; };
+const APP_NAME = {MOV:'데이터 전송', DMOV:'32비트 전송', BMOV:'블록 전송', FMOV:'같은 값 채우기', BIN:'BCD → BIN 변환', BCD:'BIN → BCD 변환', '+':'덧셈', '-':'뺄셈', '*':'곱셈', '/':'나눗셈', INC:'1 더하기', DEC:'1 빼기', MC:'마스터 컨트롤 시작', MCR:'마스터 컨트롤 끝', CJ:'바로 점프', SCJ:'한 스캔 뒤 점프'};
 const SM_DESC = {400:'항상 ON',401:'항상 OFF',402:'RUN 후 1스캔 ON',403:'RUN 후 1스캔 OFF',409:'0.01초 클럭',410:'0.1초 클럭',411:'0.2초 클럭',412:'1초 클럭',413:'2초 클럭'};
 const SM_PERIOD = {410:100, 411:200, 412:1000, 413:2000};
+const i16 = v => { v = Math.trunc(v) & 0xFFFF; return v > 0x7FFF ? v - 0x10000 : v; };
 
 function parseDev(tok){
   const m = /^(SM|[XYMTC])([0-9A-F]+)$/.exec(tok || '');
@@ -1504,14 +1528,36 @@ function parseDev(tok){
   if(!/^\d+$/.test(m[2])) return null;
   const n = parseInt(m[2],10); return {p, n, name: p + n};
 }
+/* 워드 인수(오퍼랜드) 읽기. s = 화면에 쓰는 글자 */
+function parseOpd(tok){
+  tok = String(tok || '').toUpperCase().trim(); let m;
+  if((m = /^K(-?\d+)$/.exec(tok))) return {t:'k', v:parseInt(m[1], 10), s:'K' + parseInt(m[1], 10)};
+  if((m = /^H([0-9A-F]{1,8})$/.exec(tok))) return {t:'k', v:parseInt(m[1], 16), s:'H' + m[1], hex:true};
+  if((m = /^D(\d+)$/.exec(tok))) return {t:'d', n:parseInt(m[1], 10), s:'D' + parseInt(m[1], 10)};
+  if((m = /^K([1-8])([XYM])([0-9A-F]+)$/.exec(tok))){
+    const k = +m[1], p = m[2], hex = p !== 'M';
+    if(!hex && !/^\d+$/.test(m[3])) return null;
+    const n0 = parseInt(m[3], hex ? 16 : 10), names = Array.from({length:k*4}, (_, j) => p + (hex ? (n0 + j).toString(16).toUpperCase() : String(n0 + j)));
+    return {t:'kn', k, p, n0, names, s:`K${k}${p}${hex ? n0.toString(16).toUpperCase() : n0}`};
+  }
+  if((m = /^([TC])(\d+)$/.exec(tok))) return {t:'tc', p:m[1], n:+m[2], name:m[1] + (+m[2]), s:m[1] + (+m[2])};
+  if((m = /^N(\d+)$/.exec(tok)) && +m[1] <= 14) return {t:'N', n:+m[1], s:'N' + (+m[1])};
+  if((m = /^P(\d+)$/.exec(tok))) return {t:'P', n:+m[1], s:'P' + (+m[1])};
+  const d = parseDev(tok); if(d && (d.p === 'Y' || d.p === 'M')) return {t:'b', dev:d, s:d.name};
+  return null;
+}
+const ROLE_OK = {s:o => ['k','d','kn','tc'].includes(o.t), d:o => o.t === 'd' || (o.t === 'kn' && o.p !== 'X'), D:o => o.t === 'd', n:o => o.t === 'k' && o.v > 0 && o.v <= 512, N:o => o.t === 'N', b:o => o.t === 'b', P:o => o.t === 'P'};
+const ROLE_MSG = {s:'K·H 상수, D, K2X0 같은 자릿수 지정, T·C 현재값', d:'D나 K2Y20·K4M0 같은 자릿수 지정(입력 X에는 쓸 수 없어요)', D:'데이터 레지스터 D', n:'개수 K1~K512', N:'네스팅 N0~N14', b:'출력 Y나 내부 릴레이 M', P:'포인터 P0, P1 …'};
 function pfx(name){ return name.startsWith('SM') ? 'SM' : name[0]; }
 function devSort(a, b){
-  const o = ['X','Y','M','SM','T','C'], fa = pfx(a), fb = pfx(b);
+  const o = ['X','Y','M','SM','T','C','D'], fa = pfx(a), fb = pfx(b);
   if(fa !== fb) return o.indexOf(fa) - o.indexOf(fb);
   const rx = (fa === 'X' || fa === 'Y') ? 16 : 10;
   return parseInt(a.slice(fa.length), rx) - parseInt(b.slice(fb.length), rx);
 }
-function stepsOf(op, dev){
+function stepsOf(x){
+  const op = x.op, dev = x.dev;
+  if(x.a) return 1 + x.a.length;
   if(op === 'OUT' && dev && (dev.p === 'T' || dev.p === 'C')) return 4;
   if(/^(LDP|LDF|ANDP|ANDF|ORP|ORF|PLS|PLF)$/.test(op)) return 2;
   if(op === 'RST' && dev && (dev.p === 'T' || dev.p === 'C')) return 2;
@@ -1521,7 +1567,8 @@ function stepsOf(op, dev){
 function compile(text){
   const lines = text.replace(/\r/g,'').split('\n');
   const ins = [], errors = [], warns = [], lineStep = new Array(lines.length).fill('');
-  let step = 0, ended = false, afterEnd = false;
+  let step = 0, ended = false, afterEnd = false, ptrNext = null, ptrLine = 0;
+  const ptr = {};
   for(let li = 0; li < lines.length; li++){
     const s = lines[li].replace(/(;|\/\/).*$/,'').trim();
     if(!s) continue;
@@ -1530,14 +1577,41 @@ function compile(text){
     const L = li + 1, op = toks[0];
     if(ended){ if(!afterEnd){ warns.push({line:L, msg:'END 뒤에 있는 명령어는 실행되지 않아요.'}); afterEnd = true; } continue; }
     const bad = msg => { errors.push({line:L, msg}); lineStep[li] = '!'; };
-    let dev = null, k = null;
+    /* 포인터(점프할 자리): 줄에 P0처럼 혼자 써요 */
+    if(/^P\d+$/.test(op) && toks.length === 1){
+      const nm = 'P' + parseInt(op.slice(1), 10);
+      if(has(ptr, nm) || ptrNext === nm){ bad(`포인터 ${nm}${joN(nm, '이', '가')} 두 번 나와요.`); continue; }
+      if(ptrNext){ bad('포인터 두 개를 연달아 쓸 수 없어요.'); continue; }
+      ptrNext = nm; ptrLine = L; lineStep[li] = nm; continue;
+    }
+    let dev = null, k = null, kd = null, a = null, cmp = null, ap = null;
+    const opds = (roles, nm) => {
+      const got = toks.slice(1);
+      const forms = Array.isArray(roles[0]) ? roles : [roles];
+      const form = forms.find(f => f.length === got.length);
+      if(!form){ bad(`${nm} 뒤에는 인수가 ${forms.map(f => f.length).join(' 또는 ')}개 필요해요. (예: ${nm} ${forms[0].map(r => ({s:'K10', d:'D0', D:'D0', n:'K5', N:'N0', b:'M100', P:'P0'})[r]).join(' ')})`); return null; }
+      const out = [];
+      for(let j = 0; j < form.length; j++){
+        const o = parseOpd(got[j]);
+        if(!o || !ROLE_OK[form[j]](o)){ bad(`${nm}의 ${j + 1}번째 인수 ‘${got[j]}’는 쓸 수 없어요. 여기에는 ${ROLE_MSG[form[j]]}를 써요.`); return null; }
+        out.push(o);
+      }
+      return out;
+    };
     if(has(KIND,op)){
       if(toks.length < 2){ bad(`${op} 뒤에 디바이스가 필요해요. (예: ${op} X0)`); continue; }
       dev = parseDev(toks[1]);
       if(!dev){ bad(`‘${toks[1]}’는 쓸 수 없는 디바이스예요. X·Y·M·T·C·SM 중에서 써 주세요.`); continue; }
       if(toks.length > 2){ bad(`${op}에는 디바이스를 하나만 써요.`); continue; }
+    } else if((cmp = cmpOf(op))){
+      a = opds(['s','s'], op); if(!a) continue;
     } else if(NOARG.has(op)){
       if(toks.length > 1){ bad(`${op}에는 디바이스를 쓰지 않아요.`); continue; }
+    } else if(op === 'MCR'){
+      a = opds(['N'], 'MCR'); if(!a) continue;
+    } else if((ap = appOf(op))){
+      a = opds(APPS[ap.base], op); if(!a) continue;
+      if(ap.base === 'MC') dev = a[1].dev;
     } else if(OUTS.has(op)){
       if(toks.length < 2){ bad(`${op} 뒤에 디바이스가 필요해요. (예: ${op} Y20)`); continue; }
       dev = parseDev(toks[1]);
@@ -1547,26 +1621,36 @@ function compile(text){
       const tc = dev.p === 'T' || dev.p === 'C';
       const what = dev.p === 'T' ? '타이머' : '카운터';
       if(op === 'OUT' && tc){
-        const m = /^K?(\d+)$/.exec(toks[2] || '');
-        if(!m){ bad(`${what}에는 설정값이 필요해요. (예: OUT ${dev.name} K${dev.p === 'T' ? 50 : 5})`); continue; }
-        k = parseInt(m[1],10);
-        if(k > 32767){ bad('설정값은 K32767까지 쓸 수 있어요.'); continue; }
-        if(toks.length > 3){ bad(`OUT ${dev.name} K${k} 뒤에는 더 쓰지 않아요.`); continue; }
+        const m = /^K?(\d+)$/.exec(toks[2] || ''), md = /^D\d+$/.test(toks[2] || '') ? parseOpd(toks[2]) : null;
+        if(!m && !md){ bad(`${what}에는 설정값이 필요해요. (예: OUT ${dev.name} K${dev.p === 'T' ? 50 : 5} 또는 OUT ${dev.name} D0)`); continue; }
+        if(m){ k = parseInt(m[1],10); if(k > 32767){ bad('설정값은 K32767까지 쓸 수 있어요.'); continue; } }
+        else kd = md;
+        if(toks.length > 3){ bad(`OUT ${dev.name} ${toks[2]} 뒤에는 더 쓰지 않아요.`); continue; }
       } else {
         if(tc && op !== 'RST'){ bad(`${what}는 OUT 또는 RST로만 써요.`); continue; }
         if(toks.length > 2){ bad(`${op} ${dev.name} 뒤에는 설정값을 쓰지 않아요.`); continue; }
       }
     } else { bad(`‘${op}’는 지원하지 않는 명령어예요.`); continue; }
     lineStep[li] = String(step);
-    ins.push({op, dev, k, line:L, step});
-    step += stepsOf(op, dev);
+    const x = {op, dev, k, line:L, step};
+    if(kd) x.kd = kd;
+    if(a) x.a = a;
+    if(cmp){ x.cmp = cmp.c; x.pos = cmp.pos; }
+    if(ap){ x.base = ap.base; x.pulse = ap.pulse; }
+    if(op === 'MCR') x.base = 'MCR';
+    if(ptrNext){ x.ptr = ptrNext; ptr[ptrNext] = ins.length; ptrNext = null; }
+    ins.push(x);
+    step += stepsOf(x);
     if(op === 'END') ended = true;
   }
   if(!ended){
     warns.push({line:0, msg:'END가 없어서 마지막 줄 다음에 END가 있다고 보고 실행해요.'});
-    ins.push({op:'END', dev:null, k:null, line:0, step}); step += 1;
+    const x = {op:'END', dev:null, k:null, line:0, step};
+    if(ptrNext){ x.ptr = ptrNext; ptr[ptrNext] = ins.length; ptrNext = null; }
+    ins.push(x); step += 1;
   }
-  const P = {ins, errors, warns, lineStep, steps:step, rungs:[], endIdx:-1};
+  for(const x of ins) if((x.base === 'CJ' || x.base === 'SCJ') && !has(ptr, x.a[0].s)) errors.push({line:x.line, msg:`${x.op} ${x.a[0].s}: 포인터 ${x.a[0].s}${joN(x.a[0].s, '이', '가')} 회로에 없어요. 점프할 줄 왼쪽에 ${x.a[0].s}를 붙여 주세요.`});
+  const P = {ins, errors, warns, lineStep, steps:step, rungs:[], endIdx:-1, ptr};
   if(errors.length) return P;
   const b = buildRungs(ins);
   if(b.error){ errors.push(b.error); return P; }
@@ -1588,7 +1672,7 @@ function buildRungs(ins){
       const op = ins[k].op;
       if(isLd(op)) d++;
       else if(op === 'ANB' || op === 'ORB'){ d--; if(d === 0) return true; }
-      else if(OUTS.has(op) || op === 'MPS' || op === 'END') return false;
+      else if(OUTS.has(op) || ins[k].base || op === 'MPS' || op === 'END') return false;
     }
     return false;
   };
@@ -1598,6 +1682,7 @@ function buildRungs(ins){
     rung.end = i; rungs.push(rung); rung = null; mode = 'idle'; bs = []; mps = []; cur = null;
     return null;
   };
+  const newRung = (i, x) => { rung = {start:i, step:x.step}; if(x.ptr) rung.ptr = x.ptr; };
   for(let i = 0; i < ins.length; i++){
     const x = ins[i], op = x.op, c = {t:'c', i};
     if(op === 'NOP') continue;
@@ -1606,9 +1691,16 @@ function buildRungs(ins){
       const r = finish(i); if(r) return r;
       endIdx = i; break;
     }
+    /* MCR은 접점 없이 모선에 바로 붙는 명령이라 혼자 한 줄이 돼요 */
+    if(op === 'MCR'){
+      if(mode === 'logic') return fail(rung.start, 'MCR 앞에서 회로에 출력이 없어요.');
+      const r = finish(i); if(r) return r;
+      newRung(i, x); rung.bare = true; rung.root = {expr:null, children:[{coil:i}]}; rung.end = i + 1; rungs.push(rung); rung = null; mode = 'idle';
+      continue;
+    }
     if(mode === 'idle'){
       if(!isLd(op)) return fail(i, `회로는 LD·LDI로 시작해야 해요. 여기서는 ${op}로 시작했어요.`);
-      rung = {start:i, step:x.step}; mode = 'logic'; bs = [c]; continue;
+      newRung(i, x); mode = 'logic'; bs = [c]; continue;
     }
     if(mode === 'logic'){
       if(isLd(op)){ bs.push(c); continue; }
@@ -1626,7 +1718,7 @@ function buildRungs(ins){
     if(isLd(op)){
       if(mps.length || lookBranch(i)){ cur.ps.push(c); continue; }
       const r = finish(i); if(r) return r;
-      rung = {start:i, step:x.step}; mode = 'logic'; bs = [c]; continue;
+      newRung(i, x); mode = 'logic'; bs = [c]; continue;
     }
     const ps = cur.ps;
     if(isAnd(op)){ if(!ps.length) ps.push(c); else ps[ps.length-1] = ser(ps[ps.length-1], c); continue; }
@@ -1661,23 +1753,47 @@ function buildRungs(ins){
 }
 
 function analyze(P){
-  const devs = {X:new Set(), Y:new Set(), M:new Set(), T:new Set(), C:new Set(), SM:new Set()};
+  const devs = {X:new Set(), Y:new Set(), M:new Set(), T:new Set(), C:new Set(), SM:new Set(), D:new Set()};
   const outLines = {}, drive = new Set(), useLine = {}, kOf = {};
+  const addD = (n, cnt) => { for(let k = 0; k < (cnt || 1); k++) devs.D.add('D' + (n + k)); };
+  const opdDevs = (o, write, line, cnt) => {
+    if(o.t === 'd') addD(o.n, cnt);
+    else if(o.t === 'kn') for(const nm of o.names){ devs[o.p].add(nm); if(write) drive.add(nm); else if(!has(useLine, nm)) useLine[nm] = line; }
+    else if(o.t === 'tc'){ devs[o.p].add(o.name); if(!write && !has(useLine, o.name)) useLine[o.name] = line; }
+    else if(o.t === 'b'){ devs[o.dev.p].add(o.dev.name); if(write) drive.add(o.dev.name); }
+  };
+  const mcOpen = {};
   for(const x of P.ins){
-    if(!x.dev) continue;
-    const d = x.dev; devs[d.p].add(d.name);
-    if(has(KIND,x.op) && !has(useLine,d.name)) useLine[d.name] = x.line;
-    if(x.op === 'OUT'){
-      (outLines[d.name] = outLines[d.name] || []).push(x.line); drive.add(d.name);
-      if(x.k != null && kOf[d.name] == null) kOf[d.name] = x.k;
+    if(x.dev){
+      const d = x.dev; devs[d.p].add(d.name);
+      if(has(KIND,x.op) && !has(useLine,d.name)) useLine[d.name] = x.line;
+      if(x.op === 'OUT'){
+        (outLines[d.name] = outLines[d.name] || []).push(x.line); drive.add(d.name);
+        if(x.k != null && kOf[d.name] == null) kOf[d.name] = x.k;
+      }
+      if(x.op === 'SET' || x.op === 'PLS' || x.op === 'PLF') drive.add(d.name);
     }
-    if(x.op === 'SET' || x.op === 'PLS' || x.op === 'PLF') drive.add(d.name);
+    if(x.kd) opdDevs(x.kd, false, x.line);
+    if(x.a){
+      const b = x.base;
+      if(x.cmp) x.a.forEach(o => opdDevs(o, false, x.line));
+      else if(b === 'MC'){ opdDevs(x.a[1], true, x.line); mcOpen[x.a[0].n] = x.line; }
+      else if(b === 'MCR'){ for(const k in mcOpen) if(+k >= x.a[0].n) delete mcOpen[k]; }
+      else if(b === 'BMOV'){ addD(x.a[0].n, x.a[2].v); addD(x.a[1].n, x.a[2].v); }
+      else if(b === 'FMOV'){ opdDevs(x.a[0], false, x.line); addD(x.a[1].n, x.a[2].v); }
+      else if(b === 'DMOV'){ opdDevs(x.a[0], false, x.line, 2); opdDevs(x.a[1], true, x.line, 2); }
+      else if(b === '*' || b === '/'){ opdDevs(x.a[0], false, x.line); opdDevs(x.a[1], false, x.line); opdDevs(x.a[2], true, x.line, 2); }
+      else if(b !== 'CJ' && b !== 'SCJ') x.a.forEach((o, j) => opdDevs(o, j === x.a.length - 1, x.line));
+    }
   }
+  for(const n in mcOpen) P.warns.push({line:mcOpen[n], msg:`MC N${n}를 닫는 MCR N${n}${joN('N' + n, '이', '가')} 없어서 END까지 마스터 컨트롤 구간이에요.`});
   for(const n in outLines){
     const ls = outLines[n];
     if(ls.length > 1) P.warns.push({line:ls[1], msg:`이중 코일: ${n} 코일이 ${ls.join(', ')}행에 있어요. 나중 줄의 결과만 남아요.`});
   }
-  for(const n of drive) if(/^[MTC]/.test(n) && !has(useLine,n))
+  /* MC의 M 비트와 자릿수 지정(K4M0 등)으로 쓴 M은 접점이 없어도 경고하지 않아요 */
+  const quiet = new Set(); for(const x of P.ins) if(x.a) x.a.forEach(o => { if(o.t === 'b' && x.base === 'MC') quiet.add(o.dev.name); if(o.t === 'kn') o.names.forEach(nm => quiet.add(nm)); });
+  for(const n of drive) if(/^[MTC]/.test(n) && !has(useLine,n) && !quiet.has(n))
     P.warns.push({line:outLines[n] ? outLines[n][0] : 0, msg:`${n}: 코일만 있고 접점으로 쓰는 곳이 없어요.`});
   for(const n in useLine) if(!/^(X|SM)/.test(n) && !drive.has(n))
     P.warns.push({line:useLine[n], msg:`${n}: 접점은 있지만 켜는 코일이 없어서 항상 OFF예요.`});
@@ -1692,7 +1808,7 @@ function analyze(P){
 }
 
 function newState(P){
-  const S = {t:0, scans:0, bits:{}, T:{}, C:{}, prev:[], cond:[], force:{}};
+  const S = {t:0, scans:0, bits:{}, T:{}, C:{}, D:{}, prev:[], cond:[], force:{}, err:null};
   for(const n of P.devs.T) S.T[n] = {cur:0, set:(P.kOf[n] || 0) * 100, coil:false, contact:false};
   for(const n of P.devs.C) S.C[n] = {cur:0, set:P.kOf[n] || 0, prev:false, contact:false};
   return S;
@@ -1703,6 +1819,40 @@ function getDev(S, name){
   if(p === 'T'){ const t = S.T[name]; return !!(t && t.contact); }
   if(p === 'C'){ const c = S.C[name]; return !!(c && c.contact); }
   return !!S.bits[name];
+}
+/* 워드 읽기·쓰기 */
+function rdw(S, o){
+  switch(o.t){
+    case 'k': return o.v;
+    case 'd': return S.D[o.n] || 0;
+    case 'kn': { let v = 0; for(let j = 0; j < o.names.length; j++) if(getDev(S, o.names[j])) v += 2 ** j; return o.k === 4 ? i16(v) : o.k > 4 ? v | 0 : v; }
+    case 'tc': if(o.p === 'T'){ const t = S.T[o.name]; return t ? Math.floor(t.cur / 100) : 0; } else { const c = S.C[o.name]; return c ? c.cur : 0; }
+  }
+  return 0;
+}
+function wrw(S, o, v){
+  if(o.t === 'd') S.D[o.n] = i16(v);
+  else if(o.t === 'kn'){ v = Math.trunc(v); for(let j = 0; j < o.names.length; j++) S.bits[o.names[j]] = !!(Math.floor((v < 0 ? v + 2 ** 32 : v) / 2 ** j) % 2); }
+}
+function rd32(S, o){ return o.t === 'd' ? (((S.D[o.n + 1] || 0) << 16) | ((S.D[o.n] || 0) & 0xFFFF)) : rdw(S, o); }
+function wr32(S, o, v){ v = Math.trunc(v) | 0; S.D[o.n] = i16(v & 0xFFFF); S.D[o.n + 1] = i16((v >>> 16) & 0xFFFF); }
+function bcdOf(v){ let r = 0; for(let k = 0; k < 4; k++) r += (Math.floor(v / 10 ** k) % 10) * 16 ** k; return r; }
+function runApp(S, x){
+  const a = x.a, R = o => rdw(S, o), W = (o, v) => wrw(S, o, v), err = m => { S.err = {line:x.line, msg:m, t:S.t}; };
+  switch(x.base){
+    case 'MOV': W(a[1], R(a[0])); break;
+    case 'DMOV': wr32(S, a[1], rd32(S, a[0])); break;
+    case 'BMOV': { const n = a[2].v, v = Array.from({length:n}, (_, k) => S.D[a[0].n + k] || 0); v.forEach((q, k) => { S.D[a[1].n + k] = q; }); break; }
+    case 'FMOV': { const q = i16(R(a[0])); for(let k = 0; k < a[2].v; k++) S.D[a[1].n + k] = q; break; }
+    case 'BIN': { const v = R(a[0]) & 0xFFFF; let r = 0; for(let k = 0; k < 4; k++){ const dg = Math.floor(v / 16 ** k) % 16; if(dg > 9) return err(`BIN: ${a[0].s} 값의 ${k + 1}번째 자리가 ${dg}라서 BCD가 아니에요. (연산 오류)`); r += dg * 10 ** k; } W(a[1], r); break; }
+    case 'BCD': { const v = R(a[0]); if(v < 0 || v > 9999) return err(`BCD: ${a[0].s} 값 ${v}${joN(String(v), '은', '는')} 0~9999 밖이라 바꿀 수 없어요. (연산 오류)`); W(a[1], bcdOf(v)); break; }
+    case '+': if(a.length === 2) W(a[1], R(a[1]) + R(a[0])); else W(a[2], R(a[0]) + R(a[1])); break;
+    case '-': if(a.length === 2) W(a[1], R(a[1]) - R(a[0])); else W(a[2], R(a[0]) - R(a[1])); break;
+    case '*': wr32(S, a[2], R(a[0]) * R(a[1])); break;
+    case '/': { const p = R(a[0]), q = R(a[1]); if(q === 0) return err(`/: ${a[1].s}${joN(a[1].s, '이', '가')} 0이라 나눌 수 없어요. (연산 오류)`); S.D[a[2].n] = i16(Math.trunc(p / q)); S.D[a[2].n + 1] = i16(p % q); break; }
+    case 'INC': W(a[0], R(a[0]) + 1); break;
+    case 'DEC': W(a[0], R(a[0]) - 1); break;
+  }
 }
 function smVal(n, S){
   if(n === 400) return true;
@@ -1716,17 +1866,26 @@ function edge(S, i, name, rise){
   const v = getDev(S,name), p = !!S.prev[i]; S.prev[i] = v;
   return rise ? (v && !p) : (!v && p);
 }
-// 한 스캔: 입력 갱신 → 0스텝부터 END까지 차례로 연산 (한 줄씩 실행에서도 같은 함수를 씀)
+// 한 스캔: 입력 갱신 → 0스텝부터 END까지 차례로 연산
 function scanBegin(P, S, readX){
   for(const x of P.devs.X) S.bits[x] = readX(x);
   for(const n of P.devs.SM) S.bits[n] = smVal(+n.slice(2), S);
 }
 function scanEnd(S){ S.t += SCAN; S.scans++; }
-// 명령 하나 실행. END면 true
+function newCtx(){
+  const bs = [], mps = [];
+  return {bs, mps, mc:[], mcOn:true, top: () => bs.length ? bs[bs.length-1] : false, setTop: v => { if(bs.length) bs[bs.length-1] = v; else bs.push(v); }};
+}
+// 명령 하나 실행 → 다음에 실행할 명령 번호 (END면 -1, 점프면 포인터 자리)
 function execIns(P, S, ctx, i){
-  const ins = P.ins, bs = ctx.bs, mps = ctx.mps, top = ctx.top, setTop = ctx.setTop;
+  const bs = ctx.bs, mps = ctx.mps, top = ctx.top, setTop = ctx.setTop;
   if(P.rungStart[i]){ bs.length = 0; mps.length = 0; }
-    const x = ins[i], d = x.dev;
+  const x = P.ins[i], d = x.dev;
+  if(x.cmp){
+    const r = CMPF[x.cmp](rdw(S, x.a[0]), rdw(S, x.a[1]));
+    if(x.pos === 'LD') bs.push(r); else if(x.pos === 'AND') setTop(top() && r); else setTop(top() || r);
+    return i + 1;
+  }
   switch(x.op){
     case 'LD':  bs.push(getDev(S,d.name)); break;
     case 'LDI': bs.push(!getDev(S,d.name)); break;
@@ -1746,22 +1905,22 @@ function execIns(P, S, ctx, i){
     case 'MRD': setTop(mps.length ? mps[mps.length-1] : false); break;
     case 'MPP': setTop(mps.length ? mps.pop() : false); break;
     case 'OUT': {
-      const c = top(); S.cond[i] = c;
+      const c = top() && ctx.mcOn; S.cond[i] = c;
       if(d.p === 'T'){
-        const t = S.T[d.name]; t.set = x.k * 100;
+        const t = S.T[d.name]; t.set = (x.kd ? rdw(S, x.kd) : x.k) * 100;
         // 코일이 켜진 스캔부터 1ms씩 셈 → K5(0.5초)는 정확히 500스캔 뒤 접점 ON
         if(c){ if(t.cur < t.set) t.cur = Math.min(t.cur + SCAN, t.set); t.coil = true; t.contact = t.cur >= t.set; }
         else { t.coil = false; t.cur = 0; t.contact = false; }
       } else if(d.p === 'C'){
-        const k = S.C[d.name]; k.set = x.k;
+        const k = S.C[d.name]; k.set = x.kd ? rdw(S, x.kd) : x.k;
         if(c && !k.prev && k.cur < k.set) k.cur++;
         k.prev = c; k.contact = k.cur >= k.set;
       } else S.bits[d.name] = c;
       break;
     }
-    case 'SET': { const c = top(); S.cond[i] = c; if(c) S.bits[d.name] = true; break; }
+    case 'SET': { const c = top() && ctx.mcOn; S.cond[i] = c; if(c) S.bits[d.name] = true; break; }
     case 'RST': {
-      const c = top(); S.cond[i] = c;
+      const c = top() && ctx.mcOn; S.cond[i] = c;
       if(c){
         if(d.p === 'T'){ const t = S.T[d.name]; t.cur = 0; t.contact = false; }
         // RST는 카운터 코일 기억도 지움 → 입력이 켜진 채로 리셋하면 풀리는 순간 다시 1로 셈 (교재 8장 133쪽)
@@ -1770,92 +1929,47 @@ function execIns(P, S, ctx, i){
       }
       break;
     }
-    case 'PLS': { const c = top(), p = !!S.prev[i]; S.prev[i] = c; S.cond[i] = c; S.bits[d.name] = c && !p; break; }
-    case 'PLF': { const c = top(), p = !!S.prev[i]; S.prev[i] = c; S.cond[i] = c; S.bits[d.name] = !c && p; break; }
-    case 'END': return true;
-  }
-  return false;
-}
-function newCtx(){
-  const bs = [], mps = [];
-  return {bs, mps, top: () => bs.length ? bs[bs.length-1] : false, setTop: v => { if(bs.length) bs[bs.length-1] = v; else bs.push(v); }};
-}
-// 한 줄씩 실행과 같은 경로로 한 스캔 (scan()과 결과가 같은지 시험에서 확인)
-function scanStepwise(P, S, readX){
-  scanBegin(P, S, readX);
-  const ctx = newCtx(), n = P.ins.length;
-  for(let i = 0; i < n; i++) if(execIns(P, S, ctx, i)) break;
-  scanEnd(S);
-}
-// 한 스캔(빠른 경로): 입력 갱신 → 0스텝부터 END까지 차례로 연산
-function scan(P, S, readX){
-  for(const x of P.devs.X) S.bits[x] = readX(x);
-  for(const n of P.devs.SM) S.bits[n] = smVal(+n.slice(2), S);
-  const ins = P.ins, bs = [], mps = [];
-  const top = () => bs.length ? bs[bs.length-1] : false;
-  const setTop = v => { if(bs.length) bs[bs.length-1] = v; else bs.push(v); };
-  for(let i = 0; i < ins.length; i++){
-    if(P.rungStart[i]){ bs.length = 0; mps.length = 0; }
-    const x = ins[i], d = x.dev;
-    switch(x.op){
-      case 'LD':  bs.push(getDev(S,d.name)); break;
-      case 'LDI': bs.push(!getDev(S,d.name)); break;
-      case 'LDP': bs.push(edge(S,i,d.name,true)); break;
-      case 'LDF': bs.push(edge(S,i,d.name,false)); break;
-      case 'AND': setTop(top() && getDev(S,d.name)); break;
-      case 'ANI': setTop(top() && !getDev(S,d.name)); break;
-      case 'ANDP': { const e = edge(S,i,d.name,true); setTop(top() && e); break; }
-      case 'ANDF': { const e = edge(S,i,d.name,false); setTop(top() && e); break; }
-      case 'OR':  setTop(top() || getDev(S,d.name)); break;
-      case 'ORI': setTop(top() || !getDev(S,d.name)); break;
-      case 'ORP': { const e = edge(S,i,d.name,true); setTop(top() || e); break; }
-      case 'ORF': { const e = edge(S,i,d.name,false); setTop(top() || e); break; }
-      case 'ANB': { const b = !!bs.pop(), a = !!bs.pop(); bs.push(a && b); break; }
-      case 'ORB': { const b = !!bs.pop(), a = !!bs.pop(); bs.push(a || b); break; }
-      case 'MPS': mps.push(top()); break;
-      case 'MRD': setTop(mps.length ? mps[mps.length-1] : false); break;
-      case 'MPP': setTop(mps.length ? mps.pop() : false); break;
-      case 'OUT': {
-        const c = top(); S.cond[i] = c;
-        if(d.p === 'T'){
-          const t = S.T[d.name]; t.set = x.k * 100;
-          // 코일이 켜진 스캔부터 1ms씩 셈 → K5(0.5초)는 정확히 500스캔 뒤 접점 ON
-          if(c){ if(t.cur < t.set) t.cur = Math.min(t.cur + SCAN, t.set); t.coil = true; t.contact = t.cur >= t.set; }
-          else { t.coil = false; t.cur = 0; t.contact = false; }
-        } else if(d.p === 'C'){
-          const k = S.C[d.name]; k.set = x.k;
-          if(c && !k.prev && k.cur < k.set) k.cur++;
-          k.prev = c; k.contact = k.cur >= k.set;
-        } else S.bits[d.name] = c;
-        break;
-      }
-      case 'SET': { const c = top(); S.cond[i] = c; if(c) S.bits[d.name] = true; break; }
-      case 'RST': {
-        const c = top(); S.cond[i] = c;
-        if(c){
-          if(d.p === 'T'){ const t = S.T[d.name]; t.cur = 0; t.contact = false; }
-          // RST는 카운터 코일 기억도 지움 → 입력이 켜진 채로 리셋하면 풀리는 순간 다시 1로 셈 (교재 8장 133쪽)
-          else if(d.p === 'C'){ const k = S.C[d.name]; k.cur = 0; k.contact = false; k.prev = false; }
-          else S.bits[d.name] = false;
-        }
-        break;
-      }
-      case 'PLS': { const c = top(), p = !!S.prev[i]; S.prev[i] = c; S.cond[i] = c; S.bits[d.name] = c && !p; break; }
-      case 'PLF': { const c = top(), p = !!S.prev[i]; S.prev[i] = c; S.cond[i] = c; S.bits[d.name] = !c && p; break; }
-      case 'END': i = ins.length; break;
+    case 'PLS': { const c = top() && ctx.mcOn, p = !!S.prev[i]; S.prev[i] = c; S.cond[i] = c; S.bits[d.name] = c && !p; break; }
+    case 'PLF': { const c = top() && ctx.mcOn, p = !!S.prev[i]; S.prev[i] = c; S.cond[i] = c; S.bits[d.name] = !c && p; break; }
+    case 'MCR': { const n = x.a[0].n; ctx.mc = ctx.mc.filter(e => e.n < n); ctx.mcOn = ctx.mc.every(e => e.on); break; }
+    case 'END': return -1;
+    default: {
+      if(!x.base) break;
+      const c = top() && ctx.mcOn; S.cond[i] = c;
+      if(x.base === 'MC'){ S.bits[d.name] = c; ctx.mc = ctx.mc.filter(e => e.n < x.a[0].n); ctx.mc.push({n:x.a[0].n, on:c}); ctx.mcOn = ctx.mc.every(e => e.on); break; }
+      if(x.base === 'CJ'){ if(c) return P.ptr[x.a[0].s]; break; }
+      // SCJ: 조건이 켜진 스캔에서는 점프하지 않고, 다음 스캔부터 점프 (교재 239쪽)
+      if(x.base === 'SCJ'){ const was = !!S.prev[i]; S.prev[i] = c; if(c && was) return P.ptr[x.a[0].s]; break; }
+      const go = x.pulse ? c && !S.prev[i] : c; if(x.pulse) S.prev[i] = c;
+      if(go) runApp(S, x);
     }
   }
-  S.t += SCAN; S.scans++;
+  return i + 1;
 }
+function runScan(P, S, readX){
+  scanBegin(P, S, readX);
+  const ctx = newCtx(), n = P.ins.length;
+  let i = 0, guard = 0;
+  while(i >= 0 && i < n){
+    i = execIns(P, S, ctx, i);
+    if(++guard > 20000){ S.err = {line:0, msg:'점프가 되돌아가 스캔이 끝나지 않아요. 실제 PLC라면 WDT 오류로 멈춰요.', t:S.t}; break; }
+  }
+  scanEnd(S);
+}
+const scan = runScan, scanStepwise = runScan;
 const LDK = {a:'LD',b:'LDI',p:'LDP',f:'LDF'}, ANK = {a:'AND',b:'ANI',p:'ANDP',f:'ANDF'}, ORK = {a:'OR',b:'ORI',p:'ORP',f:'ORF'};
 function cloneExpr(n, ins, map){
-  if(n.t === 'c'){ const x = ins[n.i], c = {t:'c', kd:KIND[x.op], d:x.dev.name}; map[n.i] = c; return c; }
+  if(n.t === 'c'){ const x = ins[n.i], c = x.cmp ? {t:'c', kd:'q', cmp:x.cmp, a:x.a.map(o => o.s)} : {t:'c', kd:KIND[x.op], d:x.dev.name}; map[n.i] = c; return c; }
   return {t:n.t, items:n.items.map(it => cloneExpr(it, ins, map))};
+}
+function coilOf(x){
+  if(x.a) return {t:'o', op:x.op, a:x.a.map(o => o.s), d:null, k:null};
+  const c = {t:'o', op:x.op, d:x.dev.name, k:x.k}; if(x.kd) c.kv = x.kd.s; return c;
 }
 function cloneJ(J, ins, map){
   const o = {t:'j', expr:J.expr ? cloneExpr(J.expr, ins, map) : null, children:[]};
   for(const ch of J.children){
-    if(ch.coil !== undefined){ const x = ins[ch.coil], c = {t:'o', op:x.op, d:x.dev.name, k:x.k}; map[ch.coil] = c; o.children.push(c); }
+    if(ch.coil !== undefined){ const c = coilOf(ins[ch.coil]); map[ch.coil] = c; o.children.push(c); }
     else o.children.push(cloneJ(ch, ins, map));
   }
   return o;
@@ -1919,15 +2033,16 @@ function firstCoil(J){
 // 트리 → MELSEC 명령어 (GX Works 변환 순서)
 function genRung(J){
   const out = [];
-  const em = (op, node) => out.push({op, d:node ? node.d : null, k:node && node.k != null ? node.k : null, node:node || null});
+  const em = (op, node) => out.push({op, d:node ? node.d || null : null, k:node && node.k != null ? node.k : null, a:node && node.a ? node.a : null, kv:node && node.kv ? node.kv : null, node:node || null});
+  const opOf = (n, K, pre) => n.kd === 'q' ? pre + n.cmp : K[n.kd];
   const block = n => {
-    if(n.t === 'c'){ em(LDK[n.kd], n); return; }
+    if(n.t === 'c'){ em(opOf(n, LDK, 'LD'), n); return; }
     if(n.t === 's'){ block(n.items[0]); for(const it of n.items.slice(1)) cont(it); return; }
     block(n.items[0]);
-    for(const it of n.items.slice(1)){ if(it.t === 'c') em(ORK[it.kd], it); else { block(it); em('ORB'); } }
+    for(const it of n.items.slice(1)){ if(it.t === 'c') em(opOf(it, ORK, 'OR'), it); else { block(it); em('ORB'); } }
   };
   const cont = n => {
-    if(n.t === 'c'){ em(ANK[n.kd], n); return; }
+    if(n.t === 'c'){ em(opOf(n, ANK, 'AND'), n); return; }
     if(n.t === 's'){ for(const it of n.items) cont(it); return; }
     block(n); em('ANB');
   };
@@ -1942,10 +2057,24 @@ function genRung(J){
       if(mod) dirty = true;
     });
   };
+  if(!J.expr){ J.children.filter(c => c.t === 'o').forEach(c => em(c.op, c)); return out; }
   block(J.expr); kids(J);
   return out;
 }
-const fmtLine = g => g.op + (g.d ? ' ' + g.d : '') + (g.k != null ? ' K' + g.k : '');
+const fmtLine = g => g.a ? g.op + ' ' + g.a.join(' ') : g.op + (g.d ? ' ' + g.d : '') + (g.kv ? ' ' + g.kv : g.k != null ? ' K' + g.k : '');
+
+/* 채점·표시용 워드 이름: D100, K2Y20 같은 자릿수 지정. 나머지는 비트 */
+const isWord = n => /^(D\d+|K[1-8][XYM][0-9A-F]+)$/.test(n || '');
+function watchVal(S, n){ if(!isWord(n)) return getDev(S, n); const o = parseOpd(n); return o ? rdw(S, o) : 0; }
+/* KnY는 7세그먼트(FND)처럼 BCD 자리로 읽어요. 9를 넘는 자리가 있으면 16진수로 보여 줘요 */
+function fmtWord(n, v){
+  if(/^K[1-8]Y/.test(n || '')){
+    const o = parseOpd(n), k = o ? o.k : 2, u = v < 0 ? v + 0x10000 : v; let s = '', ok = true;
+    for(let j = k - 1; j >= 0; j--){ const dg = Math.floor(u / 16 ** j) % 16; if(dg > 9) ok = false; s += dg.toString(16).toUpperCase(); }
+    return ok ? s : 'H' + s;
+  }
+  return String(v);
+}
 
 // 입출력표·시나리오는 ;@ 주석 줄로 회로와 함께 저장
 // 채점: 화면 재생 없이 scan()만 빠르게 돌려 처음부터 끝까지 기록 (차트의 45초 기록과 별개)
@@ -1953,17 +2082,17 @@ const TOL = 100; // ms · 각 구간 길이 허용 오차 ±0.1초
 function schedOn(inputs, n, t){ for(const s of inputs) if(s[0] === n && t >= s[1] && t < s[2]) return true; return false; }
 function runHeadless(P, sc, names, stopAt){
   const S = newState(P), ev = {}, last = {};
-  for(const n of names){ ev[n] = []; last[n] = false; }
+  for(const n of names){ ev[n] = []; last[n] = isWord(n) ? 0 : false; }
   const end = stopAt != null ? Math.min(stopAt, sc.duration) : sc.duration;
   const readX = n => schedOn(sc.inputs, n, S.t);
   while(S.t < end){
     scan(P, S, readX);
-    for(const n of names){ const v = getDev(S, n); if(v !== last[n]){ ev[n].push([S.t, v]); last[n] = v; } }
+    for(const n of names){ const v = watchVal(S, n); if(v !== last[n]){ ev[n].push([S.t, v]); last[n] = v; } }
   }
   return {S, ev};
 }
-function valAt(ev, t){ let v = false; for(const e of ev){ if(e[0] <= t) v = e[1]; else break; } return v; }
-// ON·OFF 바뀌는 순서가 같고, 각 구간 길이 차이가 TOL 이내면 통과
+function valAt(ev, t, init){ let v = init === undefined ? false : init; for(const e of ev){ if(e[0] <= t) v = e[1]; else break; } return v; }
+// ON·OFF(워드는 값) 바뀌는 순서가 같고, 각 구간 길이 차이가 TOL 이내면 통과
 function compareDev(tev, mev, dur){
   if(tev.length !== mev.length || tev.some((e, k) => e[1] !== mev[k][1])) return {pass:false, why:'order'};
   let pt = 0, pm = 0, worst = 0;
@@ -1973,12 +2102,12 @@ function compareDev(tev, mev, dur){
   }
   return {pass: worst <= TOL, why: worst <= TOL ? '' : 'time', worst};
 }
-function diffIntervals(tev, mev, dur){
+function diffIntervals(tev, mev, dur, init){
   const times = [...new Set([0, dur, ...tev.map(e => e[0]), ...mev.map(e => e[0])])].filter(t => t <= dur).sort((a, b) => a - b);
   const out = []; let cur = null;
   for(let k = 0; k < times.length - 1; k++){
-    const a = times[k], b = times[k + 1], tv = valAt(tev, a), mv = valAt(mev, a);
-    if(tv !== mv){ if(cur && cur.b === a && cur.exp === tv) cur.b = b; else { cur = {a, b, exp:tv, act:mv}; out.push(cur); } }
+    const a = times[k], b = times[k + 1], tv = valAt(tev, a, init), mv = valAt(mev, a, init);
+    if(tv !== mv){ if(cur && cur.b === a && cur.exp === tv && cur.act === mv) cur.b = b; else { cur = {a, b, exp:tv, act:mv}; out.push(cur); } }
   }
   return out;
 }
@@ -1992,17 +2121,18 @@ function problemTargets(prob){
 function gradeProgram(P, prob){
   const targets = problemTargets(prob);
   const scen = prob.scenarios.map((sc, si) => {
-    const mine = runHeadless(P, sc, prob.watch).ev, tgt = targets[si];
+    const run = runHeadless(P, sc, prob.watch), mine = run.ev, tgt = targets[si];
     const devs = prob.watch.map(n => ({n, ...compareDev(tgt[n], mine[n], sc.duration)}));
     let first = null;
     for(const d of devs){
       if(d.pass) continue;
-      const iv = diffIntervals(tgt[d.n], mine[d.n], sc.duration);
+      const w = isWord(d.n), init = w ? 0 : false;
+      const iv = diffIntervals(tgt[d.n], mine[d.n], sc.duration, init);
       const pick = iv.find(x => x.b - x.a > TOL) || iv[0];
-      if(pick && (!first || pick.a < first.a || (first.small && pick.b - pick.a > TOL))) first = {dev:d.n, a:pick.a, b:pick.b, exp:pick.exp, act:pick.act, small: pick.b - pick.a <= TOL};
-      if(!pick && !first) first = {dev:d.n, a:0, b:sc.duration, exp:false, act:false, small:true};
+      if(pick && (!first || pick.a < first.a || (first.small && pick.b - pick.a > TOL))) first = {dev:d.n, word:w, a:pick.a, b:pick.b, exp:pick.exp, act:pick.act, small: pick.b - pick.a <= TOL};
+      if(!pick && !first) first = {dev:d.n, word:w, a:0, b:sc.duration, exp:init, act:init, small:true};
     }
-    return {name:sc.name, pass:devs.every(d => d.pass), devs, first, target:tgt, mine, duration:sc.duration, overlap:interlockIssues(prob, mine, sc.duration)};
+    return {name:sc.name, pass:devs.every(d => d.pass), devs, first, target:tgt, mine, duration:sc.duration, overlap:interlockIssues(prob, mine, sc.duration), err:run.S.err};
   });
   const timingPass = scen.every(s => s.pass), viol = checkAllowed(P, prob);
   return {pass:timingPass && !viol.length, timingPass, viol, scen};
@@ -2050,7 +2180,7 @@ function checkProblem(o){
   if(!o || typeof o !== 'object') bad('문제는 { } 로 묶인 객체여야 해요.');
   for(const k of ['id','set','title','desc','model']) if(typeof o[k] !== 'string' || !o[k].trim()) bad(`${k} 칸이 비어 있어요.`);
   if(!Array.isArray(o.watch) || !o.watch.length) bad('watch에 채점할 출력(예: ["Y20"])을 넣어 주세요.');
-  const watch = o.watch.map(n => { const d = parseDev(String(n).toUpperCase()); if(!d || d.p === 'X' || d.p === 'SM') bad(`watch의 ‘${n}’는 채점할 수 없는 디바이스예요.`); return d.name; });
+  const watch = o.watch.map(n => { const s = String(n).toUpperCase(); if(isWord(s)) return parseOpd(s).s; const d = parseDev(s); if(!d || d.p === 'X' || d.p === 'SM') bad(`watch의 ‘${n}’는 채점할 수 없는 디바이스예요.`); return d.name; });
   if(!Array.isArray(o.scenarios) || !o.scenarios.length) bad('scenarios에 시나리오를 하나 이상 넣어 주세요.');
   const scenarios = o.scenarios.map((sc, k) => {
     const dur = Number(sc && sc.duration);
@@ -2078,7 +2208,8 @@ function checkProblem(o){
   return {id:o.id.trim().slice(0, 12), set:o.set.trim().slice(0, 12), title:o.title.trim().slice(0, 40), desc:o.desc.trim(), model:o.model, scenarios, watch, io,
     grp:opt('grp', 20), ref:opt('ref', 40), note:opt('note', 240), tags, allowed, interlock};
 }
-return {compile, scan, newState, getDev, runHeadless, valAt, gradeProgram, problemTargets, schedOn, cloneJ, normJ, genRung, fmtLine, parseDev, devSort};
+return {compile, scan, scanStepwise, newState, getDev, runHeadless, valAt, gradeProgram, problemTargets, schedOn, cloneJ, normJ, genRung, fmtLine, parseDev, devSort,
+  parseOpd, ROLE_OK, ROLE_MSG, APPS, APP_NAME, appOf, isWord, watchVal, fmtWord, rdw, bcdOf, checkProblem};
 })();
 
 /* 래더 연습실의 교재·시험 유형 문제 */
@@ -2319,6 +2450,254 @@ X1을 누르면 바로 모두 OFF 되고 횟수도 0으로 초기화된다.`,
  scenarios:[{name:'5바퀴 자동 정지', inputs:[['X0',1000,1300]], duration:18000},
             {name:'도중 정지', inputs:[['X0',1000,1300],['X1',5200,5500],['X0',6000,6300]], duration:23000}]}
 ];
+
+/* ===== v71: 교재 9장 데이터 전송 및 변환 · 10장 데이터 비교 및 산술 연산 · 11장 기타 명령어 (교재 PDF 156~240쪽) =====
+   panel: 실습 장비에 더 보여 줄 것 — fnd(7세그먼트·FND로 읽을 KnY), dsw(디지털 스위치: base부터 BCD digits자리), mon(모니터에 보여 줄 D·C·T)
+   교재 글이 모호하거나 서로 다른 곳은 note에 어떻게 정했는지 적어요 */
+const IL = (...a) => a.join('\n');
+/* 디지털 스위치(BCD)를 a~b ms 동안 v로 맞춘 입력: 켜지는 비트만 [X, a, b] */
+const dsw = (base, v, a, b, digits) => { const d = PLC.parseDev(base), bcd = PLC.bcdOf(v), out = []; for(let j = 0; j < (digits || 2) * 4; j++) if(Math.floor(bcd / 2 ** j) % 2) out.push([d.p + (d.n + j).toString(16).toUpperCase(), a, b]); return out; };
+const DATA_RAW = [
+/* 9장 데이터 전송 및 변환 */
+{id:'9-1', set:'교재', grp:'9장 데이터 전송', ref:'9.1 BIN·BCD 예 1 · 168쪽', title:'디지털 스위치 값 보여 주기', watch:['K1Y20','D0'],
+ io:{X4:'디지털 스위치 A(1)', X5:'디지털 스위치 B(2)', X6:'디지털 스위치 C(4)', X7:'디지털 스위치 D(8)'}, panel:{dsw:[{base:'X4', digits:1}], fnd:['K1Y20'], mon:['D0']},
+ desc:`실험 키트의 디지털 스위치 1자리(X4~X7, BCD)로 넣은 숫자를 BIN 명령으로 2진수로 바꿔 D0에 넣는다.
+D0을 BCD 명령으로 다시 바꿔 7세그먼트 1자리(Y20~Y23)에 보여 준다. RUN 하는 동안 늘 동작한다(SM400).`,
+ note:'BIN은 BCD(디지털 스위치) → 2진수, BCD는 2진수 → BCD(7세그먼트)예요. K1X4는 X4부터 4비트(1자리), K1Y20은 Y20부터 4비트를 한 묶음으로 쓰는 자릿수 지정이에요.',
+ model:IL('LD SM400','BIN K1X4 D0','BCD D0 K1Y20','END'),
+ scenarios:[{name:'3 → 7 → 9', inputs:[...dsw('X4', 3, 500, 2000, 1), ...dsw('X4', 7, 2000, 3500, 1), ...dsw('X4', 9, 3500, 5000, 1)], duration:5500}]},
+{id:'9-2', set:'교재', grp:'9장 데이터 전송', ref:'데이터 전송 실습-1 · 171쪽', title:'스위치로 시간 정하기', watch:['Y20','D0'],
+ io:{X0:'1초 설정 스위치', X1:'5초 설정 스위치', X2:'10초 설정 스위치', X3:'시작 스위치', Y20:'출력 램프 1'}, panel:{mon:['D0','T0']},
+ desc:`X0은 1초, X1은 5초, X2는 10초의 시간 설정 스위치다.
+시간을 정하고 시작 스위치 X3을 한 번만 누르면, 정한 시간 동안 램프 Y20이 켜진 뒤 꺼지면서 설정도 처음(0)으로 돌아간다.`,
+ note:'MOVP는 누르는 순간 한 번만 값을 넣어요. 타이머 설정값 자리에 D0을 쓰면(OUT T0 D0) D0 × 0.1초가 돼요. 교재 문장의 「초기화된다」는 시간이 끝나면 D0을 0으로 되돌리는 것으로 정했어요. 설정 없이(D0 = 0) 시작하면 램프가 켜지지 않아요.',
+ model:IL('LD X0','MOVP K10 D0','LD X1','MOVP K50 D0','LD X2','MOVP K100 D0','LD X3','OR M0','ANI T0','OUT M0','LD M0','OUT T0 D0','LD M0','ANI T0','OUT Y20','LD T0','MOV K0 D0','END'),
+ scenarios:[{name:'5초 → 1초', inputs:[['X1',500,800],['X3',1500,1800],['X0',8000,8300],['X3',9000,9300]], duration:11500},
+            {name:'설정 없이 시작 · 10초', inputs:[['X3',500,800],['X2',1500,1800],['X3',2500,2800],['X3',5000,5300]], duration:14000}]},
+{id:'9-3', set:'교재', grp:'9장 데이터 전송', ref:'데이터 변환 실습-1 · 173쪽', title:'센 횟수를 7세그먼트에', watch:['K2Y20','Y30'],
+ io:{X0:'카운터 입력 스위치', X1:'리셋 스위치', Y30:'출력 1 (부저)'}, panel:{fnd:['K2Y20'], mon:['D0','C0']},
+ desc:`카운터 설정값(초기값)을 20으로 정한다.
+카운터 입력 X0을 누를 때마다 센 횟수를 7세그먼트 2자리(Y20~Y27: 1자리 Y20~Y23, 10자리 Y24~Y27, BCD)에 보여 준다.
+센 횟수가 20이 되면 부저 Y30이 울린다. 리셋 스위치 X1을 누르면 횟수가 0이 되고 부저가 멈춘다.`,
+ note:'RUN 하는 첫 스캔(SM402)에 MOV K20 D0으로 초기값을 넣고 카운터 설정값으로 써요. 카운터 현재값 C0을 BCD로 바꿔 K2Y20에 쓰면 10진수 두 자리로 보여요. 카운터는 설정값에 닿으면 더 세지 않아요.',
+ model:IL('LD SM402','MOV K20 D0','LD X0','OUT C0 D0','LD SM400','BCD C0 K2Y20','LD C0','OUT Y30','LD X1','RST C0','END'),
+ scenarios:[{name:'20번 넘게 누름', inputs:[...pulses('X0', 500, 22, 150, 150), ['X1', 8000, 8300]], duration:9500},
+            {name:'도중 리셋', inputs:[...pulses('X0', 500, 5, 150, 150), ['X1', 2500, 2800], ...pulses('X0', 3200, 3, 150, 150)], duration:5000}]},
+{id:'9-4', set:'교재', grp:'9장 데이터 전송', ref:'데이터 변환 실습-2 · 175쪽', title:'디지털 스위치로 목표 횟수', watch:['K2Y20','Y30'],
+ io:{X0:'횟수 설정 스위치', X1:'카운터 입력 스위치', X2:'리셋 스위치', Y30:'출력 1'}, panel:{dsw:[{base:'X10', digits:2}], fnd:['K2Y20'], mon:['D0','C0']},
+ desc:`디지털 스위치 2자리(X10~X17, BCD)로 목표 횟수를 정하고 횟수 설정 스위치 X0을 누르면, BIN 명령으로 2진수로 바꿔 카운터 목표값(D0)으로 쓴다.
+카운터 입력 X1을 누를 때마다 센 횟수를 BCD 명령으로 바꿔 7세그먼트(Y20~Y27)에 보여 준다.
+목표 횟수가 되면 Y30이 켜지고, 리셋 스위치 X2를 누르면 처음으로 돌아간다. (사용 명령: 카운터 + BCD + BIN + SM400)`,
+ note:'교재 입출력표는 X0·X1을 버튼으로 쓰는데 디지털 스위치도 X0부터라 겹쳐서, 앱은 디지털 스위치를 X10~X17에 두고 이름이 없던 리셋 스위치를 X2로 정했어요. 목표값을 넣기 전(D0 = 0)에는 이 앱에서 카운터 접점이 바로 켜져요. 실제 PLC의 설정값 0 동작은 매뉴얼로 확인해요.',
+ model:IL('LD X0','BINP K2X10 D0','LD X1','OUT C0 D0','LD SM400','BCD C0 K2Y20','LD C0','OUT Y30','LD X2','RST C0','END'),
+ scenarios:[{name:'목표 5', inputs:[...dsw('X10', 5, 0, 7000), ['X0', 0, 300], ...pulses('X1', 1000, 7, 150, 150), ['X2', 4000, 4300], ...pulses('X1', 5000, 2, 150, 150)], duration:7000},
+            {name:'목표 3 → 12', inputs:[...dsw('X10', 3, 0, 3000), ...dsw('X10', 12, 3000, 8000), ['X0', 0, 300], ...pulses('X1', 600, 3, 150, 150), ['X2', 2000, 2300], ['X0', 3500, 3800], ...pulses('X1', 4000, 12, 100, 100)], duration:8000}]},
+{id:'9-5', set:'교재', grp:'9장 데이터 전송', ref:'데이터 변환 실습-3 · 177쪽', title:'스위치 수와 같아지면 부저', watch:['Y30'],
+ io:{X10:'횟수 설정 스위치', X11:'카운터 입력 스위치', X12:'리셋 스위치', Y30:'출력 1 (부저)'}, panel:{dsw:[{base:'X0', digits:2}], mon:['D0','C0']},
+ desc:`디지털 입력 스위치 2자리(X00~X07: 1자리 X00~X03, 10자리 X04~X07)에 임의의 수를 정한다.
+횟수 설정 스위치 X10을 누르면 디지털 스위치 수가 입력되고, 카운터 입력 X11을 누를 때마다 센다.
+센 수가 디지털 스위치 수와 같아지면 부저 Y30이 울린다. 리셋 스위치 X12를 누르면 처음으로 돌아간다.`,
+ note:'디지털 스위치는 BCD라서 BIN으로 바꿔 D0에 넣고 카운터 설정값으로 써요(OUT C0 D0). 목표값을 넣기 전(D0 = 0)에는 이 앱에서 카운터 접점이 바로 켜져요.',
+ model:IL('LD X10','BINP K2X0 D0','LD X11','OUT C0 D0','LD C0','OUT Y30','LD X12','RST C0','END'),
+ scenarios:[{name:'7번', inputs:[...dsw('X0', 7, 0, 5000), ['X10', 0, 300], ...pulses('X11', 800, 8, 150, 150), ['X12', 4000, 4300]], duration:5000},
+            {name:'15번', inputs:[...dsw('X0', 15, 0, 6000), ['X10', 0, 300], ...pulses('X11', 500, 15, 100, 100), ['X12', 4000, 4300], ...pulses('X11', 4500, 2, 100, 100)], duration:5500}]},
+
+/* 10장 데이터 비교 및 산술 연산 */
+{id:'10-1', set:'교재', grp:'10장 비교·산술', ref:'10.1 데이터 비교 예 · 180~182쪽', title:'타이머 값 비교하기', watch:['Y20','Y21','Y22'],
+ io:{X0:'시작 스위치', Y20:'3초부터', Y21:'8초까지', Y22:'3~8초'}, panel:{mon:['T0']},
+ desc:`X0을 누르면 10초 타이머 T0이 돌고, 10초가 되면 처음으로 돌아간다(M0 자기유지를 T0 b접점으로 끊음).
+비교 명령으로 T0 현재값(0.1초 단위, K30 = 3초)을 읽어
+① 3초 이상이면 Y20, ② 8초 이하이면 Y21, ③ 3초 이상이면서 8초 이하이면 Y22가 켜진다.`,
+ note:'LD<= K30 T0은 「K30 ≤ T0」, AND>= K80 T0은 「K80 ≥ T0」이에요. 교재 글은 「8초 미만」이지만 회로가 >= K80 T0(8.0초까지 포함)이라 회로대로 했어요.',
+ model:IL('LD X0','OR M0','ANI T0','OUT M0','LD M0','OUT T0 K100','LD M0','AND<= K30 T0','OUT Y20','LD M0','AND>= K80 T0','OUT Y21','LD M0','AND<= K30 T0','AND>= K80 T0','OUT Y22','END'),
+ scenarios:[{name:'한 번', inputs:[['X0',500,800]], duration:12000},
+            {name:'두 번', inputs:[['X0',500,800],['X0',11000,11300]], duration:22000}]},
+{id:'10-2', set:'교재', grp:'10장 비교·산술', ref:'데이터 비교 실습-1 · 183쪽', title:'누를 때마다 램프 늘리기', watch:['Y20','Y21','Y22'],
+ io:{X0:'카운터 입력 스위치', X1:'리셋 및 초기화 스위치', Y20:'출력 램프 1', Y21:'출력 램프 2', Y22:'출력 램프 3'}, panel:{mon:['C0']},
+ desc:`카운터 입력 스위치 X0을 누를 때마다 1번 → 2번 → 3번 램프가 켜진다.
+(1번 누르면 Y20, 2번 누르면 Y21까지, 3번 누르면 Y22까지 켜짐)
+X1을 누르면 모두 꺼지고 처음부터 다시 센다.`,
+ note:'교재 글만으로는 앞 램프가 꺼지는지 알 수 없어, 켜진 램프가 그대로 남는 것으로 정했어요. 하나씩만 켜려면 >= 대신 =로 비교하면 돼요. 비교 명령 안의 C0은 접점이 아니라 카운터 현재값이에요.',
+ model:IL('LD X0','OUT C0 K3','LD>= C0 K1','OUT Y20','LD>= C0 K2','OUT Y21','LD>= C0 K3','OUT Y22','LD X1','RST C0','END'),
+ scenarios:[{name:'4번 누르고 리셋', inputs:[...pulses('X0', 500, 4, 300, 300), ['X1', 3500, 3800], ['X0', 4500, 4800]], duration:6000}]},
+{id:'10-3', set:'교재', grp:'10장 비교·산술', ref:'데이터 비교 실습-2 · 185쪽', title:'3번째에만 켜기', watch:['Y20'],
+ io:{X0:'카운터 입력 스위치', Y20:'출력 램프 1'}, panel:{mon:['C0']},
+ desc:`카운터 입력 X0을 3번째 누를 때만 램프 Y20이 켜진다.
+4번째 누르면 처음(0)으로 돌아가 램프가 꺼지고, 다시 1번째부터 센다.`,
+ note:'LD= C0 K3으로 「현재값이 3과 같을 때」를 만들고, 4가 되면 카운터 접점으로 RST C0 해요.',
+ model:IL('LD X0','OUT C0 K4','LD= C0 K3','OUT Y20','LD C0','RST C0','END'),
+ scenarios:[{name:'9번 누름', inputs:[...pulses('X0', 500, 9, 300, 300)], duration:6500}]},
+{id:'10-4', set:'교재', grp:'10장 비교·산술', ref:'데이터 비교 실습-3 · 187쪽', title:'시간 구간마다 램프', watch:['Y20','Y21'],
+ io:{X0:'시작 스위치', X1:'정지 스위치', Y20:'출력 램프 1', Y21:'출력 램프 2', Y22:'출력 램프 3'}, panel:{mon:['T0']},
+ desc:`시작 스위치 X0을 누르면 2~4초 사이에는 1번 램프 Y20만, 6~8초 사이에는 2번 램프 Y21만 켜진다.
+시간은 모두 10초 동안 흐르고, 끝나면 처음으로 돌아간다. 정지 스위치 X1을 누르면 바로 멈추고 모두 꺼진다.`,
+ note:'입출력표의 출력 램프 3(Y22)은 문제 글에 쓰이는 곳이 없어 쓰지 않았어요. 「2~4초」는 2.0초부터 4.0초 전까지로 정했어요(K20 ≤ T0 < K40).',
+ model:IL('LD X0','OR M0','ANI X1','ANI T0','OUT M0','LD M0','OUT T0 K100','LD M0','AND<= K20 T0','AND> K40 T0','OUT Y20','LD M0','AND<= K60 T0','AND> K80 T0','OUT Y21','END'),
+ scenarios:[{name:'끝까지', inputs:[['X0',500,800]], duration:12000},
+            {name:'도중 정지', inputs:[['X0',500,800],['X1',5000,5300],['X0',6000,6300]], duration:17000}]},
+{id:'10-5', set:'교재', grp:'10장 비교·산술', ref:'산술 연산 실습-1 · 197쪽', title:'누른 횟수 더해 FND에', watch:['K2Y20'],
+ io:{X0:'증가 스위치', X1:'설정 값에 덧셈 값 스위치', X2:'완료(FND DISPLAY)'}, panel:{fnd:['K2Y20'], mon:['D0','D1','D2']},
+ desc:`X0을 누를 때마다 숫자가 1씩 늘어난다(D0).
+X1을 누를 때마다 더할 값이 1씩 늘어난다(D1).
+X2를 누르면 최종 값(X0 누른 값 + X1 누른 값)이 FND 2자리(Y20~Y27)에 나온다. (사용 명령: 덧셈, 데이터 전송, BCD)`,
+ note:'+P K1 D0은 「D0 + 1 → D0」을 누르는 순간 한 번만 해요(P가 없으면 누르는 동안 스캔마다 더해져요). 세 인수 + D0 D1 D2는 「D0 + D1 → D2」예요.',
+ model:IL('LD X0','+P K1 D0','LD X1','+P K1 D1','LD X2','+P D0 D1 D2','BCDP D2 K2Y20','END'),
+ scenarios:[{name:'3 + 2', inputs:[...pulses('X0', 500, 3, 200, 200), ...pulses('X1', 2000, 2, 200, 200), ['X2', 3500, 3800], ['X0', 4500, 4700], ['X2', 5500, 5800]], duration:7000},
+            {name:'0 + 4 → 10 + 4', inputs:[...pulses('X1', 500, 4, 200, 200), ['X2', 2500, 2800], ...pulses('X0', 3500, 10, 100, 100), ['X2', 6000, 6300]], duration:7500}]},
+{id:'10-6', set:'교재', grp:'10장 비교·산술', ref:'산술 연산 실습-2 · 199쪽', title:'누른 횟수 빼서 FND에', watch:['K2Y20'],
+ io:{X0:'증가 스위치', X1:'설정 값에 뺄셈 값 스위치', X2:'완료(FND DISPLAY)'}, panel:{fnd:['K2Y20'], mon:['D0','D1','D2']},
+ desc:`증가 스위치 X0을 누를 때마다 숫자가 1씩 늘어난다(D0).
+X1을 누를 때마다 뺄 값이 1씩 늘어난다(D1).
+X2를 누르면 최종 값(X0 누른 값 - X1 누른 값)이 FND 2자리(Y20~Y27)에 나온다. (사용 명령: 뺄셈, 데이터 전송, BCD)`,
+ note:'X1을 더 많이 눌러 결과가 음수가 되면 BCD 변환에서 연산 오류가 나요(BCD는 0~9999만 바꿔요). 시나리오는 X0을 더 많이 누르는 경우만 채점해요.',
+ model:IL('LD X0','+P K1 D0','LD X1','+P K1 D1','LD X2','-P D0 D1 D2','BCDP D2 K2Y20','END'),
+ scenarios:[{name:'5 - 2 → 5 - 3', inputs:[...pulses('X0', 500, 5, 200, 200), ...pulses('X1', 3000, 2, 200, 200), ['X2', 4200, 4500], ['X1', 5000, 5200], ['X2', 5800, 6100]], duration:7000},
+            {name:'9 - 3', inputs:[...pulses('X0', 300, 9, 100, 100), ...pulses('X1', 2500, 3, 200, 200), ['X2', 4000, 4300]], duration:5000}]},
+{id:'10-7', set:'교재', grp:'10장 비교·산술', ref:'산술 연산 실습-3 · 201쪽', title:'1초마다 램프 하나씩 더', watch:['Y20','Y21','Y22','Y23','Y24'],
+ io:{X0:'시작 스위치', X1:'정지 스위치', Y20:'1번 출력 램프', Y21:'2번 출력 램프', Y22:'3번 출력 램프', Y23:'4번 출력 램프', Y24:'5번 출력 램프'}, panel:{mon:['D0','T0']},
+ desc:`시작 스위치 X0을 누르면 1초에 1씩 수(D0)가 늘어나고, 수만큼 1번 램프부터 차례로 켜진다.
+(1이면 1번, 2면 1·2번 … 5면 다섯 개 모두) 5 다음에는 0으로 돌아가 모두 꺼졌다가 다시 반복한다.
+정지 스위치 X1을 누르면 멈추고 모두 꺼진다. (사용 명령: 덧셈, 비교, 타이머)`,
+ note:'「1번 램프~5번 램프까지 켜지고 다시 반복」을 켜진 램프가 남는 막대 표시로 정했어요. 6이 되는 순간 0으로 돌려 1초 동안 모두 꺼진 뒤 다시 시작해요. 정지하면 수도 0으로 돌려요. 1초는 자기 b접점으로 끊는 타이머(LD M0 ANI T0 OUT T0 K10)로 만들어요.',
+ model:IL('LD X0','OR M0','ANI X1','OUT M0','LD M0','ANI T0','OUT T0 K10','LD T0','+P K1 D0','LD> D0 K5','MOV K0 D0','LD X1','MOV K0 D0',
+   'LD M0','AND>= D0 K1','OUT Y20','LD M0','AND>= D0 K2','OUT Y21','LD M0','AND>= D0 K3','OUT Y22','LD M0','AND>= D0 K4','OUT Y23','LD M0','AND>= D0 K5','OUT Y24','END'),
+ scenarios:[{name:'두 바퀴 뒤 정지', inputs:[['X0',500,800],['X1',14000,14300]], duration:15500},
+            {name:'도중 정지 후 다시', inputs:[['X0',500,800],['X1',3200,3500],['X0',4500,4800],['X1',8000,8300]], duration:9000}]},
+{id:'10-8', set:'교재', grp:'10장 비교·산술', ref:'산술 연산 실습-4 · 203쪽', title:'정한 횟수만큼 깜빡이기', watch:['Y20'],
+ io:{X0:'설정 값 스위치', X1:'완료 및 시작 스위치', X2:'정지 스위치', Y20:'출력 램프 1'}, panel:{mon:['D0','D1','T0','T1']},
+ desc:`X0을 누를 때마다 램프를 깜빡일 횟수가 1씩 늘어난다(D0).
+X1을 누르면 정한 횟수만큼 램프 Y20이 1초 켜짐 / 1초 꺼짐으로 깜빡이고 멈춘다. 다 깜빡이면 정한 횟수는 0으로 돌아간다.
+X2를 누르면 바로 멈추고 처음(0)으로 돌아간다. (사용 명령: 덧셈, 비교, 타이머)`,
+ note:'깜빡인 횟수는 D1에 세고, 「D1 ≥ D0」이 되면 M1로 멈춰요. 다 깜빡이면 D0·D1을 0으로 되돌리는 것은 교재 글에 없어 정한 것이에요.',
+ model:IL('LD X0','+P K1 D0','LD M0','AND>= D1 D0','OUT M1','LD X1','OR M0','ANI X2','ANI M1','OUT M0','LD M0','ANI T1','OUT T0 K10','LD T0','OUT T1 K10',
+   'LD M0','ANI T0','OUT Y20','LD T1','+P K1 D1','LD M1','OR X2','MOV K0 D0','MOV K0 D1','END'),
+ scenarios:[{name:'3번', inputs:[...pulses('X0', 500, 3, 200, 200), ['X1', 2000, 2300]], duration:9500},
+            {name:'도중 정지 후 1번', inputs:[...pulses('X0', 500, 2, 200, 200), ['X1', 1800, 2000], ['X2', 2500, 2800], ['X0', 3500, 3700], ['X1', 4500, 4800]], duration:8000}]},
+{id:'10-9', set:'교재', grp:'10장 비교·산술', ref:'산술 연산 실습-5 · 205쪽', title:'카운터 2개로 가감산', watch:['D0'],
+ io:{X0:'가산 카운터 스위치', X1:'감산 카운터 스위치', X2:'리셋 스위치'}, panel:{mon:['D0','C0','C1']},
+ desc:`가산 스위치 X0을 누른 횟수에서 감산 스위치 X1을 누른 횟수를 뺀 값을 D0에 둔다.
+(가감산 카운터를 카운터 2개로 만들기, UDCNT1은 쓰지 않음) 가산·감산 입력은 각각 10번까지만 센다.
+결과는 모니터에서 D0으로 확인하고, X2를 누르면 모두 0이 된다. (사용 명령: 뺄셈, 카운터, 비교, MOV)`,
+ note:'교재는 「PC의 모니터 모드에서 확인」이라 결과 자리를 정하지 않아서 D0으로 정했어요. 앱에서는 오른쪽 모니터에서 D0을 봐요.',
+ model:IL('LD X0','OUT C0 K10','LD X1','OUT C1 K10','LD SM400','- C0 C1 D0','LD X2','RST C0','RST C1','END'),
+ scenarios:[{name:'6 - 2', inputs:[...pulses('X0', 500, 6, 150, 150), ...pulses('X1', 3000, 2, 150, 150), ['X2', 4500, 4800]], duration:6000},
+            {name:'10번 넘게', inputs:[...pulses('X0', 500, 12, 100, 100), ...pulses('X1', 3500, 3, 150, 150)], duration:5500}]},
+{id:'10-10', set:'교재', grp:'10장 비교·산술', ref:'산술 연산 실습-7 · 209쪽', title:'1초마다 0~9 세어 FND에', watch:['K2Y20'],
+ io:{X0:'시작 스위치'}, panel:{fnd:['K2Y20'], mon:['D0']},
+ desc:`시작 스위치 X0을 누르면 1초 클럭 SM412가 켜질 때마다 내부 수(D0)가 0 → 1 → … → 9 → 0으로 1씩 늘어나고,
+그 수를 BCD로 바꿔 FND 2자리(Y20~Y27)에 보여 준다. (사용 명령: 덧셈, MOV, SM412, BCD)`,
+ note:'SM412는 0.5초 꺼짐 / 0.5초 켜짐을 되풀이하는 1초 클럭이에요. 켜지는 순간에만 1을 더하려고 +P(펄스)를 써요. 채점은 SM412 기준이라 타이머로 1초를 만들면 바뀌는 시각이 달라질 수 있어요.',
+ model:IL('LD X0','OR M0','OUT M0','LD M0','AND SM412','+P K1 D0','LD>= D0 K10','MOV K0 D0','LD SM400','BCD D0 K2Y20','END'),
+ scenarios:[{name:'12초', inputs:[['X0',1200,1500]], duration:13000}]},
+{id:'10-11', set:'교재', grp:'10장 비교·산술', ref:'산술 연산 실습-8 · 211쪽', title:'주차장 차량 수', watch:['D100','Y30','Y31'],
+ io:{X0:'진입 스위치(센서)', X1:'진출 스위치(센서)', X2:'초기화', Y30:'파랑 램프', Y31:'빨강 램프'}, panel:{fnd:['K3Y20'], mon:['D100']},
+ desc:`주차장 최대 차량 수는 100대다. 차량이 들어오면 진입 센서 X0이 켜지면서 D100이 1 늘고, 나가면 진출 센서 X1이 켜지면서 1 준다.
+D100이 100보다 작으면 파랑 램프 Y30, 100과 같거나 크면 빨강 램프 Y31이 켜진다.
+차량 수는 FND(Y20부터)에 보이고, X2를 누르면 0이 된다. 센서가 켜져 있는 동안 한 번만 세도록 펄스로 쓴다.`,
+ note:'100까지 보이려면 3자리가 필요해서 FND를 K3Y20(Y20~Y2B, 3자리)으로 정했어요(교재 입출력표는 8비트). 차가 없는데 X1이 켜지는 경우는 문제에 없어 따로 막지 않았어요.',
+ model:IL('LD X0','+P K1 D100','LD X1','-P K1 D100','LD X2','MOV K0 D100','LD< D100 K100','OUT Y30','LD>= D100 K100','OUT Y31','LD SM400','BCD D100 K3Y20','END'),
+ scenarios:[{name:'5대 들어와 2대 나감', inputs:[...pulses('X0', 500, 5, 200, 200), ...pulses('X1', 3000, 2, 200, 200), ['X2', 4500, 4800]], duration:6000},
+            {name:'101대 → 2대 나감', inputs:[...pulses('X0', 200, 101, 30, 30), ...pulses('X1', 7000, 2, 200, 200)], duration:8500}]},
+{id:'10-12', set:'교재', grp:'10장 비교·산술', ref:'나눗셈 실습-1 · 219쪽', title:'돌아가는 수 0~4를 램프로', watch:['Y20','Y21','Y22','Y23','Y24'],
+ io:{X0:'정지 및 확인 스위치', Y20:'출력 램프 1', Y21:'출력 램프 2', Y22:'출력 램프 3', Y23:'출력 램프 4', Y24:'출력 램프 5'}, panel:{mon:['D0','D10','D11']},
+ desc:`RUN 하면 내부 수(D0)가 0.1초마다(0.1초 클럭 SM410이 켜질 때) 1씩 늘어나고, D0을 5로 나눈 나머지(0~4)가 「돌아가는 수」가 된다(나눗셈 명령 /).
+X0을 누르고 있는 동안에는 수가 멈추고, 그 수에 해당하는 램프 하나가 켜진다(0이면 Y20 … 4면 Y24).
+X0에서 손을 떼면 램프가 꺼지고 수가 처음(0)부터 다시 돈다.`,
+ note:'교재는 「랜덤 수」예요. 자동 채점을 하려고 0.1초 클럭(SM410)으로 돌게 정했어요. 실제로는 스캔마다 돌리면 누르는 순간을 맞출 수 없어 랜덤처럼 돼요. / D0 K5 D10은 몫을 D10, 나머지를 D11에 넣어요. 「떼면 초기화」는 수를 0으로 되돌리는 것으로 정했어요.',
+ model:IL('LDI X0','AND SM410','+P K1 D0','LD SM400','/ D0 K5 D10','LD X0','AND= D11 K0','OUT Y20','LD X0','AND= D11 K1','OUT Y21','LD X0','AND= D11 K2','OUT Y22','LD X0','AND= D11 K3','OUT Y23','LD X0','AND= D11 K4','OUT Y24','LDF X0','MOV K0 D0','END'),
+ scenarios:[{name:'세 번 확인', inputs:[['X0',1730,2500],['X0',3420,4200],['X0',5260,6000]], duration:7000}]},
+{id:'10-13', set:'교재', grp:'10장 비교·산술', ref:'나눗셈 실습-2 · 221쪽', title:'돌아가는 수 0~9를 FND로', watch:['K2Y24'],
+ io:{X0:'정지 및 확인 스위치'}, panel:{fnd:['K2Y24'], mon:['D0','D10','D11']},
+ desc:`RUN 하면 내부 수(D0)가 0.1초마다(SM410) 1씩 늘고, D0을 10으로 나눈 나머지(0~9)를 BCD로 바꿔 FND(Y24~Y2B)에 보여 준다. 그래서 FND는 0~9를 돌아요.
+X0을 누르고 있으면 수가 멈춰 그 수가 FND에 남는다. 떼면 다시 돈다.`,
+ note:'교재의 「랜덤」을 0.1초 클럭(SM410)으로 정했어요. FND 출력 시작 번지가 Y24라서 K2Y24(Y24~Y2B)에 BCD를 써요.',
+ model:IL('LDI X0','AND SM410','+P K1 D0','LD SM400','/ D0 K10 D10','BCD D11 K2Y24','END'),
+ scenarios:[{name:'두 번 멈추기', inputs:[['X0',1730,3000],['X0',4420,5500]], duration:7000}]},
+
+/* 11장 기타 명령어 */
+{id:'11-1', set:'교재', grp:'11장 기타 명령어', ref:'11.1 MC~MCR 예 1 · 225쪽', title:'마스터 컨트롤 기본', watch:['Y20','Y21'],
+ io:{X0:'마스터 컨트롤 시작', X1:'Y20 스위치', X2:'Y21 스위치', Y20:'출력 1 (구간 안)', Y21:'출력 2 (구간 밖)'}, panel:{mon:['M100','M0']},
+ desc:`X0을 누르면 M100이 자기유지되고, MC N0 M0으로 마스터 컨트롤 구간이 열린다.
+구간 안의 X1 → Y20은 구간이 열렸을 때만 동작하고, MCR N0 뒤의 X2 → Y21은 마스터 컨트롤과 관계없이 늘 동작한다.
+Y21이 켜지면(Y21 b접점) M100 자기유지가 풀려 구간이 닫힌다.`,
+ note:'MC 조건이 꺼지면 MC~MCR 사이의 OUT은 OFF, 타이머는 0이 되고, 카운터·SET은 값을 그대로 둬요. MCR은 접점 없이 모선에 바로 붙여요.',
+ model:IL('LD X0','OR M100','ANI Y21','OUT M100','LD M100','MC N0 M0','LD X1','OUT Y20','MCR N0','LD X2','OUT Y21','END'),
+ scenarios:[{name:'구간 열고 닫기', inputs:[['X1',500,1500],['X0',2000,2300],['X1',3000,4000],['X2',5000,5500],['X1',6000,7000]], duration:8000},
+            {name:'누른 채 닫기', inputs:[['X0',500,800],['X1',1000,4000],['X2',2500,2800]], duration:5000}]},
+{id:'11-2', set:'교재', grp:'11장 기타 명령어', ref:'MC~MCR 실습-1 · 227쪽', title:'누르고 있을 때만 동작', watch:['Y20','Y21'],
+ io:{X0:'MC~MCR 1 시작 스위치', X1:'출력 램프 1 동작 스위치', X2:'MC~MCR 2 시작 스위치', X3:'출력 램프 2 동작 스위치', Y20:'출력 램프 1', Y21:'출력 램프 2'}, panel:{mon:['M100','M101']},
+ desc:`X0을 계속 누르고 있는 동안에만 X1 버튼으로 출력 램프 1(Y20)이 동작한다(N0 구간).
+X2를 계속 누르고 있는 동안에만 X3 버튼으로 출력 램프 2(Y21)가 동작한다(N1 구간).`,
+ note:'교재 입출력표의 출력 칸 N0·N1은 마스터 컨트롤 번호예요. 램프는 Y20·Y21로 정했어요.',
+ model:IL('LD X0','MC N0 M100','LD X1','OUT Y20','MCR N0','LD X2','MC N1 M101','LD X3','OUT Y21','MCR N1','END'),
+ scenarios:[{name:'따로 누름', inputs:[['X1',500,1000],['X0',1500,4000],['X1',2000,3000],['X3',2500,3500],['X2',4500,7000],['X3',5000,6000],['X1',5500,6500]], duration:8000},
+            {name:'구간이 먼저 닫힘', inputs:[['X0',500,3000],['X1',1000,4000],['X2',3500,5000],['X3',3000,6000]], duration:7000}]},
+{id:'11-3', set:'교재', grp:'11장 기타 명령어', ref:'MC~MCR 실습-2 · 229쪽', title:'구간 고르고 해제하기', watch:['Y20','Y21'],
+ io:{X0:'MC~MCR 1 시작 스위치', X1:'MC~MCR 2 시작 스위치', X2:'마스터 컨트롤 해제', X3:'출력 램프 1 동작 스위치', X4:'출력 램프 2 동작 스위치', Y20:'출력 램프 1', Y21:'출력 램프 2'}, panel:{mon:['M0','M1']},
+ desc:`X0을 누르면(한 번 눌러도 유지) 첫째 구간이 열려 X3 스위치만 동작해 출력 램프 1(Y20)이 켜진다.
+X1을 누르면 둘째 구간이 열려 X4 스위치만 동작해 출력 램프 2(Y21)가 켜진다.
+X2를 누르면 마스터 컨트롤이 풀려 두 스위치 모두 동작하지 않는다.`,
+ note:'두 구간이 함께 열리는지는 교재에 없지만, 「X3 스위치만」「X4 스위치만」에 맞춰 한쪽을 누르면 다른 쪽이 풀리게 했어요. 램프는 동작 스위치를 누르고 있는 동안 켜져요.',
+ model:IL('LD X0','OR M0','ANI X1','ANI X2','OUT M0','LD X1','OR M1','ANI X0','ANI X2','OUT M1','LD M0','MC N0 M100','LD X3','OUT Y20','MCR N0','LD M1','MC N1 M101','LD X4','OUT Y21','MCR N1','END'),
+ scenarios:[{name:'고르고 해제', inputs:[['X3',300,700],['X0',1000,1300],['X3',1800,2600],['X4',2000,3000],['X1',3500,3800],['X3',4200,4800],['X4',4500,5500],['X2',6000,6300],['X4',6800,7500]], duration:8000},
+            {name:'누르는 중에 바꾸기', inputs:[['X0',500,800],['X3',1000,5000],['X1',2500,2800],['X4',3000,4000]], duration:6000}]},
+{id:'11-4', set:'교재', grp:'11장 기타 명령어', ref:'MC~MCR 실습-3 · 231쪽', title:'순방향·역방향 (타이머만)', watch:['Y20','Y21','Y22','Y23'],
+ io:{X0:'방향 스위치 (켜 두는 스위치)', X1:'OFF 스위치 (누르는 동안 정지)', Y20:'출력 램프 1', Y21:'출력 램프 2', Y22:'출력 램프 3', Y23:'출력 램프 4'}, panel:{mon:['T0','T10']},
+ desc:`RUN 하면 Y20 → Y21 → Y22 → Y23이 1초씩 차례로 켜지기를 되풀이한다(순방향).
+X0(켜 두는 스위치)을 ON 하면 Y23 → Y22 → Y21 → Y20 순서(역방향)로 바뀌고, OFF 하면 다시 순방향이 된다. 방향이 바뀌면 그 방향의 첫 램프부터 시작한다.
+X1을 누르고 있는 동안은 모두 꺼지고, 떼면 처음부터 다시 시작한다. 이 실습은 MC 없이 타이머만으로 만든다.`,
+ note:'교재 문제 글(①~③)은 X0 ON = 역방향인데, 입출력표와 타임차트는 반대(ON = 순방향)로 그려져 있어요. 앱은 문제 글(전원 투입 = 순방향, X0 ON = 역방향)을 따랐어요. 방향이 바뀌면 첫 램프부터 시작하는 것은 타임차트를 따랐어요.',
+ model:IL('LDI X0','ANI X1','OUT M0','LD X0','ANI X1','OUT M1',
+   'LD M0','ANI T3','OUT T0 K10','LD M0','ANI T3','OUT T1 K20','LD M0','ANI T3','OUT T2 K30','LD M0','ANI T3','OUT T3 K40',
+   'LD M1','ANI T13','OUT T10 K10','LD M1','ANI T13','OUT T11 K20','LD M1','ANI T13','OUT T12 K30','LD M1','ANI T13','OUT T13 K40',
+   'LD M0','ANI T0','LD T12','ANI T13','ORB','OUT Y20','LD T0','ANI T1','LD T11','ANI T12','ORB','OUT Y21',
+   'LD T1','ANI T2','LD T10','ANI T11','ORB','OUT Y22','LD T2','ANI T3','LD M1','ANI T10','ORB','OUT Y23','END'),
+ scenarios:[{name:'순방향 → 역방향 → 순방향', inputs:[['X0',6300,12700]], duration:16000},
+            {name:'OFF 스위치', inputs:[['X1',2500,3500],['X0',5000,9300],['X1',7300,7900]], duration:11500}]},
+{id:'11-5', set:'교재', grp:'11장 기타 명령어', ref:'MC~MCR 실습-4 · 233쪽', title:'순방향·역방향 (마스터 컨트롤)', watch:['Y20','Y21','Y22','Y23'],
+ io:{X0:'방향 스위치 (켜 두는 스위치)', X1:'OFF 스위치 (누르는 동안 정지)', Y20:'출력 램프 1', Y21:'출력 램프 2', Y22:'출력 램프 3', Y23:'출력 램프 4'}, panel:{mon:['M100','M101','M102']},
+ desc:`실습 3을 마스터 컨트롤로 만든다.
+RUN 하면 Y20 → Y21 → Y22 → Y23이 1초씩 차례로 켜지기를 되풀이한다(순방향). X0을 ON 하면 Y23 → Y20(역방향), OFF 하면 다시 순방향이다. 방향이 바뀌면 그 방향의 첫 램프부터 시작한다.
+X1을 누르고 있는 동안은 모두 꺼지고, 떼면 처음부터 다시 시작한다.`,
+ note:'MC 구간이 꺼지면 그 안의 OUT은 OFF가 되므로, 두 구간에서 같은 Y를 OUT하면 이중 코일처럼 서로 지워요. 그래서 구간 안에서는 M에 쓰고 MCR 뒤에서 Y로 모았어요. 방향은 실습 3처럼 문제 글(X0 ON = 역방향)을 따랐어요.',
+ model:IL('LDI X1','MC N0 M100','LDI X0','MC N1 M101',
+   'LDI T3','OUT T0 K10','LDI T3','OUT T1 K20','LDI T3','OUT T2 K30','LDI T3','OUT T3 K40',
+   'LDI T0','OUT M10','LD T0','ANI T1','OUT M11','LD T1','ANI T2','OUT M12','LD T2','ANI T3','OUT M13','MCR N1',
+   'LD X0','MC N1 M102','LDI T13','OUT T10 K10','LDI T13','OUT T11 K20','LDI T13','OUT T12 K30','LDI T13','OUT T13 K40',
+   'LDI T10','OUT M23','LD T10','ANI T11','OUT M22','LD T11','ANI T12','OUT M21','LD T12','ANI T13','OUT M20','MCR N0',
+   'LD M10','OR M20','OUT Y20','LD M11','OR M21','OUT Y21','LD M12','OR M22','OUT Y22','LD M13','OR M23','OUT Y23','END'),
+ scenarios:[{name:'순방향 → 역방향 → 순방향', inputs:[['X0',6300,12700]], duration:16000},
+            {name:'OFF 스위치', inputs:[['X1',2500,3500],['X0',5000,9300],['X1',7300,7900]], duration:11500}]},
+{id:'11-6', set:'교재', grp:'11장 기타 명령어', ref:'MC~MCR 실습-5 · 235쪽', title:'두 모드를 MC로 나누기', watch:['Y20','Y21','Y22'],
+ io:{X0:'운전 스위치', X1:'정지 스위치', X2:'선택 스위치 (켜 두는 스위치)', Y20:'출력 램프 1', Y21:'출력 램프 2', Y22:'출력 램프 3'}, panel:{mon:['C0','T0','T1']},
+ desc:`선택 스위치 X2가 OFF이면 운전 버튼 X0을 누른 횟수로 램프를 고른다. 1번 누르면 램프 1만, 2번 누르면 램프 2만, 3번 누르면 램프 3만 켜지고 그대로 유지된다.
+X2가 ON이면 X0을 누르자마자 램프 1만 켜지고, 3초 뒤 램프 2만, 다시 3초 뒤 램프 3만 켜진 뒤 유지된다.
+어느 쪽이든 정지 X1을 누르면 모두 꺼지고 처음으로 돌아간다.`,
+ note:'교재 ②-a의 「정지 버튼 X1을 누른 후 바로 램프 1만 점등」은 운전 버튼 X0으로 보고 만들었어요(정지 버튼으로는 시작할 수 없어서). 두 모드를 MC로 나누고 램프는 MCR 뒤에서 Y로 모았어요. MC 구간이 꺼져도 카운터 값은 남아요.',
+ model:IL('LDI X2','MC N0 M100','LD X0','OUT C0 K3','LD= C0 K1','OUT M10','LD= C0 K2','OUT M11','LD= C0 K3','OUT M12','MCR N0',
+   'LD X2','MC N0 M101','LD X0','OR M0','ANI X1','OUT M0','LD M0','OUT T0 K30','LD M0','OUT T1 K60','LD M0','ANI T0','OUT M20','LD T0','ANI T1','OUT M21','LD T1','OUT M22','MCR N0',
+   'LD X1','RST C0','LD M10','OR M20','OUT Y20','LD M11','OR M21','OUT Y21','LD M12','OR M22','OUT Y22','END'),
+ scenarios:[{name:'선택 OFF: 누른 횟수', inputs:[['X0',500,700],['X0',1500,1700],['X0',2500,2700],['X0',3500,3700],['X1',4500,4800],['X0',5500,5700]], duration:7000},
+            {name:'선택 ON: 3초 간격', inputs:[['X2',0,11000],['X0',500,800],['X1',9000,9300]], duration:11000}]},
+{id:'11-7', set:'교재', grp:'11장 기타 명령어', ref:'11.2 CJ 예제 1 · 237~238쪽', title:'CJ로 줄 건너뛰기', watch:['Y20','Y21','Y22','Y23'],
+ io:{X0:'시작 스위치', X1:'Y20 끄기 (b접점)', X2:'Y21 끄기 (b접점)', X3:'Y22 끄기 (b접점)', X4:'Y23 끄기 (b접점)', Y20:'출력 1', Y21:'출력 2', Y22:'출력 3', Y23:'출력 4'}, panel:{mon:['M0']},
+ desc:`X0을 켜면 M0이 켜진다. 점프 명령이 없다면 M0으로 Y20~Y23이 모두 켜지겠지만,
+2번 줄의 CJ P0을 만나 포인터 P0이 붙은 줄(Y21 줄)로 바로 건너뛰므로 Y20 줄은 실행되지 않는다.
+그래서 Y21~Y23만 켜진다. X1~X4는 각 출력을 끄는 b접점이다.`,
+ note:'포인터 P0은 점프할 줄 왼쪽에 붙여요(줄 번호를 눌러 「포인터 붙이기」). 건너뛴 줄의 출력은 마지막 상태를 그대로 유지해요. 이 앱에서는 건너뛴 줄의 타이머도 멈춰 있어요.',
+ model:IL('LD X0','OUT M0','LD M0','CJ P0','LD M0','ANI X1','OUT Y20','P0','LD M0','ANI X2','OUT Y21','LD M0','ANI X3','OUT Y22','LD M0','ANI X4','OUT Y23','END'),
+ scenarios:[{name:'켜고 b접점 눌러 보기', inputs:[['X0',1000,6000],['X1',2000,2500],['X2',3000,4000]], duration:7000}]},
+{id:'11-8', set:'교재', grp:'11장 기타 명령어', ref:'11.2 CJ·SCJ 비교 · 239~240쪽', title:'CJ와 SCJ 차이', watch:['Y20','Y21','Y22'],
+ io:{X0:'CJ 지령', X1:'SCJ 지령', X2:'Y21 스위치', X3:'Y22 스위치', Y20:'출력 1', Y21:'출력 2', Y22:'출력 3'},
+ desc:`RUN 하면 7번 줄의 X0·X1이 b접점이라 Y20이 켜진다.
+X0을 켜면 CJ P0이 바로 점프해 7번 줄이 실행되지 않으므로, Y20은 켜진 채로 남는다.
+X1을 켜면 SCJ P0은 한 스캔 뒤부터 점프하므로, 켠 첫 스캔에는 7번 줄이 실행되어(X1 b접점이 열림) Y20이 꺼지고, 그 뒤로는 점프해 꺼진 채로 남는다.
+P0 뒤의 X2 → Y21, X3 → Y22는 언제나 동작한다.`,
+ note:'CJ는 조건이 켜진 스캔부터 바로, SCJ는 조건이 켜진 다음 스캔부터 점프해요.',
+ model:IL('LD X0','CJ P0','LD X1','SCJ P0','LDI X0','ANI X1','OUT Y20','P0','LD X2','OUT Y21','LD X3','OUT Y22','END'),
+ scenarios:[{name:'CJ 다음 SCJ', inputs:[['X0',1000,3000],['X2',1500,2500],['X1',4000,6000],['X3',4500,5500]], duration:7000}]}
+];
+TEXTBOOK_RAW.push(...DATA_RAW);
 PROBLEMS_RAW.push(...TEXTBOOK_RAW);
 
 /* ---------- 연습 세트: 시험 형식(입출력표 + 타임차트, X·Y·M·T, 이중 코일 금지)으로 새로 만든 문제 ----------
@@ -2483,6 +2862,97 @@ PROBLEMS_RAW.push(...PRACTICE_TC);
    EXAMS    : 실전 모드 문항 구성. type 'concept'(terms) 또는 'ladder'(pid = 연습 세트 문제 번호)
    TAG_MAP  : 태그가 없는 A·B·교재 문제의 유형 (유형별 복습에만 쓰고 채점에는 쓰지 않음) */
 const PLC_PROBS = [...TEXTBOOK_RAW, ...PRACTICE_RAW, ...PRACTICE_TC];
+
+/* ---------- PLC 다른 정답 예 (v73) ----------
+   채점은 타임차트를 비교하므로, 회로 모양이 달라도 동작이 같으면 정답이에요. 문제마다 모범 회로와 다른 방법을 1~3개 보여 줘요.
+   값: ' / '로 나눈 명령어(END는 자동으로 붙음) · [[모범 회로에서 바꿀 부분, 새 부분], ...] · '@문제번호'(다른 문제의 모범 회로)
+   모든 예는 v73test/alt73.js로 실제 채점(gradeProgram, 시험 조건·인터록 포함) 통과와 래더 ↔ 명령어 왕복을 확인해요
+   MPS·MRD·MPP는 넣지 않음: 작업대 래더는 MPS 갈래를 줄마다 따로 그려서 그림과 명령어가 어긋나요(래더로 만들 수 없는 회로) */
+const PLC_ALTS_RAW = {
+  '5-1':[['접점 순서를 바꿔도 같아요', 'LD X1 / AND X0 / OUT Y20'], ['내부 릴레이를 거쳐 출력', 'LD X0 / AND X1 / OUT M0 / LD M0 / OUT Y20']],
+  '5-2':[['각각 M에 받아서 OR', 'LD X0 / OUT M0 / LD X1 / OUT M1 / LD M0 / OR M1 / OUT Y20'], ['b접점 직렬(NOR)을 뒤집기 (드모르간)', 'LDI X0 / ANI X1 / OUT M0 / LDI M0 / OUT Y20']],
+  '5-3':[['항상 ON인 SM400에 b접점', 'LD SM400 / ANI X0 / OUT Y20'], ['M으로 받아서 b접점', 'LD X0 / OUT M0 / LDI M0 / OUT Y20']],
+  '5-4':[['AND 결과를 b접점으로 뒤집기', 'LD X0 / AND X1 / OUT M0 / LDI M0 / OUT Y20']],
+  '5-5':[['OR 결과를 b접점으로 뒤집기', 'LD X0 / OR X1 / OUT M0 / LDI M0 / OUT Y20']],
+  '5-6':[['OR에서 둘 다 켜진 경우만 빼기', 'LD X0 / AND X1 / OUT M0 / LD X0 / OR X1 / ANI M0 / OUT Y20'], ['ORB 없이 두 줄을 M으로', 'LD X0 / ANI X1 / OUT M0 / LDI X0 / AND X1 / OUT M1 / LD M0 / OR M1 / OUT Y20']],
+  '6-1':[['SET·RST로 기억하기', 'LD X0 / SET M0 / LD X1 / RST M0 / LD M0 / OUT Y20 / LD M0 / OUT Y21'], ['같은 조건의 코일 두 개를 한 줄에', 'LD X0 / OR M0 / ANI X1 / OUT M0 / LD M0 / OUT Y20 / OUT Y21']],
+  '6-2':[['SET을 나중에 두면 시동 우선', 'LD X1 / RST M0 / LD X0 / SET M0 / LD M0 / OUT Y20'], ['ORB 없이 「자기유지 · 정지」 뒤에 기동을 OR', 'LD M0 / ANI X1 / OR X0 / OUT M0 / LD M0 / OUT Y20']],
+  '6-3':[['RST를 나중에 두면 정지 우선', 'LD X0 / SET M0 / LD X1 / RST M0 / LD M0 / OUT Y20'], ['정지 b접점을 맨 앞에 (ANB)', 'LDI X1 / LD X0 / OR M0 / ANB / OUT M0 / LD M0 / OUT Y20']],
+  '6-4':[['M으로 자기유지하고 인터록도 M끼리', 'LD X0 / OR M0 / ANI X2 / ANI M1 / OUT M0 / LD X1 / OR M1 / ANI X2 / ANI M0 / OUT M1 / LD M0 / OUT Y20 / LD M1 / OUT Y21'], ['SET·RST + 상대 출력 b접점', 'LD X0 / ANI Y21 / SET Y20 / LD X1 / ANI Y20 / SET Y21 / LD X2 / RST Y20 / RST Y21']],
+  '6-5':[['LDP 접점으로 PLS 대신', 'LDP X0 / OUT M0 / LD M0 / ANI Y21 / LDI M0 / AND Y21 / ORB / OUT Y21'], ['켤 때는 SET, 끌 때는 RST', 'LDP X0 / ANI Y21 / OUT M1 / LDP X0 / AND Y21 / OUT M2 / LD M1 / SET Y21 / LD M2 / RST Y21']],
+  '6-6':[['SET·RST로 운전 기억', 'LD X0 / SET M0 / LD X1 / RST M0 / LD M0 / AND SM412 / OUT Y20 / LD M0 / AND SM413 / OUT Y21'], ['정지 b접점을 맨 앞에 (ANB)', 'LDI X1 / LD X0 / OR M0 / ANB / OUT M0 / LD M0 / AND SM412 / OUT Y20 / LD M0 / AND SM413 / OUT Y21']],
+  '7-1':[['SET·RST로 운전 기억', 'LD X0 / SET M0 / LD X1 / RST M0 / LD M0 / OUT T0 K50 / LD T0 / OUT Y20'], ['타이머 현재값을 비교 접점으로 (T0 ≥ 5초)', 'LD X0 / OR M0 / ANI X1 / OUT M0 / LD M0 / OUT T0 K100 / LD M0 / AND>= T0 K50 / OUT Y20']],
+  '7-2':[['Y20으로 바로 자기유지', 'LD X0 / OR Y20 / ANI X1 / ANI T0 / OUT Y20 / LD Y20 / OUT T0 K50'], ['SET으로 켜고 타이머·정지로 RST', 'LD X0 / SET Y20 / LD Y20 / OUT T0 K50 / LD T0 / OR X1 / RST Y20']],
+  '7-3':[['SET·RST로 운전 기억', [['LD X0 / OR M0 / ANI X1 / OUT M0', 'LD X0 / SET M0 / LD X1 / RST M0']]], ['타이머 하나 + 비교 접점 (0~10초를 되풀이)', 'LD X0 / OR M0 / ANI X1 / OUT M0 / LD M0 / ANI T0 / OUT T0 K100 / LD M0 / AND>= T0 K50 / OUT Y20 / LD T0 / OUT Y21']],
+  '7-4':[['SET·RST로 운전 기억', [['LD X0 / OR M0 / ANI X1 / OUT M0', 'LD X0 / SET M0 / LD X1 / RST M0']]], ['타이머 하나 + 비교 접점 (0~4초를 되풀이)', 'LD X0 / OR M0 / ANI X1 / OUT M0 / LD M0 / ANI T0 / OUT T0 K40 / LD M0 / AND>= T0 K20 / OUT Y20']],
+  '7-5':[['LDF 대신 PLF로 뗀 순간 펄스 만들기', [['LDF X0 / OR M0', 'LD X0 / PLF M1 / LD M1 / OR M0']]]],
+  '7-6':[['SET·RST로 운전 기억', [['LD X0 / OR M0 / ANI X1 / OUT M0', 'LD X0 / SET M0 / LD X1 / RST M0']]], ['타이머 하나(25초) + 비교 접점으로 구간 나누기', 'LD X0 / OR M0 / ANI X1 / OUT M0 / LD M0 / ANI T0 / OUT T0 K250 / LD M0 / AND< T0 K100 / OUT Y20 / LD M0 / AND>= T0 K100 / AND< T0 K150 / OUT Y21 / LD M0 / AND>= T0 K150 / OUT Y22']],
+  '7-7':[['SET·RST로 운전 기억', [['LD X0 / OR M0 / ANI X1 / OUT M0', 'LD X0 / SET M0 / LD X1 / RST M0']]], ['타이머 하나(8초) + 비교 접점', 'LD X0 / OR M0 / ANI X1 / OUT M0 / LD M0 / ANI T0 / OUT T0 K80 / LD M0 / AND< T0 K60 / OUT Y20 / LD M0 / AND>= T0 K20 / AND< T0 K60 / OUT Y21 / LD M0 / AND>= T0 K40 / AND< T0 K60 / OUT Y22']],
+  '7-8':[['SET·RST로 운전·정지 단계 기억', [['LD X0 / OR M0 / ANI T3 / OUT M0 / LD X1 / OR M1 / AND M0 / OUT M1', 'LD X0 / SET M0 / LD X1 / AND M0 / SET M1 / LD T3 / RST M0 / RST M1']]]],
+  '8-1':[['PLS로 펄스를 만들어 세기', 'LD X0 / PLS M0 / LD M0 / OUT C0 K3 / LD C0 / OUT Y20 / LD X1 / RST C0'], ['카운터 현재값을 비교 접점으로 (C0 ≥ 3)', 'LDP X0 / OUT C0 K3 / LD>= C0 K3 / OUT Y20 / LD X1 / RST C0']],
+  '8-2':[['SET·RST로 입력 받는 단계 기억', [['LD X0 / OR M0 / ANI M1 / ANI X2 / OUT M0', 'LD X0 / SET M0 / LD M1 / OR X2 / RST M0']]]],
+  '8-3':[['SET·RST로 운전 기억', 'LD X0 / SET Y20 / LD C0 / OR X2 / RST Y20 / LD X1 / AND Y20 / OUT C0 K80 / LD X1 / OUT Y21 / LD X2 / OUT Y22 / LD X2 / RST C0'], ['카운터 접점 대신 비교 접점 (C0 < 80일 때만 운전)', [['ANI C0 / ANI X2 / OUT Y20', 'ANI X2 / AND< C0 K80 / OUT Y20']]]],
+  '8-4':[['SET·RST로 운전 기억', [['LD X0 / OR M0 / ANI C0 / OUT M0', 'LD X0 / SET M0 / LD C0 / RST M0']]]],
+  '8-5':[['M 대신 Y20·Y21로 자기유지', 'LD X0 / OR Y20 / ANI T0 / OUT Y20 / LD Y20 / OUT T0 K30 / LD T0 / OR Y21 / ANI C0 / OUT Y21 / LD Y21 / AND X1 / OUT C0 K6 / LD X0 / RST C0'], ['SET·RST로 두 단계 기억', 'LD X0 / SET M0 / LD T0 / RST M0 / LD M0 / OUT T0 K30 / LD M0 / OUT Y20 / LD T0 / SET M1 / LD C0 / RST M1 / LD M1 / AND X1 / OUT C0 K6 / LD M1 / OUT Y21 / LD X0 / RST C0']],
+  '8-6':[['SET·RST로 운전 기억', [['LD X0 / OR M0 / ANI X1 / OUT M0', 'LD X0 / SET M0 / LD X1 / RST M0']]]],
+  '8-7':[['SET·RST로 운전 기억', [['LD X0 / OR M0 / ANI X1 / ANI C0 / OUT M0', 'LD X0 / SET M0 / LD X1 / OR C0 / RST M0']]]],
+  'I1':[['정지 b접점을 맨 앞에 (ANB)', 'LDI X2 / LD X0 / OR Y20 / ANB / ANI Y21 / OUT Y20 / LDI X2 / LD X1 / OR Y21 / ANB / ANI Y20 / OUT Y21'], ['인터록 b접점을 기동 버튼 바로 뒤에', 'LD X0 / ANI Y21 / OR Y20 / ANI X2 / OUT Y20 / LD X1 / ANI Y20 / OR Y21 / ANI X2 / OUT Y21']],
+  'I2':[['정지 b접점을 맨 앞에 (ANB)', 'LDI X3 / LD X0 / OR Y20 / ANB / ANI Y21 / ANI Y22 / OUT Y20 / LDI X3 / LD X1 / OR Y21 / ANB / ANI Y20 / ANI Y22 / OUT Y21 / LDI X3 / LD X2 / OR Y22 / ANB / ANI Y20 / ANI Y21 / OUT Y22'], ['인터록 b접점을 기동 버튼 바로 뒤에', 'LD X0 / ANI Y21 / ANI Y22 / OR Y20 / ANI X3 / OUT Y20 / LD X1 / ANI Y20 / ANI Y22 / OR Y21 / ANI X3 / OUT Y21 / LD X2 / ANI Y20 / ANI Y21 / OR Y22 / ANI X3 / OUT Y22']],
+  'I3':[['정지 b접점을 맨 앞에 (ANB)', 'LDI X2 / LD X0 / OR Y20 / ANB / ANI T0 / ANI Y21 / OUT Y20 / LDI X2 / LD X1 / OR Y21 / ANB / ANI T1 / ANI Y20 / OUT Y21 / LD Y20 / OUT T0 K40 / LD Y21 / OUT T1 K40']],
+  'T1':[['타이머를 이어 붙이지 않고 M0에서 누적 시간으로', 'LD X0 / OR M0 / ANI X1 / ANI T2 / OUT M0 / LD M0 / OUT T0 K20 / LD M0 / OUT T1 K80 / LD M0 / OUT T2 K110 / LD T0 / ANI T1 / OUT Y20 / LD T1 / ANI T2 / OUT Y21'], ['같은 조건의 타이머 코일을 한 줄에', 'LD X0 / OR M0 / ANI X1 / ANI T2 / OUT M0 / LD M0 / OUT T0 K20 / OUT T1 K80 / OUT T2 K110 / LD T0 / ANI T1 / OUT Y20 / LD T1 / ANI T2 / OUT Y21']],
+  'T2':[['M0 대신 Y22로 자기유지 (Y22 = 운전 표시)', 'LD X0 / OR Y22 / ANI T2 / OUT Y22 / LD X1 / OR M1 / AND Y22 / OUT M1 / LD M1 / OUT T2 K20 / LD Y22 / ANI T1 / OUT T0 K5 / LD T0 / OUT T1 K5 / LD Y22 / ANI T0 / OUT Y20 / LD T0 / OUT Y21']],
+  'T3':[['누적 시간 대신 타이머 이어 붙이기', 'LD X0 / OR M0 / ANI X1 / OUT M0 / LD M0 / ANI T2 / OUT T0 K20 / LD T0 / OUT T1 K10 / LD T1 / OUT T2 K30 / LD M0 / ANI T0 / OUT Y20 / LD T0 / ANI T1 / OUT Y21 / LD T1 / OUT Y22']],
+  'T4':[['M0에 기억하고 Y20은 따라가기', 'LD X0 / OUT T0 K15 / LD T0 / OR M0 / ANI X1 / OUT M0 / LD M0 / OUT Y20 / LD M0 / OR Y21 / ANI T1 / OUT Y21 / LDI M0 / AND Y21 / OUT T1 K30']],
+  'T5':[['M0 대신 Y21로 자기유지 (Y21 = 운전 표시)', 'LD X0 / OR Y21 / ANI T2 / OUT Y21 / LD X1 / OR M1 / AND Y21 / OUT M1 / LD M1 / OUT T2 K25 / LD M1 / ANI T1 / OUT T0 K5 / LD T0 / OUT T1 K5 / LD Y21 / ANI M1 / OUT Y20 / LD M1 / ANI T0 / OUT Y22']],
+  'T6':[['타이머 둘을 X0에서 누적 시간으로', 'LD X0 / ANI T1 / OUT T0 K10 / LD X0 / ANI T1 / OUT T1 K30 / LD X0 / ANI T0 / OUT Y20 / LD X0 / OUT T2 K80 / LD T2 / OUT Y21']],
+  'T7':[['M0 대신 Y20으로 자기유지 (Y20 = 조명)', 'LD X0 / OR Y20 / ANI X1 / ANI T0 / OUT Y20 / LD Y20 / OUT T0 K80 / LD Y20 / OUT T1 K65 / LD T1 / ANI T3 / OUT T2 K5 / LD T2 / OUT T3 K5 / LD T1 / ANI T2 / OUT Y21']],
+  'T8':[['정지 조건(X1·M0·T1)을 M1에 모으기', 'LD X0 / OUT T0 K10 / LD X1 / OR M0 / AND X0 / OUT M0 / LD X1 / OR M0 / OR T1 / OUT M1 / LD T0 / OR Y20 / ANI M1 / OUT Y20 / LDI X0 / AND Y20 / OUT T1 K40']],
+  'T9':[['누적 시간 대신 타이머 이어 붙이기 (T1 = T0 뒤 5초)', 'LD X0 / OR M0 / ANI X1 / ANI T1 / OUT M0 / LD M0 / OUT T0 K20 / LD T0 / OUT T1 K50 / LD M0 / ANI T0 / OUT Y20 / LD T0 / ANI T1 / OUT Y21 / LD T1 / OR Y22 / ANI X1 / OUT Y22']],
+  'T10':[['누적 시간 대신 0.5초 타이머 네 개 이어 붙이기', 'LD X0 / OR M0 / ANI X1 / OUT M0 / LD M0 / ANI T3 / OUT T0 K5 / LD T0 / OUT T1 K5 / LD T1 / OUT T2 K5 / LD T2 / OUT T3 K5 / LD M0 / ANI T1 / OUT Y20 / LD T0 / ANI T2 / OUT Y21']],
+  'T11':[['같은 조건의 코일 두 개를 한 줄에', 'LD X0 / OUT Y20 / OUT T0 K50 / LD T0 / ANI T2 / OUT T1 K5 / LD T1 / OUT T2 K5 / LD T0 / ANI T1 / OUT Y21']],
+  'T12':[['M0 대신 Y20으로 자기유지 (Y20 = 주 접촉기)', 'LD X0 / OR Y20 / ANI X1 / OUT Y20 / LD Y20 / OUT T0 K40 / LD Y20 / OUT T1 K45 / LD Y20 / ANI T0 / ANI Y22 / OUT Y21 / LD T1 / ANI Y21 / OUT Y22'], ['T1을 T0 뒤 0.5초로 이어 붙이기', [['LD M0 / OUT T1 K45', 'LD T0 / OUT T1 K5']]]],
+  'T13':[['누적 시간 대신 타이머 이어 붙이기', 'LD X0 / OR M0 / ANI X1 / ANI T2 / OUT M0 / LD M0 / OUT T0 K15 / LD T0 / OUT T1 K15 / LD T1 / OUT T2 K30 / LD M0 / OUT Y20 / LD T0 / OUT Y21 / LD T1 / OUT Y22'], ['M0 대신 Y20으로 자기유지', 'LD X0 / OR Y20 / ANI X1 / ANI T2 / OUT Y20 / LD Y20 / OUT T0 K15 / LD Y20 / OUT T1 K30 / LD Y20 / OUT T2 K60 / LD T0 / OUT Y21 / LD T1 / OUT Y22']],
+  '9-1':[['한 자리(0~9)는 BCD와 2진수가 같아 MOV로 내보내도 같아요', 'LD SM400 / BIN K1X4 D0 / MOV D0 K1Y20'], ['한 자리는 BIN 대신 MOV로 받아도 같아요', 'LD SM400 / MOV K1X4 D0 / BCD D0 K1Y20']],
+  '9-2':[['MOVP 대신 LDP 접점 + MOV', [['LD X0 / MOVP K10 D0 / LD X1 / MOVP K50 D0 / LD X2 / MOVP K100 D0', 'LDP X0 / MOV K10 D0 / LDP X1 / MOV K50 D0 / LDP X2 / MOV K100 D0']]], ['SET·RST로 운전 기억', 'LD X0 / MOVP K10 D0 / LD X1 / MOVP K50 D0 / LD X2 / MOVP K100 D0 / LD X3 / SET M0 / LD M0 / OUT T0 D0 / LD M0 / ANI T0 / OUT Y20 / LD T0 / RST M0 / MOV K0 D0']],
+  '9-3':[['카운터 설정값을 K20으로 바로', 'LD X0 / OUT C0 K20 / LD SM400 / BCD C0 K2Y20 / LD C0 / OUT Y30 / LD X1 / RST C0'], ['Y30을 비교 접점으로 (C0 ≥ D0)', [['LD C0 / OUT Y30', 'LD>= C0 D0 / OUT Y30']]]],
+  '9-4':[['BINP 대신 LDP 접점 + BIN', [['LD X0 / BINP K2X10 D0', 'LDP X0 / BIN K2X10 D0']]], ['Y30을 비교 접점으로 (C0 ≥ D0)', [['LD C0 / OUT Y30', 'LD>= C0 D0 / OUT Y30']]]],
+  '9-5':[['BINP 대신 LDP 접점 + BIN', [['LD X10 / BINP K2X0 D0', 'LDP X10 / BIN K2X0 D0']]], ['Y30을 비교 접점으로 (C0 ≥ D0)', [['LD C0 / OUT Y30', 'LD>= C0 D0 / OUT Y30']]]],
+  '10-1':[['비교 순서를 바꿔 쓰기 (T0 ≥ K30, T0 ≤ K80)', 'LD X0 / OR M0 / ANI T0 / OUT M0 / LD M0 / OUT T0 K100 / LD M0 / AND>= T0 K30 / OUT Y20 / LD M0 / AND<= T0 K80 / OUT Y21 / LD M0 / AND>= T0 K30 / AND<= T0 K80 / OUT Y22'], ['SET·RST로 운전 기억', [['LD X0 / OR M0 / ANI T0 / OUT M0', 'LD X0 / SET M0 / LD T0 / RST M0']]]],
+  '10-2':[['비교 순서를 바꿔 쓰기 (K1 ≤ C0)', 'LD X0 / OUT C0 K3 / LD<= K1 C0 / OUT Y20 / LD<= K2 C0 / OUT Y21 / LD<= K3 C0 / OUT Y22 / LD X1 / RST C0'], ['카운터 대신 INCP로 D0에 세기', 'LD X0 / INCP D0 / LD>= D0 K1 / OUT Y20 / LD>= D0 K2 / OUT Y21 / LD>= D0 K3 / OUT Y22 / LD X1 / MOV K0 D0']],
+  /* 10-3: D0에 +P로 세는 방법은 넣지 않음 — 교재 카운터는 입력이 켜진 채 RST되면 다시 1로 세어(8장 133쪽) 4번째 누름이 다음 바퀴의 1번이 되는데, +P는 그렇게 세지 않아 3번째가 한 번 늦어져요 */
+  '10-3':[['리셋도 비교 접점으로 (C0 = 4)','LD X0 / OUT C0 K4 / LD= C0 K3 / OUT Y20 / LD= C0 K4 / RST C0']],
+  '10-4':[['비교 순서를 바꿔 쓰기 (T0 ≥ K20, T0 < K40)', [['AND<= K20 T0 / AND> K40 T0', 'AND>= T0 K20 / AND< T0 K40'], ['AND<= K60 T0 / AND> K80 T0', 'AND>= T0 K60 / AND< T0 K80']]], ['비교 없이 타이머 접점으로 구간 만들기', 'LD X0 / OR M0 / ANI X1 / ANI T0 / OUT M0 / LD M0 / OUT T0 K100 / LD M0 / OUT T1 K20 / LD M0 / OUT T2 K40 / LD M0 / OUT T3 K60 / LD M0 / OUT T4 K80 / LD T1 / ANI T2 / OUT Y20 / LD T3 / ANI T4 / OUT Y21']],
+  '10-5':[['+P K1 대신 INCP', 'LD X0 / INCP D0 / LD X1 / INCP D1 / LD X2 / +P D0 D1 D2 / BCDP D2 K2Y20'], ['MOVP로 옮긴 뒤 두 인수 덧셈', 'LD X0 / +P K1 D0 / LD X1 / +P K1 D1 / LD X2 / MOVP D0 D2 / +P D1 D2 / BCDP D2 K2Y20']],
+  '10-6':[['+P K1 대신 INCP', 'LD X0 / INCP D0 / LD X1 / INCP D1 / LD X2 / -P D0 D1 D2 / BCDP D2 K2Y20'], ['MOVP로 옮긴 뒤 두 인수 뺄셈', 'LD X0 / +P K1 D0 / LD X1 / +P K1 D1 / LD X2 / MOVP D0 D2 / -P D1 D2 / BCDP D2 K2Y20']],
+  '10-7':[['INCP로 1 더하고, 6이 되면 0 (= 비교)', [['+P K1 D0 / LD> D0 K5', 'INCP D0 / LD= D0 K6']]]],
+  '10-8':[['+P K1 대신 INCP', [['LD X0 / +P K1 D0', 'LD X0 / INCP D0'], ['LD T1 / +P K1 D1', 'LD T1 / INCP D1']]], ['비교 순서를 바꿔 쓰기 (D0 ≤ D1)', [['AND>= D1 D0', 'AND<= D0 D1']]]],
+  '10-9':[['MOV로 옮긴 뒤 두 인수 뺄셈', 'LD X0 / OUT C0 K10 / LD X1 / OUT C1 K10 / LD SM400 / MOV C0 D0 / - C1 D0 / LD X2 / RST C0 / RST C1']],
+  '10-10':[['SET으로 운전, INCP로 세고 10이면 0', 'LD X0 / SET M0 / LD M0 / AND SM412 / INCP D0 / LD= D0 K10 / MOV K0 D0 / LD SM400 / BCD D0 K2Y20'], ['계속 세고 10으로 나눈 나머지를 보여 주기', 'LD X0 / OR M0 / OUT M0 / LD M0 / AND SM412 / INCP D10 / LD SM400 / / D10 K10 D20 / BCD D21 K2Y20']],
+  '10-11':[['INCP·DECP로 1씩', [['+P K1 D100', 'INCP D100'], ['-P K1 D100', 'DECP D100']]], ['Y30은 Y31의 반대로', 'LD X0 / +P K1 D100 / LD X1 / -P K1 D100 / LD X2 / MOV K0 D100 / LD>= D100 K100 / OUT Y31 / LDI Y31 / OUT Y30 / LD SM400 / BCD D100 K3Y20']],
+  '10-12':[['+P K1 대신 INCP', [['+P K1 D0', 'INCP D0']]]],
+  '10-13':[['+P K1 대신 INCP', [['+P K1 D0', 'INCP D0']]]],
+  '11-1':[['MC 없이 조건을 직렬로', 'LD X0 / OR M100 / ANI Y21 / OUT M100 / LD M100 / AND X1 / OUT Y20 / LD X2 / OUT Y21'], ['SET·RST로 M100 기억', [['LD X0 / OR M100 / ANI Y21 / OUT M100', 'LD X0 / SET M100 / LD Y21 / RST M100']]]],
+  '11-2':[['MC 없이 조건을 직렬로', 'LD X0 / AND X1 / OUT Y20 / LD X2 / AND X3 / OUT Y21']],
+  '11-3':[['MC 없이 조건을 직렬로', 'LD X0 / OR M0 / ANI X1 / ANI X2 / OUT M0 / LD X1 / OR M1 / ANI X0 / ANI X2 / OUT M1 / LD M0 / AND X3 / OUT Y20 / LD M1 / AND X4 / OUT Y21']],
+  '11-4':[['마스터 컨트롤로 방향별 구간 나누기 (실습-4 방법)', '@11-5']],
+  '11-5':[['MC 없이 타이머만으로 (실습-3 방법)', '@11-4']],
+  '11-6':[['MC 없이 모드 조건(X2)을 직렬로', 'LDI X2 / AND X0 / OUT C0 K3 / LDI X2 / AND= C0 K1 / OUT M10 / LDI X2 / AND= C0 K2 / OUT M11 / LDI X2 / AND= C0 K3 / OUT M12 / LD X0 / OR M0 / ANI X1 / AND X2 / OUT M0 / LD M0 / OUT T0 K30 / LD M0 / OUT T1 K60 / LD M0 / ANI T0 / OUT M20 / LD T0 / ANI T1 / OUT M21 / LD T1 / OUT M22 / LD X1 / RST C0 / LD M10 / OR M20 / OUT Y20 / LD M11 / OR M21 / OUT Y21 / LD M12 / OR M22 / OUT Y22']],
+  '11-7':[['M0 대신 X0을 바로 점프 조건으로', 'LD X0 / CJ P0 / LD X0 / ANI X1 / OUT Y20 / P0 / LD X0 / ANI X2 / OUT Y21 / LD X0 / ANI X3 / OUT Y22 / LD X0 / ANI X4 / OUT Y23']],
+  '11-8':[['Y20 조건을 「X0 또는 X1」의 반대로', 'LD X0 / CJ P0 / LD X1 / SCJ P0 / LD X0 / OR X1 / OUT M0 / LDI M0 / OUT Y20 / P0 / LD X2 / OUT Y21 / LD X3 / OUT Y22']]
+};
+/* 문제의 다른 정답 예: [{t, il}] (il은 줄바꿈 명령어, END 포함). 바꿀 부분을 못 찾으면 그 예는 빼요 */
+function plcAlts(prob){
+  const byId = id => PROBLEMS_RAW.find(p => p.id === id);
+  return (PLC_ALTS_RAW[prob.id] || []).map(([t, x]) => {
+    let s;
+    if(Array.isArray(x)){ s = prob.model.split('\n').join(' / '); for(const [a, b] of x){ if(!s.includes(a)) return null; s = s.replace(a, b); } }
+    else if(x[0] === '@'){ const q = byId(x.slice(1)); if(!q) return null; s = q.model.split('\n').join(' / '); }
+    else s = x;
+    const il = s.split(' / ').map(l => l.trim()).filter(Boolean);
+    if(il[il.length - 1] !== 'END') il.push('END');
+    return {t, il:il.join('\n')};
+  }).filter(Boolean);
+}
 
 /* ---------- 실습 문제 ---------- */
 const LABS = [
@@ -2664,7 +3134,6 @@ const AC_ORDER = ['a1','s1','s2','s5','s6','a2','a3','a4','a5','a6','s3','s4','a
 const AC_GRP = {a1:'장비 연결과 측정 기초',s1:'장비 연결과 측정 기초',s2:'장비 연결과 측정 기초',s5:'장비 연결과 측정 기초',s6:'장비 연결과 측정 기초',a2:'회로 측정',a3:'회로 측정',a4:'회로 측정',a5:'회로 측정',a6:'회로 측정',s3:'고장 찾기',s4:'고장 찾기',a7:'고장 찾기',a8:'고장 찾기'};
 MISSIONS.sort((x, y) => { const r = q => { const i = AC_ORDER.indexOf(q.id); return i < 0 ? 100 + MISSIONS_ORD[q.id] : i; }; return r(x) - r(y); });
 MISSIONS.forEach(m => { m.grp = AC_GRP[m.id] || ''; });
-
 
 /* ---------- 새 과목: PLC 문제 연결, 전기기능사 실기, 전자기학 ---------- */
 LABS.find(l => l.id === 'plc').note = 'GX Works2나 PLC 장비가 없어도 래더를 그리고, 변환하고, RUN으로 돌려 타임차트로 확인해요. 수업에서는 실습장 MELSEC 장비로 다시 확인해요.';
@@ -5435,16 +5904,29 @@ const DCU = [
   {k:'w13', no:'13주', t:'루프방정식과 절점방정식', sub:'학습 15 · 연립방정식으로 회로 해석', flow:'루프전류로 키르히호프 전압법칙, 절점 전위로 전류법칙을 세워 풀고 측정값과 비교해요.', sum:[['루프방정식', '각 루프에서 전압의 합 = 0'], ['절점방정식', '각 절점에서 전류의 합 = 0']], secs:[['', ['r13']]]}
 ];
 
-/* ---------- PLC 래더: 앱 안에서 바로 만들고 실행해요 ---------- */
+/* ---------- PLC 래더: 앱 안에서 바로 만들고 실행해요 ----------
+   v71: 비교 접점 [= D0 K5], 응용 명령 [MOV K10 D0] 등, MCR 줄, 포인터 P, 타이머·카운터 설정값 D,
+   실습 장비에 7세그먼트(FND)·디지털 스위치·데이터 모니터, 타임차트에 값(워드) 줄 */
 const CW = 66, CH = 58;
 const schedEv = (sc, n) => { const out = []; let v = false; const ts = [...new Set(sc.inputs.filter(r => r[0] === n).flatMap(r => [r[1], r[2]]))].sort((a, b) => a - b); ts.forEach(t => { const q = PLC.schedOn(sc.inputs, n, t); if(q !== v){ out.push([t, q]); v = q; } }); return out; };
+/* 워드(값) 줄: 값이 바뀌는 곳에서 끊어 육각 띠로 그리고, 칸이 넓으면 값을 적어요 */
+const wRow = (n, ev, label, c) => PLC.isWord(n) ? {n:label || n, ev, c, w:true, fmt:v => PLC.fmtWord(n, v)} : {n:label || n, ev, c};
 function tchart(rows, dur, off, upto){
   off = off || 0; const U = upto == null ? dur : Math.min(dur, upto); const L = 96, W = Math.max(560, Math.round(dur/1000*44) + L + 12), RH = 30, H = rows.length*RH + 24, X = t => L + t/dur*(W - L - 10);
   const step = dur > 40000 ? 10000 : dur > 20000 ? 5000 : dur > 9000 ? 2000 : 1000;
   let s = '';
   for(let a = Math.ceil(off/step)*step; a <= off + dur; a += step){ const t = a - off; s += `<line class="q-g" x1="${X(t)}" x2="${X(t)}" y1="4" y2="${H-18}"/><text class="q-t" x="${X(t)}" y="${H-5}">${a/1000}</text>`; }
   rows.forEach((r, i) => {
-    const hi = 8 + i*RH, lo = hi + 18; let d = `M${L} ${lo}`, v = false, a = 0, fill = '';
+    const hi = 8 + i*RH, lo = hi + 18;
+    if(r.w){
+      const mid = (hi + lo)/2, segs = []; let v = 0, a = 0, g = '';
+      r.ev.forEach(e => { if(e[1] === v) return; segs.push([a, e[0], v]); v = e[1]; a = e[0]; });
+      segs.push([a, U, v]);
+      segs.forEach(([x0, x1, val]) => { const A = X(x0), B = X(x1); if(B - A < .4) return; const k = Math.min(3, (B - A)/2), t = r.fmt ? r.fmt(val) : String(val); g += `<path class="q-w ${r.c || ''}" d="M${A} ${mid}L${A+k} ${hi}H${B-k}L${B} ${mid}L${B-k} ${lo}H${A+k}Z"/>`; if(B - A >= t.length*6.6 + 6) g += `<text class="q-wt" x="${(A + B)/2}" y="${mid + 3.6}">${esc(t)}</text>`; });
+      s += `<text class="q-l" x="4" y="${lo-3}">${esc(r.n)}</text>${g}`;
+      return;
+    }
+    let d = `M${L} ${lo}`, v = false, a = 0, fill = '';
     const seg = (x, q) => { d += `H${X(x)}V${q ? hi : lo}`; };
     r.ev.forEach(e => { if(e[1] === v) return; if(v) fill += `<rect class="q-f ${r.c || ''}" x="${X(a)}" y="${hi}" width="${X(e[0]) - X(a)}" height="18"/>`; seg(e[0], e[1]); v = e[1]; a = e[0]; });
     if(v) fill += `<rect class="q-f ${r.c || ''}" x="${X(a)}" y="${hi}" width="${X(U) - X(a)}" height="18"/>`;
@@ -5456,20 +5938,39 @@ function tchart(rows, dur, off, upto){
 }
 function tchartWin(rows, now, win){
   const t0 = Math.max(0, now - win), dur = Math.max(win, 1000);
-  return tchart(rows.map(r => { let v0 = false; const ev = []; r.ev.forEach(e => { if(e[0] <= t0) v0 = e[1]; else ev.push([e[0] - t0, e[1]]); }); return {...r, ev:(v0 ? [[0, true]] : []).concat(ev)}; }), dur, t0, now - t0);
+  return tchart(rows.map(r => { const init = r.w ? 0 : false; let v0 = init; const ev = []; r.ev.forEach(e => { if(e[0] <= t0) v0 = e[1]; else ev.push([e[0] - t0, e[1]]); }); return {...r, ev:(v0 !== init ? [[0, v0]] : []).concat(ev)}; }), dur, t0, now - t0);
+}
+/* 디지털 스위치 비트 이름과 시나리오 입력의 타임차트 줄 (디지털 스위치는 값 한 줄로 모아요) */
+const dswNames = d => { const b = PLC.parseDev(d.base); return Array.from({length:d.digits*4}, (_, j) => b.p + (b.n + j).toString(16).toUpperCase()); };
+function plcInRows(prob, sc){
+  const pan = prob.panel || {}, used = new Set(), rows = [];
+  (pan.dsw || []).forEach(d => {
+    const nm = dswNames(d); nm.forEach(n => used.add(n));
+    const ts = [...new Set([0, ...sc.inputs.filter(r => nm.includes(r[0])).flatMap(r => [r[1], r[2]])])].sort((a, b) => a - b), ev = []; let last = 0;
+    ts.forEach(t => { let bcd = 0; nm.forEach((n, j) => { if(PLC.schedOn(sc.inputs, n, t)) bcd += 2 ** j; }); let v = 0; for(let k = 0; k < d.digits; k++) v += (Math.floor(bcd / 16 ** k) % 16) * 10 ** k; if(v !== last){ ev.push([t, v]); last = v; } });
+    rows.push({n:'디지털 SW', ev, w:true});
+  });
+  [...new Set(sc.inputs.map(q => q[0]))].filter(n => !used.has(n)).forEach(n => rows.push({n, ev:schedEv(sc, n)}));
+  return rows;
 }
 function plcFlat(J){
   const out = [];
   const walk = (j, pre) => { const ex = pre && j.expr ? {t:'s', items:[pre, j.expr]} : (j.expr || pre), coils = j.children.filter(c => c.t === 'o'); if(coils.length) out.push({t:'j', expr:JSON.parse(JSON.stringify(ex)), children:coils}); j.children.filter(c => c.t === 'j').forEach(c => walk(c, ex)); };
   walk(J, null); return out;
 }
-function plcLoad(text){ const P = PLC.compile(text); return P.rungs.flatMap(r => { const J = PLC.cloneJ(r.root, P.ins, {}); PLC.normJ(J); return plcFlat(J); }); }
-const plcText = rungs => rungs.filter(J => J.expr && J.children.length).map(J => PLC.genRung(J).map(PLC.fmtLine).join('\n')).concat('END').join('\n');
-function mz(n){ if(!n || n.t === 'c') return {w:1, h:1}; const k = n.items.map(mz); return n.t === 's' ? {w:k.reduce((a, q) => a + q.w, 0), h:Math.max(...k.map(q => q.h))} : {w:Math.max(...k.map(q => q.w)) + .7, h:k.reduce((a, q) => a + q.h, 0)}; }
-const coilTxt = o => o.op === 'OUT' ? o.d + (o.k != null ? ' K' + o.k : '') : `${o.op} ${o.d}`;
+function plcLoad(text){ const P = PLC.compile(text); return P.rungs.flatMap(r => { const J = PLC.cloneJ(r.root, P.ins, {}); PLC.normJ(J); if(r.bare) return [{t:'j', expr:null, children:J.children, bare:true, ...(r.ptr ? {ptr:r.ptr} : {})}]; const f = plcFlat(J); if(f.length && r.ptr) f[0].ptr = r.ptr; return f; }); }
+const plcText = rungs => rungs.filter(J => J.children.length && (J.expr || J.bare)).map(J => (J.ptr ? J.ptr + '\n' : '') + PLC.genRung(J).map(PLC.fmtLine).join('\n')).concat('END').join('\n');
+function mz(n){ if(!n) return {w:1, h:1}; if(n.t === 'c') return {w:n.kd === 'q' ? 1.6 : 1, h:1}; const k = n.items.map(mz); return n.t === 's' ? {w:k.reduce((a, q) => a + q.w, 0), h:Math.max(...k.map(q => q.h))} : {w:Math.max(...k.map(q => q.w)) + .7, h:k.reduce((a, q) => a + q.h, 0)}; }
+const coilTxt = o => o.a ? `${o.op} ${o.a.join(' ')}` : o.op === 'OUT' ? o.d + (o.kv ? ' ' + o.kv : o.k != null ? ' K' + o.k : '') : `${o.op} ${o.d}`;
+const cLabel = n => n.kd === 'q' ? `[${n.cmp} ${n.a.join(' ')}]` : n.d;
+const CMPJ = {'=':(a,b) => a === b, '<>':(a,b) => a !== b, '>':(a,b) => a > b, '<':(a,b) => a < b, '>=':(a,b) => a >= b, '<=':(a,b) => a <= b};
+const cmpNow = (n, S) => { if(!S) return false; const a = PLC.parseOpd(n.a[0]), b = PLC.parseOpd(n.a[1]); return !!(a && b && CMPJ[n.cmp](PLC.rdw(S, a), PLC.rdw(S, b))); };
+/* 응용 명령 상자 아래에 쓰는 곳(마지막 인수)의 지금 값 */
+const appVal = (c, S) => { if(!S || !c.a) return ''; const ap = PLC.appOf(c.op); if(!ap || ['MC','CJ','SCJ'].includes(ap.base)) return ''; const d = c.a[c.a.length - 1]; if(!PLC.isWord(d)) return ''; const v = PLC.watchVal(S, d); return `${d} = ${PLC.fmtWord(d, v)}${ap.base === '/' ? ` · ${d.replace(/\d+$/, q => +q + 1)} = ${PLC.watchVal(S, d.replace(/\d+$/, q => +q + 1))}` : ''}`; };
 function ladSvg(rungs, o){
   o = o || {}; const refs = [], io = o.io || {}, on = d => !!(o.S && PLC.getDev(o.S, d)), ser = o.slots === 'ser' || o.slots === 'edit', par = o.slots === 'par', cl = o.slots === 'coil';
-  const ms = rungs.map(J => J.expr ? mz(J.expr) : {w:1, h:1}), mw = Math.max(3, ...ms.map(q => q.w)) + (ser ? .4 : 0), LX = 44, cx = LX + mw*CW + 24, RX = cx + 118;
+  const ms = rungs.map(J => J.expr ? mz(J.expr) : {w:1, h:1}), mw = Math.max(3, ...ms.map(q => q.w)) + (ser ? .4 : 0), LX = 44, cx = LX + mw*CW + 24;
+  const CWD = Math.round(Math.max(104, ...rungs.flatMap(J => J.children).map(c => c.t === 'o' ? coilTxt(c).length*7.6 + 18 : 0))), RX = cx + CWD + 14;
   let y = 8, sv = '';
   const line = (a, b, c, d, lv) => { sv += `<path class="w${lv ? ' live' : ''}" d="M${a} ${b}L${c} ${d}"/>`; };
   rungs.forEach((J, ri) => {
@@ -5478,11 +5979,16 @@ function ladSvg(rungs, o){
     const dr = (n, x, yy, w, parent, idx, first, pw) => {
       const px = LX + x*CW, py = top + (yy + .5)*CH;
       if(n.t === 'c'){
-        const c = px + CW/2, q = on(n.d), closed = n.kd === 'b' ? !q : q, id = refs.length;
+        const q = n.kd === 'q', cw = (q ? 1.6 : 1)*CW, c = px + cw/2, val = q ? cmpNow(n, o.S) : on(n.d), closed = q ? val : n.kd === 'b' ? !val : val, id = refs.length;
         refs.push({J, n, parent, idx, ri});
-        line(px, py, c-13, py, pw); line(c+13, py, px + w*CW, py, pw && closed);
-        sv += `<g class="ct k-${n.kd}${o.S && closed ? ' live' : ''}${par ? ' tgt' : ''}" data-r="${id}"><rect class="hit" x="${px+3}" y="${py-27}" width="${CW-6}" height="54"/><path d="M${c-7} ${py-12}V${py+12}M${c+7} ${py-12}V${py+12}${n.kd === 'b' ? `M${c-12} ${py+12}L${c+12} ${py-12}` : ''}"/>${n.kd === 'p' ? `<text class="e" x="${c}" y="${py+4}">↑</text>` : n.kd === 'f' ? `<text class="e" x="${c}" y="${py+4}">↓</text>` : ''}<text x="${c}" y="${py-16}">${esc(n.d)}</text>${io[n.d] ? `<text class="cm" x="${c}" y="${py+24}">${esc(io[n.d].slice(0, 6))}</text>` : ''}</g>`;
-        if(ser){ if(first) slot(px, py, {J, n, parent, idx, side:'L'}); slot(px + CW, py, {J, n, parent, idx, side:'R'}); }
+        if(q){
+          line(px, py, px + 5, py, pw); line(px + cw - 5, py, px + w*CW, py, pw && closed);
+          sv += `<g class="ct k-q${o.S && closed ? ' live' : ''}${par ? ' tgt' : ''}" data-r="${id}"><rect class="hit" x="${px+3}" y="${py-27}" width="${cw-6}" height="54"/><rect class="qb" x="${px+5}" y="${py-13}" width="${cw-10}" height="26" rx="3"/><text class="qt" x="${c}" y="${py+4}">${esc(n.cmp + ' ' + n.a.join(' '))}</text></g>`;
+        } else {
+          line(px, py, c-13, py, pw); line(c+13, py, px + w*CW, py, pw && closed);
+          sv += `<g class="ct k-${n.kd}${o.S && closed ? ' live' : ''}${par ? ' tgt' : ''}" data-r="${id}"><rect class="hit" x="${px+3}" y="${py-27}" width="${CW-6}" height="54"/><path d="M${c-7} ${py-12}V${py+12}M${c+7} ${py-12}V${py+12}${n.kd === 'b' ? `M${c-12} ${py+12}L${c+12} ${py-12}` : ''}"/>${n.kd === 'p' ? `<text class="e" x="${c}" y="${py+4}">↑</text>` : n.kd === 'f' ? `<text class="e" x="${c}" y="${py+4}">↓</text>` : ''}<text x="${c}" y="${py-16}">${esc(n.d)}</text>${io[n.d] ? `<text class="cm" x="${c}" y="${py+24}">${esc(io[n.d].slice(0, 6))}</text>` : ''}</g>`;
+        }
+        if(ser){ if(first) slot(px, py, {J, n, parent, idx, side:'L'}); slot(px + cw, py, {J, n, parent, idx, side:'R'}); }
         return pw && closed;
       }
       if(n.t === 's'){ let cur = x, p = pw; n.items.forEach((it, i) => { const last = i === n.items.length - 1, iw = last ? x + w - cur : mz(it).w; p = dr(it, cur, yy, iw, n, i, first && i === 0, p); cur += iw; }); return p; }
@@ -5494,68 +6000,132 @@ function ladSvg(rungs, o){
       return out;
     };
     sv += `<g class="rn" data-del="${ri}"><rect class="hit" x="0" y="${top}" width="${LX - 16}" height="${CH}"/><circle cx="14" cy="${top + CH/2}" r="12"/><text x="14" y="${top + CH/2 + 4}">${ri + 1}</text></g>`;
+    if(J.ptr) sv += `<text class="ptr" x="${LX - 3}" y="${top + 11}">${esc(J.ptr)}</text>`;
     let pwr = false; if(J.expr){ pwr = dr(J.expr, 0, 0, mw, null, -1, true, !!o.S); if(par && J.expr.t === 's'){ refs.push({J, all:true}); sv += `<g class="sl all" data-r="${refs.length-1}"><rect class="hit" x="${LX-6}" y="${top+CH*.5-34}" width="48" height="20"/><text x="${LX+18}" y="${top+CH*.5-20}">전체 ∥</text></g>`; } }
+    else if(J.bare){ const py = top + CH/2; pwr = !!o.S; line(LX, py, cx - 4, py, pwr); }
     else { const py = top + CH/2; line(LX, py, cx - 4, py); if(ser) slot(LX + CW/2, py, {J, empty:true}); }
     const cn = J.children.length ? J.children : [null];
     cn.forEach((c, i) => {
       const py = top + (i + .5)*CH;
       if(i){ line(cx - 14, top + CH/2, cx - 14, py, pwr); }
-      line(cx - 14, py, cx, py, pwr); line(cx + 104, py, RX, py, pwr);
-      if(c){ const id = refs.length; refs.push({J, coil:c, ci:i}); const tc = o.S && c.op === 'OUT' && /^[TC]\d/.test(c.d) ? (c.d[0] === 'T' ? o.S.T[c.d] : o.S.C[c.d]) : null, lit = tc ? (c.d[0] === 'T' ? tc.coil : pwr) : c.op === 'OUT' ? on(c.d) : !!o.S && pwr, fr = tc && tc.set ? Math.min(1, tc.cur/tc.set) : 0, val = tc ? (c.d[0] === 'T' ? `${(tc.cur/1000).toFixed(1)}/${(tc.set/1000).toFixed(1)}초` : `${tc.cur}/${tc.set}회`) : '';
-        sv += `<g class="cl${lit ? ' live' : ''}${tc && tc.contact ? ' done' : ''}" data-r="${id}"><rect class="hit" x="${cx}" y="${py-24}" width="104" height="48"/><rect x="${cx}" y="${py-15}" rx="15" width="104" height="30"/>${tc ? `<rect class="tp" x="${cx+12}" y="${py+9}" width="${Math.round(80*fr)}" height="3.5" rx="1.5"/>` : ''}<text x="${cx+52}" y="${py+3.5}">${esc(coilTxt(c))}</text></g>${val ? `<text class="ldv" x="${cx+52}" y="${py+27}">${val}</text>` : io[c.d] ? `<text class="ldcm" x="${cx+52}" y="${py+27}">${esc(io[c.d].slice(0, 9))}</text>` : ''}`; }
-      else { const id = refs.length; refs.push({J, coilNew:true}); sv += `<g class="cl none${cl ? ' tgt' : ''}" data-r="${id}"><rect class="hit" x="${cx}" y="${py-24}" width="104" height="48"/><rect x="${cx}" y="${py-15}" rx="15" width="104" height="30"/><text x="${cx+52}" y="${py+4.5}">코일</text></g>`; }
+      line(cx - 14, py, cx, py, pwr); line(cx + CWD, py, RX, py, pwr);
+      if(c){ const id = refs.length; refs.push({J, coil:c, ci:i}); const tc = o.S && c.op === 'OUT' && /^[TC]\d/.test(c.d) ? (c.d[0] === 'T' ? o.S.T[c.d] : o.S.C[c.d]) : null, lit = tc ? (c.d[0] === 'T' ? tc.coil : pwr) : c.op === 'OUT' ? on(c.d) : !!o.S && pwr, fr = tc && tc.set ? Math.min(1, tc.cur/tc.set) : 0, val = tc ? (c.d[0] === 'T' ? `${(tc.cur/1000).toFixed(1)}/${(tc.set/1000).toFixed(1)}초` : `${tc.cur}/${tc.set}회`) : appVal(c, o.S), box = !!c.a;
+        sv += `<g class="cl${box ? ' ap' : ''}${lit ? ' live' : ''}${tc && tc.contact ? ' done' : ''}" data-r="${id}"><rect class="hit" x="${cx}" y="${py-24}" width="${CWD}" height="48"/><rect x="${cx}" y="${py-15}" rx="${box ? 3 : 15}" width="${CWD}" height="30"/>${tc ? `<rect class="tp" x="${cx+12}" y="${py+9}" width="${Math.round((CWD - 24)*fr)}" height="3.5" rx="1.5"/>` : ''}<text x="${cx+CWD/2}" y="${py+3.5}">${esc(coilTxt(c))}</text></g>${val ? `<text class="ldv" x="${cx+CWD/2}" y="${py+27}">${esc(val)}</text>` : io[c.d] ? `<text class="ldcm" x="${cx+CWD/2}" y="${py+27}">${esc(io[c.d].slice(0, 9))}</text>` : ''}`; }
+      else { const id = refs.length; refs.push({J, coilNew:true}); sv += `<g class="cl none${cl ? ' tgt' : ''}" data-r="${id}"><rect class="hit" x="${cx}" y="${py-24}" width="${CWD}" height="48"/><rect x="${cx}" y="${py-15}" rx="15" width="${CWD}" height="30"/><text x="${cx+CWD/2}" y="${py+4.5}">코일</text></g>`; }
     });
-    if(cl && J.children.length){ const py = top + (J.children.length + .5)*CH, id = refs.length; refs.push({J, coilNew:true}); line(cx - 14, top + CH/2, cx - 14, py); line(cx - 14, py, cx, py); sv += `<g class="cl none tgt" data-r="${id}"><rect class="hit" x="${cx}" y="${py-24}" width="104" height="48"/><rect x="${cx}" y="${py-15}" rx="15" width="104" height="30"/><text x="${cx+52}" y="${py+4.5}">코일 추가</text></g>`; }
+    if(cl && J.children.length){ const py = top + (J.children.length + .5)*CH, id = refs.length; refs.push({J, coilNew:true}); line(cx - 14, top + CH/2, cx - 14, py); line(cx - 14, py, cx, py); sv += `<g class="cl none tgt" data-r="${id}"><rect class="hit" x="${cx}" y="${py-24}" width="${CWD}" height="48"/><rect x="${cx}" y="${py-15}" rx="15" width="${CWD}" height="30"/><text x="${cx+CWD/2}" y="${py+4.5}">코일 추가</text></g>`; }
     y += rows*CH + 8;
   });
   const H = y + 2, W = RX + 12;
   return {svg:`<svg class="lad" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="application" aria-label="래더 회로"><path class="bus" d="M${LX} 2V${H-2}M${RX} 2V${H-2}"/>${sv}</svg>`, refs};
 }
+/* 응용 명령: 기본 인수와 한 줄 설명 */
+const APP_DEF = {MOV:['K10','D0'], DMOV:['K100000','D0'], BMOV:['D0','D10','K5'], FMOV:['K0','D0','K5'], BIN:['K2X0','D0'], BCD:['D0','K2Y20'], '+':['K1','D0'], '-':['K1','D0'], '*':['D0','D1','D2'], '/':['D0','K5','D10'], INC:['D0'], DEC:['D0'], MC:['N0','M100'], CJ:['P0'], SCJ:['P0']};
+const APP_HELP = {MOV:'S 값을 D에 복사해요', DMOV:'32비트(D와 D+1)로 복사해요', BMOV:'S부터 n개 값을 D부터 n개에 복사해요', FMOV:'S 값 하나를 D부터 n개에 채워요', BIN:'BCD(디지털 스위치) 값을 2진수로 바꿔 D에 넣어요', BCD:'2진수를 BCD로 바꿔 D(7세그먼트 등)에 넣어요. 0~9999만 돼요', '+':'인수 2개: D + S → D, 3개: S1 + S2 → D', '-':'인수 2개: D - S → D, 3개: S1 - S2 → D', '*':'S1 × S2 → D와 D+1 (32비트)', '/':'S1 ÷ S2 → 몫은 D, 나머지는 D+1', INC:'D + 1 → D', DEC:'D - 1 → D', MC:'조건이 켜져 있을 때만 MCR N까지 구간이 동작해요(N 네스팅, M 켜짐 표시). 줄 번호를 눌러 MCR 줄을 넣어요', CJ:'조건이 켜지면 바로 포인터 P가 붙은 줄로 건너뛰어요', SCJ:'조건이 켜진 다음 스캔부터 포인터 P로 건너뛰어요'};
+const APP_SHORT = {MOV:'전송', DMOV:'32비트', BMOV:'블록', FMOV:'채우기', BIN:'BCD→2진', BCD:'2진→BCD', '+':'덧셈', '-':'뺄셈', '*':'곱셈', '/':'나눗셈', INC:'1 더하기', DEC:'1 빼기', MC:'MC 시작', CJ:'점프', SCJ:'스캔 뒤 점프'};
+const ROLE_PH = {s:'K10 · D0 · C0', d:'D0 · K2Y20', D:'D0', n:'K5', N:'N0', b:'M100', P:'P0'};
 function plcStage(m){
   const prob = m.prob, free = !prob, io = prob ? prob.io || {} : {X0:'입력 0', X1:'입력 1', X2:'입력 2', X3:'입력 3', Y20:'출력 0', Y21:'출력 1', Y22:'출력 2'};
+  const pan = prob && prob.panel || {}, dsws = (pan.dsw || []).map(d => ({...d, names:dswNames(d)})), dswSet = new Set(dsws.flatMap(d => d.names)), fnds = pan.fnd || [];
+  const fndSet = new Set(fnds.flatMap(n => { const o = PLC.parseOpd(n); return o && o.names ? o.names : []; }));
   const rec = m.id && !free ? Store.m(m.id) : Store.m('free-plc');
   let rungs = []; try{ rungs = rec.lad ? JSON.parse(rec.lad) : []; }catch(_){ rungs = []; }
   if(!rungs.length) rungs = [{t:'j', expr:null, children:[]}];
   const model = prob ? PLC.compile(prob.model) : null;
-  const names = new Set(Object.keys(io)); if(prob && prob.watch) prob.watch.forEach(n => names.add(n));
+  const names = new Set(Object.keys(io)); if(prob && prob.watch) prob.watch.filter(n => !PLC.isWord(n)).forEach(n => names.add(n));
   if(model) ['X', 'Y', 'SM', 'M', 'T', 'C'].forEach(k => (model.devs[k] || []).forEach(n => names.add(n)));
   const seq = (p, n) => Array.from({length:n}, (_, i) => p + i);
-  const allDev = [...names, ...seq('M', 10), ...seq('T', 10), ...seq('C', 5), 'SM412', 'SM413'].filter((v, i, a) => a.indexOf(v) === i).sort(PLC.devSort);
-  const kind = p => allDev.filter(n => n.startsWith(p)), inputs = kind('X'), outs = kind('Y');
-  let hist = [], run = null, S = null, P = null, X = {}, hold = false, ev = {}, raf = 0, lastDraw = 0, lastT = 0, hasGrade = false, lastK = {t:50, k:5};
+  const allDev = [...names, ...seq('M', 10), ...seq('T', 10), ...seq('C', 5), 'SM400', 'SM402', 'SM410', 'SM412', 'SM413'].filter((v, i, a) => a.indexOf(v) === i).sort(PLC.devSort);
+  const kind = p => allDev.filter(n => n.startsWith(p)), inputs = kind('X').filter(n => !dswSet.has(n)), outs = kind('Y').filter(n => !fndSet.has(n));
+  let hist = [], run = null, S = null, P = null, X = {}, hold = false, ev = {}, raf = 0, lastDraw = 0, lastT = 0, hasGrade = false, lastK = {t:'50', k:'5'}, lastCmp = {a:'D0', b:'K5'}, lastApp = {base:'MOV', pulse:false, args:{}}, errShown = null;
+  const dswV = {}, dn = {}; dsws.forEach(d => { dswV[d.base] = 0; }); /* 아주 짧게 눌러도(한 화면 안에 떼도) 스캔이 볼 수 있게 0.08초는 켜 둬요 */
   const ladBox = h('div', {class:'ladw'}), info = h('p', {class:'binfo', 'aria-live':'polite'}, '＋를 누르면 그 자리에 접점이 들어가요. 넣은 접점을 누르면 바꾸거나 병렬로 묶을 수 있어요.'), ctrl = h('div', {class:'plcio'}), runBar = h('div', {class:'prun'}), chart = h('div', {class:'plcchart'}), target = h('div', {class:'plcchart'}), il = h('pre', {class:'ilbox'}), warn = h('div', {class:'plcwarn'}), live = h('div', {class:'plcchart plclive', hidden:true});
   const panel = h('aside', {class:'pwb-r', 'aria-label':'실습 장비'}, h('b', {class:'pwb-t'}, '실습 장비'), runBar, ctrl), sheet = h('div', {class:'psheet', role:'dialog', 'aria-label':'회로 편집'}), over = h('div', {class:'pover', hidden:true, onclick:e => { if(e.target === over) closeSheet(); }}, sheet);
-  const closeSheet = () => { over.hidden = true; sheet.replaceChildren(); sheet.removeAttribute('style'); };
-  const showSheet = (title, kids, el) => { sheet.replaceChildren(h('div', {class:'phead'}, h('b', null, title), h('button', {class:'lnk', type:'button', onclick:closeSheet}, '닫기')), ...kids.filter(Boolean)); over.hidden = false; if(innerWidth >= 760 && el){ const b = el.getBoundingClientRect(), W = 380, H = sheet.offsetHeight; let x = b.left, y = b.bottom + 8; if(x + W > innerWidth - 10) x = innerWidth - W - 10; if(y + H > innerHeight - 10) y = Math.max(10, b.top - H - 8); sheet.style.cssText = `left:${Math.max(10, x)}px;top:${y}px;right:auto;bottom:auto;width:${W}px`; } };
+  /* PC: 누른 칸 옆에 띄우는 창. 안에서 명령을 골라 내용이 길어지면 위치를 다시 맞춰 화면 밖으로 나가지 않게 해요(v71) */
+  let aRect = null;
+  const placeSheet = () => { if(over.hidden || !aRect || innerWidth < 760) return; const b = aRect, W = 380, H = sheet.offsetHeight; let x = b.left, y = b.bottom + 8; if(x + W > innerWidth - 10) x = innerWidth - W - 10; if(y + H > innerHeight - 10) y = b.top - H - 8; if(y < 10) y = Math.max(10, innerHeight - 10 - H); sheet.style.left = Math.max(10, x) + 'px'; sheet.style.top = y + 'px'; };
+  const closeSheet = () => { over.hidden = true; aRect = null; sheet.replaceChildren(); sheet.removeAttribute('style'); };
+  const showSheet = (title, kids, el) => { sheet.replaceChildren(h('div', {class:'phead'}, h('b', null, title), h('button', {class:'lnk', type:'button', onclick:closeSheet}, '닫기')), ...kids.filter(Boolean)); over.hidden = false; if(innerWidth >= 760 && el){ aRect = el.getBoundingClientRect(); sheet.style.cssText = 'left:0;top:0;right:auto;bottom:auto;width:380px'; } placeSheet(); };
+  if(window.ResizeObserver) new ResizeObserver(() => placeSheet()).observe(sheet);
   const showRung = i => requestAnimationFrame(() => { const g = ladBox.querySelector(`.rn[data-del="${i}"]`); if(!g) return; g.classList.add('flash'); g.scrollIntoView({block:'center', inline:'start', behavior:'smooth'}); });
   const push = () => { hist.push(JSON.stringify(rungs)); if(hist.length > 50) hist.shift(); };
   const save = () => { rec.lad = JSON.stringify(rungs); Store.save(); };
   const compile = () => PLC.compile(plcText(rungs));
   const changed = msg => { closeSheet(); if(run) stop(); rungs.forEach(PLC.normJ); if(msg) info.textContent = msg; hasGrade = false; save(); draw(); };
   const devBtns = (list, cur, pick) => h('div', {class:'pdevs'}, ...list.map(n => h('button', {type:'button', 'aria-pressed':String(n === cur), onclick:() => pick(n)}, h('b', null, n), io[n] ? h('small', null, io[n].slice(0, 7)) : null)));
-  const devGroups = (cur, pick, only) => [['입력', 'X'], ['출력', 'Y'], ['내부 릴레이', 'M'], ['타이머', 'T'], ['카운터', 'C'], ['특수 릴레이', 'S']].filter(q => !only || only.includes(q[1])).map(q => h('div', {class:'pgrp'}, h('small', null, q[0]), devBtns(kind(q[1]), cur, pick)));
-  const kinds = (cur, pick) => h('div', {class:'pkinds'}, ...[['a', 'a접점', '┤ ├'], ['b', 'b접점', '┤/├'], ['p', '상승 펄스', '┤↑├'], ['f', '하강 펄스', '┤↓├']].map(q => h('button', {type:'button', 'aria-pressed':String(cur === q[0]), onclick:() => pick(q[0])}, h('span', {class:'lsy' + (q[0] === 'b' ? ' b' : '')}, q[2]), h('small', null, q[1]))));
-  function newContact(title, el, put){ let kd = 'a'; const body = h('div'), rd = () => body.replaceChildren(kinds(kd, q => { kd = q; rd(); }), ...devGroups(null, d => put({t:'c', kd, d}))); rd(); showSheet(title, [body], el); }
+  const devGroups = (cur, pick, only) => [['입력', 'X'], ['출력', 'Y'], ['내부 릴레이', 'M'], ['타이머', 'T'], ['카운터', 'C'], ['특수 릴레이', 'S']].filter(q => !only || only.includes(q[1])).map(q => h('div', {class:'pgrp'}, h('small', null, q[0]), devBtns(q[1] === 'X' ? kind('X') : kind(q[1]), cur, pick)));
+  const kinds = (cur, pick, noCmp) => h('div', {class:'pkinds' + (noCmp ? '' : ' five')}, ...[['a', 'a접점', '┤ ├'], ['b', 'b접점', '┤/├'], ['p', '상승 펄스', '┤↑├'], ['f', '하강 펄스', '┤↓├'], ...(noCmp ? [] : [['q', '비교', '[=]']])].map(q => h('button', {type:'button', 'aria-pressed':String(cur === q[0]), onclick:() => pick(q[0])}, h('span', {class:'lsy' + (q[0] === 'b' ? ' b' : '')}, q[2]), h('small', null, q[1]))));
+  /* 값(워드) 입력 칸: 글자를 직접 쓰거나 아래 단추로 골라요 */
+  const opdBox = (val, role, on) => {
+    const inp = h('input', {class:'inp opd', value:val, autocapitalize:'characters', autocomplete:'off', spellcheck:'false', placeholder:ROLE_PH[role] || '', oninput:e => on(e.target.value.trim().toUpperCase())});
+    const chips = {s:['K0','K1','K10','D0','D1','C0','T0'], d:['D0','D1','D2','D10','K2Y20'], D:['D0','D1','D10','D100'], n:['K2','K3','K5','K10'], N:['N0','N1','N2'], b:['M0','M100','M101'], P:['P0','P1','P2']}[role] || [];
+    return h('span', {class:'opdw'}, inp, h('span', {class:'chips'}, ...chips.map(c => h('button', {type:'button', onclick:() => { inp.value = c; on(c); }}, c))));
+  };
+  function cmpEditor(n, put){
+    let op = n ? n.cmp : '=', A = n ? n.a[0] : lastCmp.a, B = n ? n.a[1] : lastCmp.b;
+    const msg = h('p', {class:'perr', 'aria-live':'polite'}), opsEl = h('div', {class:'pkinds six'});
+    const rdOps = () => opsEl.replaceChildren(...['=', '<>', '>', '<', '>=', '<='].map(q => h('button', {type:'button', 'aria-pressed':String(q === op), onclick:() => { op = q; rdOps(); }}, h('span', {class:'lsy'}, q))));
+    rdOps();
+    const ok = () => { const P = PLC.compile(`LD${op} ${A} ${B}\nOUT M0\nEND`); if(P.errors.length){ msg.textContent = P.errors[0].msg; return; } lastCmp = {a:A, b:B}; put({t:'c', kd:'q', cmp:op, a:[PLC.parseOpd(A).s, PLC.parseOpd(B).s]}); };
+    return h('div', {class:'pcmp'}, h('p', {class:'snote'}, '「값 1 (비교) 값 2」가 맞으면 접점이 닫혀요. 예: <= K30 T0 → 3초 ≤ T0. 비교 안의 T0·C0은 현재값이고 T0은 0.1초 단위예요.'), opsEl,
+      h('label', {class:'krow'}, h('span', null, '값 1'), opdBox(A, 's', v => { A = v; })), h('label', {class:'krow'}, h('span', null, '값 2'), opdBox(B, 's', v => { B = v; })), msg, h('div', {class:'pacts'}, h('button', {class:'btn pri', type:'button', onclick:ok}, n ? '바꾸기' : '넣기')));
+  }
+  function newContact(title, el, put){ let kd = 'a'; const body = h('div'), rd = () => body.replaceChildren(kinds(kd, q => { kd = q; rd(); }), ...(kd === 'q' ? [cmpEditor(null, put)] : devGroups(null, d => put({t:'c', kd, d})))); rd(); showSheet(title, [body], el); }
   function insert(R, nw){
     push();
     if(R.empty) R.J.expr = nw;
     else { const L = R.parent; if(L && L.t === 's') L.items.splice(R.idx + (R.side === 'R' ? 1 : 0), 0, nw); else { const g = {t:'s', items:R.side === 'R' ? [R.n, nw] : [nw, R.n]}; if(L) L.items[R.idx] = g; else R.J.expr = g; } }
-    changed(`${nw.d} 접점을 넣었어요.`);
+    changed(`${cLabel(nw)} 접점을 넣었어요.`);
   }
   function contactMenu(R, el){
-    const n = R.n, inS = R.parent && R.parent.t === 's' && R.idx > 0;
-    const par = whole => newContact(whole ? '여기까지 묶어 병렬로 넣기' : `${n.d}와 병렬로 넣기`, el, nw => { push(); if(whole){ const L = R.parent, g = L.items.splice(0, R.idx + 1); L.items.unshift({t:'p', items:[g.length === 1 ? g[0] : {t:'s', items:g}, nw]}); } else { const g = {t:'p', items:[n, nw]}; if(R.parent) R.parent.items[R.idx] = g; else R.J.expr = g; } changed(`${nw.d} 접점을 병렬로 넣었어요.`); });
-    showSheet(`${n.d} 접점`, [h('div', {class:'pacts'}, h('button', {class:'btn', type:'button', onclick:() => newContact(`${n.d} 왼쪽에 넣기`, el, nw => insert({...R, side:'L'}, nw))}, '왼쪽에 넣기'), h('button', {class:'btn', type:'button', onclick:() => newContact(`${n.d} 오른쪽에 넣기`, el, nw => insert({...R, side:'R'}, nw))}, '오른쪽에 넣기'), h('button', {class:'btn', type:'button', onclick:() => par(false)}, '아래에 병렬 추가'), inS && h('button', {class:'btn', type:'button', onclick:() => par(true)}, '여기까지 묶어 병렬'), h('button', {class:'btn', type:'button', onclick:() => { push(); if(R.parent) R.parent.items.splice(R.idx, 1); else R.J.expr = null; changed(`${n.d} 접점을 지웠어요.`); }}, '지우기')), kinds(n.kd, q => { push(); n.kd = q; changed('접점 종류를 바꿨어요.'); }), ...devGroups(n.d, d => { push(); n.d = d; changed(`접점을 ${d}로 바꿨어요.`); })], el);
+    const n = R.n, inS = R.parent && R.parent.t === 's' && R.idx > 0, lb = cLabel(n);
+    const par = whole => newContact(whole ? '여기까지 묶어 병렬로 넣기' : `${lb}와 병렬로 넣기`, el, nw => { push(); if(whole){ const L = R.parent, g = L.items.splice(0, R.idx + 1); L.items.unshift({t:'p', items:[g.length === 1 ? g[0] : {t:'s', items:g}, nw]}); } else { const g = {t:'p', items:[n, nw]}; if(R.parent) R.parent.items[R.idx] = g; else R.J.expr = g; } changed(`${cLabel(nw)} 접점을 병렬로 넣었어요.`); });
+    const acts = h('div', {class:'pacts'}, h('button', {class:'btn', type:'button', onclick:() => newContact(`${lb} 왼쪽에 넣기`, el, nw => insert({...R, side:'L'}, nw))}, '왼쪽에 넣기'), h('button', {class:'btn', type:'button', onclick:() => newContact(`${lb} 오른쪽에 넣기`, el, nw => insert({...R, side:'R'}, nw))}, '오른쪽에 넣기'), h('button', {class:'btn', type:'button', onclick:() => par(false)}, '아래에 병렬 추가'), inS && h('button', {class:'btn', type:'button', onclick:() => par(true)}, '여기까지 묶어 병렬'), h('button', {class:'btn', type:'button', onclick:() => { push(); if(R.parent) R.parent.items.splice(R.idx, 1); else R.J.expr = null; changed(`${lb} 접점을 지웠어요.`); }}, '지우기'));
+    if(n.kd === 'q') return showSheet(`${lb} 비교 접점`, [acts, cmpEditor(n, nw => { push(); n.cmp = nw.cmp; n.a = nw.a; changed('비교 접점을 바꿨어요.'); })], el);
+    showSheet(`${n.d} 접점`, [acts, kinds(n.kd, q => { push(); n.kd = q; changed('접점 종류를 바꿨어요.'); }, true), ...devGroups(n.d, d => { push(); n.d = d; changed(`접점을 ${d}로 바꿨어요.`); })], el);
+  }
+  function appEditor(c, apply){
+    const a0 = c && c.a ? PLC.appOf(c.op) : null;
+    let base = a0 ? a0.base : lastApp.base, pulse = a0 ? a0.pulse : lastApp.pulse, args = a0 ? [...c.a] : [...(lastApp.args[base] || APP_DEF[base])];
+    const body = h('div', {class:'papp'}), msg = h('p', {class:'perr', 'aria-live':'polite'});
+    const rd = () => {
+      const forms = PLC.APPS[base], form = forms.find(f => f.length === args.length) || forms[0];
+      if(args.length !== form.length) args = [...APP_DEF[base]].slice(0, form.length);
+      const canP = !['MC', 'CJ', 'SCJ'].includes(base);
+      body.replaceChildren(...[
+        h('div', {class:'pkinds apps'}, ...Object.keys(PLC.APPS).map(q => h('button', {type:'button', 'aria-pressed':String(q === base), onclick:() => { base = q; args = [...(lastApp.args[q] || APP_DEF[q])]; msg.textContent = ''; rd(); }}, h('span', {class:'lsy'}, q), h('small', null, APP_SHORT[q] || '')))),
+        h('p', {class:'snote'}, `${base}: ${APP_HELP[base] || ''}`),
+        forms.length > 1 && h('div', {class:'pacts'}, ...forms.map(f => h('button', {class:'btn' + (f.length === args.length ? ' pri' : ''), type:'button', onclick:() => { args = f.length === 3 ? [APP_DEF[base][0], 'D1', APP_DEF[base][1]] : [...APP_DEF[base]]; rd(); }}, `인수 ${f.length}개`))),
+        ...form.map((role, j) => h('label', {class:'krow'}, h('span', null, `${j + 1}. ${{s:'값', d:'넣을 곳', D:'D', n:'개수', N:'네스팅', b:'비트', P:'포인터'}[role]}`), opdBox(args[j] || '', role, v => { args[j] = v; }))),
+        canP && h('label', {class:'holdc'}, h('input', {type:'checkbox', checked:pulse, onchange:e => { pulse = e.target.checked; }}), h('span', null, 'P: 켜지는 순간 한 번만 (펄스)')),
+        msg, h('div', {class:'pacts'}, h('button', {class:'btn pri', type:'button', onclick:ok}, c ? '바꾸기' : '넣기'))].filter(Boolean));
+    };
+    const ok = () => {
+      const op = base + (pulse && !['MC', 'CJ', 'SCJ'].includes(base) ? 'P' : ''), line = `${op} ${args.join(' ')}`;
+      const test = ['CJ', 'SCJ'].includes(base) ? `LD SM400\n${line}\n${String(args[0]).toUpperCase()}\nLD SM400\nOUT M0\nEND` : `LD SM400\n${line}\nEND`;
+      const P = PLC.compile(test); if(P.errors.length){ msg.textContent = P.errors[0].msg; return; }
+      lastApp = {base, pulse, args:{...lastApp.args, [base]:[...args]}};
+      apply({t:'o', op, a:args.map(s => PLC.parseOpd(s).s), d:null, k:null});
+    };
+    rd(); return body;
   }
   function coilMenu(R, el){
-    const c = R.coil, isNew = !c; let ty = !c ? 'o' : c.op !== 'OUT' ? c.op : /^T/.test(c.d) ? 't' : /^C/.test(c.d) ? 'k' : 'o', K = c && c.k != null ? c.k : ty === 'k' ? lastK.k : lastK.t;
+    const c = R.coil, isNew = !c;
+    if(c && c.op === 'MCR') return mcrMenu(R, el);
+    let ty = !c ? 'o' : c.a ? 'app' : c.op !== 'OUT' ? c.op : /^T/.test(c.d) ? 't' : /^C/.test(c.d) ? 'k' : 'o', K = c && (c.kv || c.k != null) ? (c.kv || String(c.k)) : ty === 'k' ? lastK.k : lastK.t;
     const body = h('div');
-    const apply = d => { const nw = ty === 't' || ty === 'k' ? {t:'o', op:'OUT', d, k:K} : {t:'o', op:ty === 'o' ? 'OUT' : ty, d, k:null}; if(ty === 't' || ty === 'k') lastK[ty] = K; push(); if(c) R.J.children[R.ci] = nw; else R.J.children.push(nw); changed(`${coilTxt(nw)} 코일을 넣었어요.`); };
-    const rd = () => { const help = h('small'), tip = () => { help.textContent = ty === 't' ? `100 ms 타이머라서 ${(K/10).toFixed(1)}초예요` : `${K}번 세면 접점이 켜져요`; }, only = ty === 't' ? ['T'] : ty === 'k' ? ['C'] : ty === 'RST' ? ['Y', 'M', 'T', 'C'] : ['Y', 'M'];
-      body.replaceChildren(h('div', {class:'pkinds six'}, ...[['o', '코일', '( )'], ['t', '타이머', 'T'], ['k', '카운터', 'C'], ['SET', '세트', 'SET'], ['RST', '리셋', 'RST'], ['PLS', '1스캔', 'PLS']].map(q => h('button', {type:'button', 'aria-pressed':String(ty === q[0]), onclick:() => { ty = q[0]; if(ty === 't' || ty === 'k') K = lastK[ty]; rd(); }}, h('span', {class:'lsy'}, q[2]), h('small', null, q[1])))), (ty === 't' || ty === 'k') && h('label', {class:'krow'}, h('span', null, '설정값 K'), h('input', {class:'inp', inputmode:'numeric', value:String(K), oninput:e => { K = Math.max(0, parseInt(e.target.value, 10) || 0); tip(); }}), help), ...devGroups(c ? c.d : null, apply, only)); if(ty === 't' || ty === 'k') tip(); };
-    rd(); showSheet(isNew ? '코일 넣기' : `${coilTxt(c)} 코일`, [c && h('div', {class:'pacts'}, h('button', {class:'btn', type:'button', onclick:() => coilMenu({J:R.J, coilNew:true}, el)}, '코일 하나 더'), h('button', {class:'btn', type:'button', onclick:() => { push(); R.J.children.splice(R.ci, 1); changed(`${c.d} 코일을 지웠어요.`); }}, '지우기')), body], el);
+    const apply = d => { const tk = ty === 't' || ty === 'k', kv = /^D\d+$/i.test(K) ? K.toUpperCase() : null, nw = tk ? (kv ? {t:'o', op:'OUT', d, k:null, kv} : {t:'o', op:'OUT', d, k:Math.max(0, parseInt(String(K).replace(/^K/i, ''), 10) || 0)}) : {t:'o', op:ty === 'o' ? 'OUT' : ty, d, k:null}; if(tk) lastK[ty] = K; push(); if(c) R.J.children[R.ci] = nw; else R.J.children.push(nw); changed(`${coilTxt(nw)} 코일을 넣었어요.`); };
+    const applyApp = nw => { push(); if(c) R.J.children[R.ci] = nw; else R.J.children.push(nw); changed(`[${coilTxt(nw)}] 명령을 넣었어요.`); };
+    const rd = () => { const help = h('small'), tip = () => { const kv = /^D\d+$/i.test(K); help.textContent = ty === 't' ? (kv ? `${K.toUpperCase()} 값 × 0.1초예요` : `100 ms 타이머라서 ${((parseInt(String(K).replace(/^K/i, ''), 10) || 0)/10).toFixed(1)}초예요`) : (kv ? `${K.toUpperCase()} 값만큼 세면 접점이 켜져요` : `${parseInt(String(K).replace(/^K/i, ''), 10) || 0}번 세면 접점이 켜져요`); }, only = ty === 't' ? ['T'] : ty === 'k' ? ['C'] : ty === 'RST' ? ['Y', 'M', 'T', 'C'] : ['Y', 'M'];
+      body.replaceChildren(h('div', {class:'pkinds seven'}, ...[['o', '코일', '( )'], ['t', '타이머', 'T'], ['k', '카운터', 'C'], ['SET', '세트', 'SET'], ['RST', '리셋', 'RST'], ['PLS', '1스캔', 'PLS'], ['app', '명령', '[ ]']].map(q => h('button', {type:'button', 'aria-pressed':String(ty === q[0]), onclick:() => { ty = q[0]; if(ty === 't' || ty === 'k') K = lastK[ty]; rd(); }}, h('span', {class:'lsy'}, q[2]), h('small', null, q[1])))),
+        ...(ty === 'app' ? [appEditor(c && c.a ? c : null, applyApp)] : [(ty === 't' || ty === 'k') ? h('label', {class:'krow'}, h('span', null, '설정값'), h('input', {class:'inp', value:String(K), autocapitalize:'characters', placeholder:'50 또는 D0', oninput:e => { K = e.target.value.trim(); tip(); }}), help) : null, ...devGroups(c && !c.a ? c.d : null, apply, only)].filter(Boolean))); if(ty === 't' || ty === 'k') tip(); };
+    rd(); showSheet(isNew ? '코일·명령 넣기' : `${coilTxt(c)}`, [c && h('div', {class:'pacts'}, h('button', {class:'btn', type:'button', onclick:() => coilMenu({J:R.J, coilNew:true}, el)}, '코일 하나 더'), h('button', {class:'btn', type:'button', onclick:() => { push(); R.J.children.splice(R.ci, 1); changed(`${coilTxt(c)}${joN(coilTxt(c), '을', '를')} 지웠어요.`); }}, '지우기')), body], el);
   }
-  function rungMenu(ri, el){ showSheet(`${ri + 1}번째 줄`, [h('div', {class:'pacts'}, h('button', {class:'btn', type:'button', onclick:() => { push(); rungs.splice(ri, 0, {t:'j', expr:null, children:[]}); changed(`${ri + 1}번째에 새 줄을 넣었어요.`); showRung(ri); }}, '위에 줄 추가'), h('button', {class:'btn', type:'button', onclick:() => { push(); rungs.splice(ri + 1, 0, {t:'j', expr:null, children:[]}); changed(`${ri + 2}번째에 새 줄을 넣었어요.`); showRung(ri + 1); }}, '아래에 줄 추가'), h('button', {class:'btn', type:'button', onclick:() => { push(); rungs.splice(ri, 1); if(!rungs.length) rungs.push({t:'j', expr:null, children:[]}); changed('이 줄을 지웠어요.'); }}, '이 줄 지우기'))], el); }
+  const newMCR = n => ({t:'j', expr:null, bare:true, children:[{t:'o', op:'MCR', a:['N' + n], d:null, k:null}]});
+  function mcrMenu(R, el){ const c = R.coil; showSheet(`${coilTxt(c)} 줄`, [h('p', {class:'snote'}, 'MCR은 마스터 컨트롤 구간의 끝이에요. 접점 없이 모선에 바로 붙어요. 같은 번호의 MC와 짝을 맞춰요.'), h('div', {class:'pdevs'}, ...seq('N', 4).map(q => h('button', {type:'button', 'aria-pressed':String(c.a[0] === q), onclick:() => { push(); c.a = [q]; changed(`MCR ${q}로 바꿨어요.`); }}, h('b', null, q)))), h('div', {class:'pacts'}, h('button', {class:'btn', type:'button', onclick:() => { push(); rungs.splice(rungs.indexOf(R.J), 1); if(!rungs.length) rungs.push({t:'j', expr:null, children:[]}); changed('MCR 줄을 지웠어요.'); }}, '이 줄 지우기'))], el); }
+  function ptrMenu(ri, el){ const J = rungs[ri]; showSheet(`${ri + 1}번째 줄 포인터`, [h('p', {class:'snote'}, 'CJ·SCJ로 건너뛸 줄에 붙이는 이름표예요. 한 회로에서 같은 이름은 한 번만 써요.'), h('div', {class:'pdevs'}, ...seq('P', 8).map(q => h('button', {type:'button', 'aria-pressed':String(J.ptr === q), onclick:() => { push(); rungs.forEach(x => { if(x.ptr === q) delete x.ptr; }); J.ptr = q; changed(`${ri + 1}번째 줄에 ${q}를 붙였어요.`); }}, h('b', null, q)))), J.ptr && h('div', {class:'pacts'}, h('button', {class:'btn', type:'button', onclick:() => { push(); delete J.ptr; changed('포인터를 뗐어요.'); }}, '포인터 떼기'))], el); }
+  function rungMenu(ri, el){ showSheet(`${ri + 1}번째 줄`, [h('div', {class:'pacts'}, h('button', {class:'btn', type:'button', onclick:() => { push(); rungs.splice(ri, 0, {t:'j', expr:null, children:[]}); changed(`${ri + 1}번째에 새 줄을 넣었어요.`); showRung(ri); }}, '위에 줄 추가'), h('button', {class:'btn', type:'button', onclick:() => { push(); rungs.splice(ri + 1, 0, {t:'j', expr:null, children:[]}); changed(`${ri + 2}번째에 새 줄을 넣었어요.`); showRung(ri + 1); }}, '아래에 줄 추가'), h('button', {class:'btn', type:'button', onclick:() => { push(); rungs.splice(ri, 1); if(!rungs.length) rungs.push({t:'j', expr:null, children:[]}); changed('이 줄을 지웠어요.'); }}, '이 줄 지우기')),
+    h('div', {class:'pacts'}, h('button', {class:'btn', type:'button', onclick:() => ptrMenu(ri, el)}, rungs[ri].ptr ? `포인터 ${rungs[ri].ptr} 바꾸기` : '포인터 P 붙이기'), h('button', {class:'btn', type:'button', onclick:() => { push(); rungs.splice(ri + 1, 0, newMCR(0)); changed(`${ri + 2}번째에 MCR N0 줄을 넣었어요. 눌러서 번호를 바꿔요.`); showRung(ri + 1); }}, '아래에 MCR 줄'))], el); }
   ladBox.addEventListener('click', e => {
     const del = e.target.closest('[data-del]'), g = e.target.closest('[data-r]');
     if(run){ if(del || g) info.textContent = '회로를 고치려면 STOP을 눌러요.'; return; }
@@ -5571,7 +6141,8 @@ function plcStage(m){
   let fitW = 0; const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { const w = ladBox.clientWidth; if(w && w !== fitW){ fitW = w; fit(); } }) : null; if(ro) ro.observe(ladBox);
   /* 실행 중 모니터: 쓰인 디바이스를 최근 10초 타임차트로 */
   let mon = [];
-  const drawLive = () => { if(!S) return; const rows = mon.filter(n => ev[n]).map(n => ({n:io[n] ? `${n} ${io[n].split(/\s/)[0].slice(0, 4)}` : n, ev:ev[n], c:/^[YMTC]/.test(n) ? 'y' : ''})); live.replaceChildren(h('h3', null, '실시간 타임차트 (최근 10초)'), h('div', {html:tchartWin(rows, S.t, 10000)})); };
+  const curVal = n => PLC.isWord(n) ? PLC.watchVal(S, n) : PLC.getDev(S, n);
+  const drawLive = () => { if(!S) return; const rows = mon.filter(n => ev[n]).map(n => wRow(n, ev[n], io[n] ? `${n} ${io[n].split(/\s/)[0].slice(0, 4)}` : n, /^[YMTC]|^D|^K\dY/.test(n) ? 'y' : '')); live.replaceChildren(h('h3', null, '실시간 타임차트 (최근 10초)'), h('div', {html:tchartWin(rows, S.t, 10000)})); };
   function draw(){
     const q = ladSvg(rungs, {S, io, slots:run ? '' : 'edit'});
     const sl = ladBox.firstChild ? ladBox.firstChild.scrollLeft : 0;
@@ -5581,12 +6152,20 @@ function plcStage(m){
     const un = rungs.some(J => J.expr && !J.children.length);
     warn.replaceChildren(...[un && '코일이 없는 줄은 실행되지 않아요.', ...Q.errors.slice(0, 1).map(e => e.msg), ...Q.warns.slice(0, 2).map(e => e.msg)].filter(Boolean).map(t => h('p', null, t)));
   }
-  const tcList = () => [h('span', null, `RUN ${(S.t/1000).toFixed(1)}초`), ...allDev.filter(n => /^[TC]/.test(n) && S && (S.T[n] || S.C[n])).map(n => { const t = S.T[n], c = S.C[n]; return h('span', null, t ? `${n} ${(t.cur/1000).toFixed(1)}/${(t.set/1000).toFixed(1)}초` : `${n} ${c.cur}/${c.set}회`); })];
+  const monList = () => { const base = pan.mon || (P ? P.devs.D.slice(0, 6) : []); return base.filter(n => !/^[TC]\d/.test(n) || (S && (S.T[n] || S.C[n]))); };
+  const tcList = () => [h('span', null, `RUN ${(S.t/1000).toFixed(1)}초`), ...allDev.filter(n => /^[TC]/.test(n) && S && (S.T[n] || S.C[n])).filter(n => !(pan.mon || []).includes(n)).map(n => { const t = S.T[n], c = S.C[n]; return h('span', null, t ? `${n} ${(t.cur/1000).toFixed(1)}/${(t.set/1000).toFixed(1)}초` : `${n} ${c.cur}/${c.set}회`); }),
+    ...monList().map(n => { const t = S.T[n], c = S.C[n]; return h('span', {class:'dmon'}, t ? `${n} ${(t.cur/1000).toFixed(1)}/${(t.set/1000).toFixed(1)}초` : c ? `${n} ${c.cur}/${c.set}회` : /^M/.test(n) ? `${n} ${PLC.getDev(S, n) ? 'ON' : 'OFF'}` : `${n} = ${PLC.watchVal(S, n)}`); })];
+  /* 디지털 스위치: 자리마다 ▲▼로 0~9를 맞추면 해당 X 비트가 BCD로 켜져요 */
+  const dswApply = d => { const bcd = PLC.bcdOf(dswV[d.base]); d.names.forEach((n, j) => { X[n] = !!(Math.floor(bcd / 2 ** j) % 2); }); };
+  const dswBox = d => h('div', {class:'dsw', 'aria-label':'디지털 스위치'}, ...Array.from({length:d.digits}, (_, k) => d.digits - 1 - k).map(k => { const dg = Math.floor(dswV[d.base] / 10 ** k) % 10, set = q => { const v = dswV[d.base] - dg * 10 ** k + ((dg + q + 10) % 10) * 10 ** k; dswV[d.base] = v; dswApply(d); drawIO(); }; return h('div', {class:'dg'}, h('button', {type:'button', 'aria-label':`${10 ** k}의 자리 올리기`, onclick:() => set(1)}, '▲'), h('b', null, String(dg)), h('button', {type:'button', 'aria-label':`${10 ** k}의 자리 내리기`, onclick:() => set(-1)}, '▼')); }), h('small', null, `${d.names[0]}~${d.names[d.names.length - 1]}`));
+  const fndTxt = n => S ? PLC.fmtWord(n, PLC.watchVal(S, n)) : PLC.fmtWord(n, 0).replace(/./g, '-');
   function drawIO(){
     const val = n => S ? PLC.getDev(S, n) : false;
     ctrl.replaceChildren(...[
-      h('div', {class:'iog'}, h('h3', null, '입력 스위치'), h('div', {class:'iow'}, ...inputs.map(n => { const b = h('button', {class:'sw', type:'button', 'aria-pressed':String(!!X[n]), disabled:!run}, h('b', null, n), h('span', null, io[n] || '')); if(!hold) holdPress(b, () => { X[n] = true; b.setAttribute('aria-pressed', 'true'); }, () => { X[n] = false; b.setAttribute('aria-pressed', 'false'); }); else b.addEventListener('click', () => { X[n] = !X[n]; drawIO(); }); return b; }))),
-      h('div', {class:'iog'}, h('h3', null, '출력 램프'), h('div', {class:'iow'}, ...outs.map(n => h('div', {class:'ledv', 'data-on':val(n) ? '1' : ''}, h('i'), h('b', null, n), h('small', null, io[n] || ''))))),
+      dsws.length && h('div', {class:'iog'}, h('h3', null, '디지털 스위치'), h('div', {class:'iow'}, ...dsws.map(dswBox))),
+      h('div', {class:'iog'}, h('h3', null, '입력 스위치'), h('div', {class:'iow'}, ...inputs.map(n => { const b = h('button', {class:'sw', type:'button', 'aria-pressed':String(!!X[n]), disabled:!run}, h('b', null, n), h('span', null, io[n] || '')); if(!hold) holdPress(b, () => { X[n] = true; dn[n] = performance.now(); b.setAttribute('aria-pressed', 'true'); }, () => { const w = Math.max(0, 80 - (performance.now() - (dn[n] || 0))); setTimeout(() => { X[n] = false; b.setAttribute('aria-pressed', 'false'); }, w); }); else b.addEventListener('click', () => { X[n] = !X[n]; drawIO(); }); return b; }))),
+      fnds.length && h('div', {class:'iog'}, h('h3', null, '7세그먼트 (FND)'), h('div', {class:'iow'}, ...fnds.map(n => h('div', {class:'fnd', 'data-n':n}, h('span', {class:'fd'}, fndTxt(n)), h('small', null, n))))),
+      outs.length && h('div', {class:'iog'}, h('h3', null, '출력 램프'), h('div', {class:'iow'}, ...outs.map(n => h('div', {class:'ledv', 'data-on':val(n) ? '1' : ''}, h('i'), h('b', null, n), h('small', null, io[n] || ''))))),
       h('label', {class:'holdc'}, h('input', {type:'checkbox', checked:hold, onchange:e => { hold = e.target.checked; drawIO(); }}), h('span', null, '누른 상태로 유지')),
       S ? h('p', {class:'tcv'}, ...tcList()) : null].filter(Boolean));
   }
@@ -5594,31 +6173,36 @@ function plcStage(m){
   function start(){
     closeSheet(); P = compile();
     if(P.errors.length){ info.textContent = P.errors[0].msg; return; }
-    S = PLC.newState(P); X = {}; run = true; ev = {}; mon = [...new Set([...inputs.filter(n => io[n] || P.devs.X.includes(n)), ...outs.filter(n => io[n] || P.devs.Y.includes(n)), ...P.devs.M, ...P.devs.T, ...P.devs.C])].slice(0, 12); [...new Set([...inputs, ...outs, ...mon])].forEach(n => { ev[n] = []; }); lastT = performance.now(); info.textContent = '입력 스위치를 누르면 닫힌 접점은 초록, 전기가 흐르는 선은 빨강, 켜진 코일은 분홍으로 바로 보여요. 타이머는 코일 아래에 지금 값이 나와요.'; live.hidden = false; draw(); drawRun(); drawLive(); requestAnimationFrame(() => ladBox.scrollIntoView({block:'start', behavior:'smooth'}));
+    S = PLC.newState(P); X = {}; dsws.forEach(dswApply); run = true; ev = {}; errShown = null;
+    mon = [...new Set([...inputs.filter(n => io[n] || P.devs.X.includes(n)), ...outs.filter(n => io[n] || P.devs.Y.includes(n)), ...fnds, ...P.devs.M, ...P.devs.T, ...P.devs.C, ...(pan.mon || P.devs.D).filter(n => /^D\d/.test(n)).slice(0, 3)])].slice(0, 14);
+    [...new Set([...inputs, ...outs, ...mon])].forEach(n => { ev[n] = []; }); lastT = performance.now(); info.textContent = '입력 스위치를 누르면 닫힌 접점은 초록, 전기가 흐르는 선은 빨강, 켜진 코일은 분홍으로 바로 보여요. 타이머는 코일 아래에, 명령은 넣은 값이 상자 아래에 나와요.'; live.hidden = false; draw(); drawRun(); drawLive(); requestAnimationFrame(() => ladBox.scrollIntoView({block:'start', behavior:'smooth'}));
     const loop = now => {
       if(!run) return;
       const n = Math.min(120, Math.round(now - lastT)); lastT = now;
       for(let i = 0; i < n; i++) PLC.scan(P, S, d => !!X[d]);
-      Object.keys(ev).forEach(d => { const v = PLC.getDev(S, d), a = ev[d], last = a.length ? a[a.length-1][1] : false; if(v !== last) a.push([S.t, v]); });
-      if(now - lastDraw > 120){ lastDraw = now; const sl = ladBox.firstChild.scrollLeft, q = ladSvg(rungs, {S, io}); ladBox.firstChild.innerHTML = q.svg; ladBox._refs = q.refs; ladBox.firstChild.scrollLeft = sl; fit(); drawLive(); $$('.ledv', ctrl).forEach((e, i) => { e.dataset.on = PLC.getDev(S, outs[i]) ? '1' : ''; }); const tc = $('.tcv', ctrl); if(tc) tc.replaceChildren(...tcList()); }
+      Object.keys(ev).forEach(d => { const v = curVal(d), a = ev[d], last = a.length ? a[a.length-1][1] : (PLC.isWord(d) ? 0 : false); if(v !== last) a.push([S.t, v]); });
+      if(S.err && S.err !== errShown){ errShown = S.err; warn.replaceChildren(h('p', null, `연산 오류 (${S.err.line}행): ${S.err.msg}`)); }
+      if(now - lastDraw > 120){ lastDraw = now; const sl = ladBox.firstChild.scrollLeft, q = ladSvg(rungs, {S, io}); ladBox.firstChild.innerHTML = q.svg; ladBox._refs = q.refs; ladBox.firstChild.scrollLeft = sl; fit(); drawLive(); $$('.ledv', ctrl).forEach((e, i) => { e.dataset.on = PLC.getDev(S, outs[i]) ? '1' : ''; }); $$('.fnd', ctrl).forEach(e => { e.firstChild.textContent = fndTxt(e.dataset.n); }); const tc = $('.tcv', ctrl); if(tc) tc.replaceChildren(...tcList()); }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
   }
   function stop(){
     run = null; cancelAnimationFrame(raf);
-    if(S && S.t > 200 && !hasGrade){ const rows = [...inputs, ...outs].filter(n => ev[n] && ev[n].length).map(n => ({n, ev:ev[n], c:n[0] === 'Y' ? 'y' : ''})); chart.replaceChildren(h('h3', null, '방금 실행한 타임차트'), h('div', {html:rows.length ? tchart(rows, Math.max(2000, S.t)) : '<p class="snote">입력을 누르지 않았어요.</p>'})); }
+    if(S && S.t > 200 && !hasGrade){ const rows = [...inputs, ...outs, ...fnds].filter(n => ev[n] && ev[n].length).map(n => wRow(n, ev[n], n, n[0] === 'Y' || /^K\dY/.test(n) ? 'y' : '')); chart.replaceChildren(h('h3', null, '방금 실행한 타임차트'), h('div', {html:rows.length ? tchart(rows, Math.max(2000, S.t)) : '<p class="snote">입력을 누르지 않았어요.</p>'})); }
     S = null; X = {}; live.hidden = true; info.textContent = '＋를 누르면 그 자리에 접점이 들어가요. 넣은 접점을 누르면 바꾸거나 병렬로 묶을 수 있어요.'; draw(); drawRun();
   }
   const showTarget = () => {
     if(!prob) return;
     const T = PLC.problemTargets(prob), sc = prob.scenarios;
-    target.replaceChildren(...sc.map((s, i) => h('div', null, h('p', {class:'tcn'}, s.name), h('div', {html:tchart([...[...new Set(s.inputs.map(q => q[0]))].map(n => ({n, ev:schedEv(s, n)})), ...prob.watch.map(n => ({n, ev:T[i][n], c:'y'}))], s.duration)}))));
+    target.replaceChildren(...sc.map((s, i) => h('div', null, h('p', {class:'tcn'}, s.name), h('div', {html:tchart([...plcInRows(prob, s), ...prob.watch.map(n => wRow(n, T[i][n], n, 'y'))], s.duration)}))));
   };
-  const ansBox = h('div', {class:'pans'}), ans = prob && h('details', {class:'schd', ontoggle:e => { if(e.target.open && solLocked(m)){ e.target.open = false; return; } const lk = e.target.querySelector('.lockt'); if(e.target.open && lk) lk.remove(); if(e.target.open && !ansBox.firstChild){ const q = ladSvg(plcLoad(prob.model), {io}); ansBox.append(prob.note ? h('p', {class:'snote'}, prob.note) : '', h('div', {class:'ladsc', html:q.svg}), h('pre', {class:'ilbox'}, prob.model)); } }}, h('summary', null, '풀이 회로 보기', lockTag(m)), ansBox);
+  const ansBox = h('div', {class:'pans'}), ans = prob && h('details', {class:'schd', ontoggle:e => { if(e.target.open && solLocked(m)){ e.target.open = false; return; } const lk = e.target.querySelector('.lockt'); if(e.target.open && lk) lk.remove(); if(e.target.open && !ansBox.firstChild){ const q = ladSvg(plcLoad(prob.model), {io}); ansBox.append(prob.note ? h('p', {class:'snote'}, prob.note) : '', h('div', {class:'ladsc', html:q.svg}), h('pre', {class:'ilbox'}, prob.model));
+    /* v73: 다른 정답 예(plc-alts.js). 모두 같은 채점을 통과하는 회로 */
+    const alts = plcAlts(prob); if(alts.length) ansBox.append(h('h3', {class:'sh'}, `다른 정답 예 ${alts.length}가지`), h('p', {class:'snote'}, '채점은 타임차트를 비교해요. 회로 모양이 달라도 타임차트가 같으면 정답이에요. 아래 예도 모두 같은 채점을 통과해요.'), ...alts.map(a => h('details', {class:'schd palt'}, h('summary', null, a.t), h('div', {class:'ladsc', html:ladSvg(plcLoad(a.il), {io}).svg}), h('pre', {class:'ilbox'}, a.il)))); } }}, h('summary', null, '풀이 회로 보기', lockTag(m)), ansBox);
   showTarget(); drawRun(); draw();
-  const ctx = {m, program:compile, rungs:() => rungs, empty:() => !rungs.some(J => J.expr && J.children.length), load:t => { rungs = plcLoad(t); changed(); },
-    showGrade(g){ hasGrade = true; chart.replaceChildren(h('h3', null, '내 회로와 비교'), ...g.scen.map(s => h('div', null, h('p', {class:'tcn'}, `${s.name} ${s.pass ? '일치' : '다름'}`), h('div', {html:tchart(prob.watch.flatMap(n => [{n:n + ' 예상', ev:s.target[n]}, {n:n + ' 내 회로', ev:s.mine[n], c:'y'}]), s.duration)})))); },
+  const ctx = {m, program:compile, rungs:() => rungs, empty:() => !rungs.some(J => J.children.length && (J.expr || J.bare)), load:t => { rungs = plcLoad(t); changed(); },
+    showGrade(g){ hasGrade = true; chart.replaceChildren(h('h3', null, '내 회로와 비교'), ...g.scen.map(s => h('div', null, h('p', {class:'tcn'}, `${s.name} ${s.pass ? '일치' : '다름'}`), h('div', {html:tchart(prob.watch.flatMap(n => [wRow(n, s.target[n], n + ' 예상'), wRow(n, s.mine[n], n + ' 내 회로', 'y')]), s.duration)})))); },
     destroy(){ run = null; cancelAnimationFrame(raf); if(ro) ro.disconnect(); },
     el:h('div', {class:'pwb'}, h('div', {class:'pwb-l'}, prob && h('details', {class:'pchart', open:innerWidth >= 760}, h('summary', null, '문제와 타임차트 보기'), h('p', {class:'goal'}, m.goal), target), barEl, ladBox, live, info, warn, chart, ans, h('details', {class:'schd'}, h('summary', null, '명령어로 보기'), il)), panel, over)};
   return ctx;
@@ -5626,7 +6210,12 @@ function plcStage(m){
 function plcCalc(m){
   const p = m.prob, sc = p.scenarios[0], T = PLC.problemTargets(p)[0], out = [];
   p.watch.slice(0, 2).forEach(n => {
-    const ev = T[n], parts = [0, ...ev.map(e => e[0]), sc.duration], spans = parts.slice(0, -1).map((a, i) => ({a, b:parts[i+1], v:PLC.valAt(ev, a)})).filter(q => q.b - q.a >= 400);
+    const ev = T[n], w = PLC.isWord(n), parts = [0, ...ev.map(e => e[0]), sc.duration], spans = parts.slice(0, -1).map((a, i) => ({a, b:parts[i+1], v:PLC.valAt(ev, a, w ? 0 : false)})).filter(q => q.b - q.a >= 400);
+    if(w){
+      const vals = [...new Set([0, ...ev.map(e => e[1])])], f = v => PLC.fmtWord(n, v);
+      spans.filter(q => q.a > 0).concat(spans).filter((q, i, A) => A.indexOf(q) === i).slice(0, 2).forEach((q, i) => { const t = Math.round((q.a + q.b)/200)/10, opts = [...new Set([q.v, ...vals.filter(v => v !== q.v)])].slice(0, 3).sort((a, b) => a - b); out.push({k:`${n}-${i}`, type:'choice', label:`${t}초일 때 ${/^K\dY/.test(n) ? `7세그먼트(${n})` : n}의 값은?`, opts:opts.map(f), ans:opts.indexOf(q.v), why:`${n}은(는) ${(q.a/1000).toFixed(1)}초부터 ${(q.b/1000).toFixed(1)}초까지 ${f(q.v)}이에요.`}); });
+      return;
+    }
     [spans.find(q => q.v), spans.find(q => !q.v && q.a > 0) || spans.find(q => !q.v)].filter(Boolean).forEach((q, i) => { const t = Math.round((q.a + q.b)/200)/10; out.push({k:`${n}-${i}`, type:'choice', label:`${t}초일 때 ${n}${p.io && p.io[n] ? `(${p.io[n]})` : ''}의 상태는?`, opts:['ON','OFF'], ans:q.v ? 0 : 1, why:`${n}은(는) ${(q.a/1000).toFixed(1)}초부터 ${(q.b/1000).toFixed(1)}초까지 ${q.v ? 'ON' : 'OFF'}이에요.`}); });
   });
   return out.slice(0, 4);
@@ -5747,11 +6336,23 @@ function seqBuild(key){
   D.dev = {}; D.parts.forEach((p, i) => { (D.dev[p.dev] = D.dev[p.dev] || []).push(i); });
   return D;
 }
-function pinChoices(D, p){
-  const ty = D.devs[p.dev];
-  if(ty === 'pb') return ['NO','NC'];
-  if(ty === 'ss') return ['A','M'];
-  if(ty === 'lamp') return [1,2];
+/* 공통 단자(v72): 푸시버튼·램프·버저 단자가 다른 버튼·램프와 같은 전선이면 「공통」(값 'C', 도면에는 C)으로 적을 수 있어요.
+   예) 램프·버저 아래 단자(램프 공통), PB0 아래·PB1 위·PB2 위(버튼 공통), 4번의 YL·BZ 위(경보 공통). 다른 버튼·램프와 이어지지 않은 단자는 공통 단추가 없어요
+   v73: 셀렉터 스위치(SS)는 자기 A·M 접점이 함께 쓰는 단자(공개문제 1·4번의 위 단자)만 공통. 리미트 스위치(LS)는 넣지 않음 */
+const COMT = ['pb', 'lamp', 'ss'], COMB = ['pb', 'lamp'];
+function seqComOK(D, tid){
+  const t = D.terms[tid], p = t && D.parts[t.p], ty = p && D.devs[p.dev];
+  if(ty === 'ss') return D.terms.some(q => q.n === t.n && q.p !== t.p && D.parts[q.p].dev === p.dev);
+  if(!COMB.includes(ty)) return false;
+  return D.terms.some(q => q.n === t.n && D.parts[q.p].dev !== p.dev && COMB.includes(D.devs[D.parts[q.p].dev]));
+}
+const comWhy = (D, p) => D.devs[p.dev] === 'ss' ? ' A·M 접점이 함께 쓰는 단자라 「공통」으로 적어도 돼요(도면에는 C).' : ' 다른 버튼·램프와 같은 전선이라 「공통」으로 적어도 돼요(도면에는 C).';
+const pinTxt = v => v === 'C' ? '공통' : String(v);
+function pinChoices(D, p, tid){
+  const ty = D.devs[p.dev], c = tid != null && seqComOK(D, tid) ? ['C'] : [];
+  if(ty === 'pb') return ['NO','NC', ...c];
+  if(ty === 'ss') return ['A','M', ...c];
+  if(ty === 'lamp') return [1,2, ...c];
   if(ty === 'ls') return ['NO','NC'];
   return Array.from({length:DEV[ty].pins}, (_, i) => i + 1);
 }
@@ -5766,9 +6367,16 @@ function seqPinGrade(D, pins){
   D.parts.forEach(p => {
     const [u, v] = p.T, a = pins[u], b = pins[v], ty = D.devs[p.dev], nm = `${p.dev} ${KIND_INFO[p.k][1]}`;
     if(a == null || b == null){ errs.push(`${nm}의 단자 번호가 비어 있어요.`); if(a == null) bad.add(u); if(b == null) bad.add(v); return; }
-    if(ty === 'lamp'){ if(!((a === 1 && b === 2) || (a === 2 && b === 1))){ errs.push(`${nm}: 램프와 버저 단자는 1, 2번이에요.`); bad.add(u); bad.add(v); } return; }
-    if(ty === 'pb' || ty === 'ls'){ const w = p.k === 'pb' ? 'NC' : 'NO'; if(a !== w || b !== w){ errs.push(`${nm}: ${w} 단자 블록을 써야 해요.`); bad.add(u); bad.add(v); } return; }
-    if(ty === 'ss'){ const w = p.k === 'sa' ? 'A' : 'M'; if(a !== w || b !== w){ errs.push(`${nm}: ${w} 쪽 접점 블록을 써야 해요.`); bad.add(u); bad.add(v); } return; }
+    const cs = [[u, a], [v, b]].filter(q => q[1] === 'C'), xs = [[u, a], [v, b]].filter(q => q[1] !== 'C');
+    if(cs.length){
+      if(!COMT.includes(ty)){ errs.push(`${nm}: 공통 단자는 푸시버튼·셀렉터 스위치·램프·버저에만 적어요.`); cs.forEach(q => bad.add(q[0])); return; }
+      const no = cs.filter(q => !seqComOK(D, q[0]));
+      if(no.length){ errs.push(ty === 'ss' ? `${nm}: A·M 접점이 함께 쓰는 단자가 아니라 공통으로 적을 수 없어요.` : `${nm}: 다른 버튼·램프와 같은 전선이 아닌 단자는 공통으로 적을 수 없어요.`); no.forEach(q => bad.add(q[0])); return; }
+      if(!xs.length){ errs.push(`${nm}: 두 단자를 모두 공통으로 적으면 어느 단자인지 알 수 없어요. 한쪽은 ${ty === 'lamp' ? '1, 2번' : ty === 'ss' ? (p.k === 'sa' ? 'A' : 'M') : p.k === 'pb' ? 'NC' : 'NO'}로 적어요.`); bad.add(u); bad.add(v); return; }
+    }
+    if(ty === 'lamp'){ const ok = xs.length === 2 ? ((a === 1 && b === 2) || (a === 2 && b === 1)) : (xs[0][1] === 1 || xs[0][1] === 2); if(!ok){ errs.push(`${nm}: 램프와 버저 단자는 1, 2번이에요.`); xs.forEach(q => bad.add(q[0])); } return; }
+    if(ty === 'pb' || ty === 'ls'){ const w = p.k === 'pb' ? 'NC' : 'NO'; if(xs.some(q => q[1] !== w)){ errs.push(`${nm}: ${w} 단자 블록을 써야 해요.`); xs.forEach(q => bad.add(q[0])); } return; }
+    if(ty === 'ss'){ const w = p.k === 'sa' ? 'A' : 'M'; if(xs.some(q => q[1] !== w)){ errs.push(`${nm}: ${w} 쪽 접점 블록을 써야 해요.`); xs.forEach(q => bad.add(q[0])); } return; }
     const ok = partPairs(D, p).find(q => (q[0] === a && q[1] === b) || (q[0] === b && q[1] === a));
     if(!ok){ errs.push(`${nm}: ${a}-${b}번은 이 접점이 아니에요.`); bad.add(u); bad.add(v); return; }
     const uk = p.dev + ':' + ok.join('-');
@@ -5904,7 +6512,7 @@ function seqStage(m){
     if(st.mode === 'pin'){
       const t = st.cur != null ? D.terms[st.cur] : null, p = t && D.parts[t.p];
       side.append(info);
-      if(p){ info.textContent = `${p.dev} ${KIND_INFO[p.k][1]}의 ${t.j ? '아래' : '위'}${p.h ? '(오른쪽)' : ''} 단자 번호를 골라요.`; side.append(h('div', {class:'npad'}, ...pinChoices(D, p).map(v => h('button', {type:'button', 'aria-pressed':String(st.pins[t.id] === v), onclick:() => { st.pins[t.id] = v; st.bad.delete(t.id); const n = nextBlank(t.id); st.cur = n; save(); draw(); pad(); const q = n != null && D.terms[n]; if(q && wrap.scrollWidth > wrap.clientWidth){ const k = wrap.scrollWidth / D.w; if(q.x*k < wrap.scrollLeft + 24 || q.x*k > wrap.scrollLeft + wrap.clientWidth - 24) wrap.scrollLeft = q.x*k - wrap.clientWidth/2; } }}, String(v))), h('button', {type:'button', 'aria-label':'지우기', onclick:() => { delete st.pins[t.id]; save(); draw(); }}, '⌫')));
+      if(p){ info.textContent = `${p.dev} ${KIND_INFO[p.k][1]}의 ${t.j ? '아래' : '위'}${p.h ? '(오른쪽)' : ''} 단자 번호를 골라요.` + (seqComOK(D, t.id) ? comWhy(D, p) : ''); side.append(h('div', {class:'npad'}, ...pinChoices(D, p, t.id).map(v =>h('button', {type:'button', 'aria-pressed':String(st.pins[t.id] === v), onclick:() => { st.pins[t.id] = v; st.bad.delete(t.id); const n = nextBlank(t.id); st.cur = n; save(); draw(); pad(); const q = n != null && D.terms[n]; if(q && wrap.scrollWidth > wrap.clientWidth){ const k = wrap.scrollWidth / D.w; if(q.x*k < wrap.scrollLeft + 24 || q.x*k > wrap.scrollLeft + wrap.clientWidth - 24) wrap.scrollLeft = q.x*k - wrap.clientWidth/2; } }}, pinTxt(v))), h('button', {type:'button', 'aria-label':'지우기', onclick:() => { delete st.pins[t.id]; save(); draw(); }}, '⌫')));
         const ty = D.devs[p.dev]; if(DEV[ty]) side.append(h('div', {html:sockCard(ty, p.dev)})); }
       else info.textContent = '번호를 넣을 단자 칸을 눌러요. 위쪽 도면의 빈 칸이 단자예요.';
     }
@@ -5921,7 +6529,7 @@ function seqStage(m){
       const pins = Object.keys(st.pins).length === D.terms.length && !seqPinGrade(D, st.pins).errs.length ? st.pins : null, wires = pins && !seqWireGrade(D, st.wires).errs.length ? st.wires : null;
       if(!free && !wires){ side.append(h('p', {class:'pl'}, '핀 번호와 전선 번호를 맞게 넣으면 내 번호로 배선표가 만들어져요.')); return; }
       const P = pins || seqAuto(D), W = wires || (() => { const o = {}; D.terms.forEach(t => { o[t.id] = t.n + 1; }); return o; })();
-      const tn = t => { const p = D.parts[t.p]; return `${p.dev} ${P[t.id]}`; }, nd = [...new Set(D.terms.map(t => W[t.id]))].sort((a, b) => a - b);
+      const tn = t => { const p = D.parts[t.p]; return `${p.dev} ${pinTxt(P[t.id])}`; }, nd = [...new Set(D.terms.map(t => W[t.id]))].sort((a, b) => a - b);
       side.append(h('table', {class:'mt wt'}, h('thead', null, h('tr', null, h('th', null, '전선'), h('th', null, '이어야 할 단자'))), h('tbody', null, ...nd.map(v => h('tr', null, h('td', null, `${v}번`), h('td', null, [...new Set(D.terms.filter(t => W[t.id] === v).map(tn))].join(' — ')))))),
         h('h3', {class:'sh'}, '소켓별 전선 번호'), h('div', {class:'skw', html:Object.keys(D.dev).filter(d => DEV[D.devs[d]]).map(d => sockCard(D.devs[d], d, n => { const t = D.terms.find(q => D.parts[q.p].dev === d && P[q.id] === n); return t ? W[t.id] : null; })).join('')}));
     }
@@ -11613,7 +12221,17 @@ const PLCU = [
    secs:[['교재 예제: 타이머의 종류', ['p-7-1', 'p-7-2', 'p-7-3', 'p-7-4']], ['교재 실습', ['p-7-5', 'p-7-6', 'p-7-7', 'p-7-8']], ['타임차트 문제: 딜레이와 구간 출력', ['p-T1', 'p-T4', 'p-T8', 'p-T9', 'p-T13']], ['타임차트 문제: 플리커', ['p-T2', 'p-T5', 'p-T6', 'p-T7', 'p-T11']], ['타임차트 문제: 순환 점등', ['p-T3', 'p-T10']], ['타임차트 문제: 인터록', ['p-I3', 'p-T12']]]},
   {k:'8', no:'8장', t:'카운터', sub:'카운터, 리셋, 상승 펄스, 횟수 제어', flow:'카운터 기본 → RST로 리셋 → 상승 펄스로 입력 → 타이머와 묶기',
    sum:[['OUT C0 K3','입력이 켜질 때마다 1씩 세고 3이 되면 접점 동작'],['RST C0','현재값을 0으로, 접점 복귀'],['LDP','상승 펄스 입력, 리셋이 풀릴 때 다시 세는 일을 막아요'],['회전수 계산','회전수 × 펄스 수 = 설정값 (10바퀴 × 8 = K80)'],['단계 나누기','M으로 단계를 나누고 해당 단계에서만 세기']],
-   secs:[['교재 예제: 카운터 기본', ['p-8-1']], ['교재 실습', ['p-8-2', 'p-8-3', 'p-8-4', 'p-8-5', 'p-8-6', 'p-8-7']]]}
+   secs:[['교재 예제: 카운터 기본', ['p-8-1']], ['교재 실습', ['p-8-2', 'p-8-3', 'p-8-4', 'p-8-5', 'p-8-6', 'p-8-7']]]},
+  /* v71: 교재 9~11장 */
+  {k:'9', no:'9장', t:'데이터 전송 및 변환', sub:'MOV, 데이터 레지스터 D, 자릿수 지정, BIN·BCD, 7세그먼트', flow:'D에 값 넣기(MOV) → 타이머·카운터 설정값으로 쓰기 → 디지털 스위치(BCD)를 BIN으로 → 결과를 BCD로 바꿔 7세그먼트에',
+   sum:[['D (데이터 레지스터)','16비트 수를 기억하는 칸, -32768~32767'],['K · H','10진 상수(K10 = 10), 16진 상수(H1F = 31)'],['MOV S D','S 값을 D에 복사. MOVP는 켜지는 순간 한 번만'],['K2Y20','Y20부터 8비트(2자리)를 한 묶음으로, K1 = 4비트'],['BIN S D','BCD(디지털 스위치) → 2진수'],['BCD S D','2진수 → BCD(7세그먼트), 0~9999'],['OUT T0 D0','타이머 설정값을 D0 값으로 (D0 × 0.1초)']],
+   secs:[['교재 예제: BIN·BCD', ['p-9-1']], ['교재 실습', ['p-9-2', 'p-9-3', 'p-9-4', 'p-9-5']]]},
+  {k:'10', no:'10장', t:'데이터 비교 및 산술 연산', sub:'비교 접점, 덧셈·뺄셈·곱셈·나눗셈, INC·DEC', flow:'두 값을 비교해 접점으로 쓰기 → 덧셈·뺄셈으로 수 세기 → 나눗셈 나머지로 돌아가는 수 만들기',
+   sum:[['LD= S1 S2','두 값이 같으면 접점 ON (<>, >, <, >=, <= 도 같은 방법)'],['읽는 순서','LD<= K30 T0 은 「K30 ≤ T0」'],['T0 · C0 값','비교·연산 안에서는 현재값 (T0은 0.1초 단위)'],['+ S D / + S1 S2 D','D + S → D / S1 + S2 → D (뺄셈 - 도 같음)'],['* S1 S2 D','곱셈, 결과는 D와 D+1 (32비트)'],['/ S1 S2 D','나눗셈, 몫은 D, 나머지는 D+1'],['INC · DEC','1 더하기 · 1 빼기'],['P (펄스)','+P·INCP처럼 P를 붙이면 켜지는 순간 한 번만']],
+   secs:[['교재 예제: 타이머 값 비교', ['p-10-1']], ['교재 실습: 데이터 비교', ['p-10-2', 'p-10-3', 'p-10-4']], ['교재 실습: 산술 연산', ['p-10-5', 'p-10-6', 'p-10-7', 'p-10-8', 'p-10-9', 'p-10-10', 'p-10-11']], ['교재 실습: 나눗셈', ['p-10-12', 'p-10-13']]]},
+  {k:'11', no:'11장', t:'기타 명령어', sub:'마스터 컨트롤 MC·MCR, 점프 CJ·SCJ', flow:'MC로 구간을 열고 닫기 → 구간 밖에서 출력 모으기 → CJ·SCJ로 줄 건너뛰기',
+   sum:[['MC N0 M0','마스터 컨트롤 시작. 조건이 OFF면 MCR까지 OUT은 OFF, 타이머는 0'],['MCR N0','마스터 컨트롤 끝 (접점 없이 모선에 바로)'],['네스팅 N','N0~N14, 겹칠 때는 작은 번호부터'],['CJ P0','조건이 켜지면 바로 P0으로 점프, 건너뛴 줄의 출력은 그대로'],['SCJ P0','조건이 켜진 다음 스캔부터 점프'],['포인터 P','점프할 줄 왼쪽에 붙이는 이름표']],
+   secs:[['교재 예제: 마스터 컨트롤', ['p-11-1']], ['교재 실습: MC~MCR', ['p-11-2', 'p-11-3', 'p-11-4', 'p-11-5', 'p-11-6']], ['교재 예제: 점프', ['p-11-7', 'p-11-8']]]}
 ];
 
 /* ---------- 내 교재·PDF로 실습 정리 ---------- */
@@ -13099,7 +13717,10 @@ const CHECK = {
     if(ctx.empty()) return [{ok:false, msg:'회로를 먼저 만들어 주세요.'}];
     const P = ctx.program(); if(P.errors.length) return [{ok:false, msg:P.errors[0].msg}];
     const g = PLC.gradeProgram(P, m.prob); ctx.showGrade(g);
-    const items = g.scen.map(q => { if(q.pass) return {ok:true, msg:`${q.name}: 타임차트가 같아요.`}; const f = q.first; return {ok:false, msg:f ? `${q.name}: ${(f.a/1000).toFixed(1)}초쯤 ${f.dev}${joN(f.dev, '이', '가')} 예상은 ${f.exp ? 'ON' : 'OFF'}인데 내 회로는 ${f.act ? 'ON이에요' : 'OFF예요'}.` : `${q.name}: 타임차트가 달라요.`}; });
+    /* v71: 값(D·FND) 출력은 값으로 비교해 알려 줘요. 연산 오류가 있었으면 함께 알려 줘요 */
+    const items = g.scen.map(q => { if(q.pass) return {ok:true, msg:`${q.name}: 타임차트가 같아요.`}; const f = q.first, er = q.err ? ` (연산 오류 ${q.err.line}행: ${q.err.msg})` : '';
+      if(f && f.word){ const e = PLC.fmtWord(f.dev, f.exp), a = PLC.fmtWord(f.dev, f.act); return {ok:false, msg:`${q.name}: ${(f.a/1000).toFixed(1)}초쯤 ${f.dev} 값이 예상은 ${e}인데 내 회로는 ${a}${joN(a, '이에요', '예요')}.${er}`}; }
+      return {ok:false, msg:(f ? `${q.name}: ${(f.a/1000).toFixed(1)}초쯤 ${f.dev}${joN(f.dev, '이', '가')} 예상은 ${f.exp ? 'ON' : 'OFF'}인데 내 회로는 ${f.act ? 'ON이에요' : 'OFF예요'}.` : `${q.name}: 타임차트가 달라요.`) + er}; });
     g.scen.forEach(q => (q.overlap || []).forEach(o => items.push({ok:false, msg:`${o.devs.map((d, i, A) => d + (i < A.length - 1 ? joN(d, '과', '와') : joN(d, '이', '가'))).join(' ')} 동시에 켜지는 구간이 있어요. 인터록을 확인해요.`})));
     g.viol.forEach(v => items.push({ok:false, msg:v}));
     return items;
@@ -13123,7 +13744,7 @@ const CHECK = {
 };
 
 /* ---------- 화면 ---------- */
-const APP_VER = 71;
+const APP_VER = 74;
 /* 자동 화면 확인을 실제로 돌린 버전과 실습 수. 돌리지 않은 버전에서는 소개에 확인했다고 적지 않아요 */
 const CHECKED = {ver:57, n:178};
 const View = $('#view');
@@ -13271,7 +13892,7 @@ const ACU = [
    secs:[['RC 시정수', ['a2', 'a3']], ['고장 찾기', ['a7', 'a8']]]}
 ];
 /* 단원 목록 아래 한 줄 안내 */
-const UNOTE = {ac:'2학기 단원은 교재 「회로이론」의 장 번호와 제목이에요. 21개 장 가운데 이 앱에 실습이 있는 5개 장만 보여요.', dc:'1학기 단원은 회로이론 실험지의 주차와 학습 번호예요(1~13주). 실험지에 그림으로만 있어 받은 자료로 확인하지 못한 값은 실습 화면에 따로 적었어요.', logic:'단원은 수업 교재의 장 번호와 제목이에요. 14개 장 가운데 이 앱에 실습이 있는 6개 장만 보여요. 실험 교재 목차로 보면 v58에 추가한 실험도 모두 보여요.', logicB:'단원은 실험 교재 「논리회로 실험」의 장과 실험 번호예요(Ch 01~18). 「목차 기반 학습 예제」는 목차 제목과 데이터시트로 만든 예제라 교재 본문의 회로·부품값과 다를 수 있어요.', plc:'단원은 교재의 장 번호와 제목이에요. 5~8장의 예제와 실습을 담았어요.'};
+const UNOTE = {ac:'2학기 단원은 교재 「회로이론」의 장 번호와 제목이에요. 21개 장 가운데 이 앱에 실습이 있는 5개 장만 보여요.', dc:'1학기 단원은 회로이론 실험지의 주차와 학습 번호예요(1~13주). 실험지에 그림으로만 있어 받은 자료로 확인하지 못한 값은 실습 화면에 따로 적었어요.', logic:'단원은 수업 교재의 장 번호와 제목이에요. 14개 장 가운데 이 앱에 실습이 있는 6개 장만 보여요. 실험 교재 목차로 보면 v58에 추가한 실험도 모두 보여요.', logicB:'단원은 실험 교재 「논리회로 실험」의 장과 실험 번호예요(Ch 01~18). 「목차 기반 학습 예제」는 목차 제목과 데이터시트로 만든 예제라 교재 본문의 회로·부품값과 다를 수 있어요.', plc:'단원은 교재의 장 번호와 제목이에요. 5~11장의 예제와 실습을 담았어요(9~11장은 데이터·비교·연산·마스터 컨트롤·점프).'};
 const ELECU = [
   {k:'a', t:'공개문제 1~9번', sub:'플로트리스 스위치(FLS), 플리커 릴레이, 전자접촉기 2개 운전', lo:1, hi:9},
   {k:'b', t:'공개문제 10~18번', sub:'리밋 스위치(LS), 타이머, 릴레이 조건 운전', lo:10, hi:18}
@@ -13553,7 +14174,7 @@ function stepCalc(m, r, box){
   if(m.schem) box.append(h('div', {class:'sch', html:schem(m.schem)}));
   const L = labOf(m.lab), db = !!m.sim && m.sim.type === 'db', nx = m.prob || db ? 1 : L.sim ? 3 : 2;
   box.append(h('h2', {class:'sh'}, L.sim ? '과정을 보고 확인해요' : m.prob ? '입력만 보고 출력을 예상해 봐요 (선택)' : db ? '시험에 나올 만한 계산이에요 (선택)' : m.concept ? '정의를 보지 않고 직접 써 봐요' : '계산으로 미리 확인해요 (선택)'));
-  if(m.prob){ const sc = m.prob.scenarios[0]; box.append(h('p', {class:'tcn'}, `입력 타임차트: ${sc.name}`), h('div', {html:tchart([...new Set(sc.inputs.map(q => q[0]))].map(n => ({n:n + (m.prob.io && m.prob.io[n] ? ' ' + m.prob.io[n].slice(0, 4) : ''), ev:schedEv(sc, n)})), sc.duration)})); }
+  if(m.prob){ const sc = m.prob.scenarios[0]; box.append(h('p', {class:'tcn'}, `입력 타임차트: ${sc.name}`), h('div', {html:tchart(plcInRows(m.prob, sc).map(r => r.w ? r : {...r, n:r.n + (m.prob.io && m.prob.io[r.n] ? ' ' + m.prob.io[r.n].slice(0, 4) : '')}), sc.duration)})); }
   const form = h('div', {class:'cform'}), res = {}, whyBox = h('div', {class:'why'});
   m.calc.forEach(c => {
     const st = h('span', {class:'cst'}); res[c.k] = st;
@@ -13961,14 +14582,27 @@ window.addEventListener('pagehide', flushAll);
 document.addEventListener('contextmenu', e => { if(e.target.closest && e.target.closest('svg, canvas, .hold, button, .pwb-r, .seqrun, .dbbar')) e.preventDefault(); });
 document.documentElement.lang = 'ko'; { const ym = $('#ycMark'); if(ym) ym.append(h('img', {src:YC_LOGO.src, alt:'연암공과대학교', width:YC_LOGO.w, height:YC_LOGO.h, decoding:'async'})); } Store.load(); saveSt(); syncMine(); { const fv = $('#footVer'); if(fv) fv.textContent = `버전 ${APP_VER} · 2026년 11월`; } route(); Cloud.init();
 if(location.protocol === 'file:'){ const ids = PLCU.flatMap(u => u.secs.flatMap(q => q[1])), pl = MISSIONS.filter(x => x.lab === 'plc' && !x.ai).map(x => x.id); window.__plcu = {n:ids.length, miss:ids.filter(i => !pl.includes(i)), orph:pl.filter(i => !ids.includes(i)), dup:ids.filter((i, j) => ids.indexOf(i) !== j)}; const ks = MISSIONS.filter(x => x.lab === 'em').map(x => x.sim.k), used = new Set(), miss = [], badstep = []; let rows = 0; EMTOC.forEach(c => c.forEach(q => q[3].forEach(r => { rows++; used.add(r[1]); if(!EM[r[1]] || !ks.includes(r[1])) miss.push(r[1]); else if(r[2] >= EM[r[1]].steps.length) badstep.push(r[1] + ':' + r[2]); }))); window.__emtoc = {rows, miss, badstep, orph:ks.filter(k => !used.has(k))}; }
-window.__elab = {dcCtx, dcSolve, dcCellOk, dcNum, Store, missionViewIn, stageFor, bkRows, WV, lastVisit, stepNames, visit, acwRead, backupMake, backupRead, backupPlan, backupApply, backupUndo, mineNorm, draftOf, EMSIM, SIMK, cur:() => Cur, readNum, within, modelOut, emfx, emfxPlain, emInl, E, MISSIONS, wbAt, Log, dModel, dPhys, dLog, dGrade, dBuild, dIO, dTry, DIC, Store, goto:missionView, panelAuto, boardGrade, modelBoard, boardD, PLC, SEQ, seqBuild, seqAuto, seqStep, seqNew, seqPinGrade, seqWireGrade, cleanMine, syncMine, EM, CHECK, WB, PT, FAQ, faqFor, faqHit, faqAsk, brief};
+window.__elab = {dcCtx, dcSolve, dcCellOk, dcNum, Store, missionViewIn, stageFor, bkRows, WV, lastVisit, stepNames, visit, acwRead, backupMake, backupRead, backupPlan, backupApply, backupUndo, mineNorm, draftOf, EMSIM, SIMK, cur:() => Cur, readNum, within, modelOut, emfx, emfxPlain, emInl, E, MISSIONS, wbAt, Log, dModel, dPhys, dLog, dGrade, dBuild, dIO, dTry, DIC, Store, goto:missionView, panelAuto, boardGrade, modelBoard, boardD, PLC, SEQ, seqBuild, seqAuto, seqStep, seqNew, seqPinGrade, seqComOK, plcAlts, seqWireGrade, cleanMine, syncMine, EM, CHECK, WB, PT, FAQ, faqFor, faqHit, faqAsk, brief, plcLoad, plcText, plcInRows};
 
 })();
 </script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  /* 새 서비스워커가 화면을 맡으면 한 번만 새로 고쳐 새 버전 화면으로 바꿔요 */
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloaded) return;
+    reloaded = true;
+    location.reload();
+  });
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
+      reg.update().catch(() => {});
+      /* 앱을 다시 켤 때(홈화면에서 열거나 탭으로 돌아올 때) 새 버전이 있는지 확인해요 */
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') reg.update().catch(() => {});
+      });
+    }).catch(() => {});
   });
 }
 </script>
