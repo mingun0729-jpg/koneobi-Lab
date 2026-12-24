@@ -1,4 +1,12 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><meta name="theme-color" content="#0b7a70">
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+.certboard{display:grid;gap:10px}.certabs{display:flex;gap:6px;flex-wrap:wrap}.certabs button{min-height:40px}
+.certflow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.certflow b{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 10px}
+.certslots{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.certslot{min-height:76px;border:2px dashed var(--line);border-radius:12px;background:var(--panel);padding:8px;text-align:left;cursor:pointer;color:inherit}
+.certslot small{display:block;color:var(--ink2)}.certslot[data-on="1"]{border-style:solid;border-color:var(--accent)}
+.certtray,.certterms{display:flex;flex-wrap:wrap;gap:8px}.certlamp{font-weight:800}.certlamp[data-on="1"]{color:var(--ok)}
+.certwires{margin:0;padding-left:20px}.certwires button{margin-left:8px}
+</style><meta name="theme-color" content="#0b7a70">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="커너비 Lab">
@@ -3142,14 +3150,14 @@ LABS.find(l => l.id === 'plc').note = 'GX Works2나 PLC 장비가 없어도 래�
 LABS.find(l => l.id === 'plc').free = true;
 LABS.push(
   {id:'elec', name:'전기기능사 실기', short:'전기기능사', course:'전기기능사 실기 (비정규과정)', lite:'제어판과 공구 없이 공개문제 18개를 배선해요', note:'공개문제 18문제를 도면 넘버링부터 기구 배치, 배관, 배선까지 제어판 없이 연습하고, 전원을 올려 동작을 확인해요.', free:true, steps:['기초 확인','연습','실습 기록','정리']},
-  {id:'auto', name:'자동화설비 실기', short:'자동화설비', course:'자동화설비기능사 실기', lite:'센서·PLC·공압 장치를 순서대로 동작시켜요', note:'장치 카드를 작업 순서대로 눌러 자동 운전 흐름을 직접 만들어요.', free:false, steps:['기초 확인','가상 연습','실습 기록','정리']},
-  {id:'hvac', name:'공조냉동 실기', short:'공조냉동', course:'공조냉동기계기능사 실기', lite:'냉동 사이클과 배관·전기 회로를 확인해요', note:'냉동 장치 카드를 냉매 흐름 순서대로 눌러 사이클을 직접 완성해요.', free:false, steps:['기초 확인','가상 연습','실습 기록','정리']},
-  {id:'maint', name:'설비보전 실기', short:'설비보전', course:'설비보전기능사 실기', lite:'기계 요소 분해·조립과 정렬·측정을 연습해요', note:'점검 카드를 보전 작업 순서대로 눌러 예방보전 흐름을 직접 만들어요.', free:false, steps:['기초 확인','가상 연습','실습 기록','정리']},
-  {id:'pneu', name:'유공압 실기', short:'유공압', course:'유공압기능사 실기', lite:'공압·유압 회로를 구성하고 실린더 동작을 확인해요', note:'밸브·실린더 카드를 회로 순서대로 눌러 동작 흐름을 직접 완성해요.', free:false, steps:['기초 확인','가상 연습','실습 기록','정리']}
+  {id:'auto', name:'자동화설비 실기', short:'자동화설비', course:'자동화설비기능사 실기', lite:'센서·PLC·공압 장치를 순서대로 동작시켜요', note:'작업 도면을 보고 센서·PLC·밸브·실린더를 실습판에 배치하고 단자를 연결한 뒤, 전원을 올려 자동 운전을 확인해요.', free:true, steps:['기초 확인','연습','실습 기록','정리']},
+  {id:'hvac', name:'공조냉동 실기', short:'공조냉동', course:'공조냉동기계기능사 실기', lite:'냉동 사이클과 배관·전기 회로를 확인해요', note:'배관 도면을 보고 압축기부터 증발기까지 배치하고 배관을 연결한 뒤, 운전해 압력과 냉매 흐름을 확인해요.', free:true, steps:['기초 확인','연습','실습 기록','정리']},
+  {id:'maint', name:'설비보전 실기', short:'설비보전', course:'설비보전기능사 실기', lite:'기계 요소 분해·조립과 정렬·측정을 연습해요', note:'점검 도면을 보고 전동기·커플링·베어링을 배치하고 측정기를 붙인 뒤, 시운전해 진동과 온도를 확인해요.', free:true, steps:['기초 확인','연습','실습 기록','정리']},
+  {id:'pneu', name:'유공압 실기', short:'유공압', course:'유공압기능사 실기', lite:'공압·유압 회로를 구성하고 실린더 동작을 확인해요', note:'회로도를 보고 밸브와 실린더를 배치하고 포트를 연결한 뒤, 공기를 넣어 전진·후진 동작을 확인해요.', free:true, steps:['기초 확인','연습','실습 기록','정리']}
 );
 LABS.find(l => l.id === 'plc').steps = ['타임차트 읽기','가상 연습','실제 장비','정리'];
 /* v77: 자격증 실기 직접 실습 — 장치 카드를 올바른 작업 순서대로 눌러 흐름을 완성하고 채점받아요(전기기능사 실습판 방식 참고) */
-const certM = (id, lab, grp, title, tag, goal, parts, calc, benchSteps) => ({id, lab, grp, title, tag, goal, sim:{type:'cert', parts}, check:'cert', tips:['장치 카드를 작업이 진행되는 순서대로 눌러요. 틀리면 그 카드만 다시 눌러 되돌릴 수 있어요.'], calc, bench:{steps:benchSteps, fields:[], why:['작업 순서 누락','전원·압력 차단 확인 누락','측정값 단위 착오','체결·누설 확인 누락']}, diff:'앱에서는 순서와 판단만 연습해요. 실제 장비 조작, 안전 보호구, 측정값은 실습실에서 직접 확인해요.'});
+const certM = (id, lab, grp, title, tag, goal, parts, calc, benchSteps) => ({id, lab, grp, title, tag, goal, sim:{type:'cert', parts}, check:'cert', tips:['도면의 넘버링을 먼저 보고, 기구를 놓은 뒤 단자 두 곳을 눌러 연결해요.','운전이 안 되면 배치와 연결 중 틀린 곳부터 찾아요. 막히면 채점을 한 번 한 뒤 모범 배치·연결을 봐요.'], calc, bench:{steps:benchSteps, fields:[], why:['작업 순서 누락','전원·압력 차단 확인 누락','측정값 단위 착오','체결·누설 확인 누락']}, diff:'앱에서는 순서와 판단만 연습해요. 실제 장비 조작, 안전 보호구, 측정값은 실습실에서 직접 확인해요.'});
 const CQ = (label, opts, why) => ({k:label, type:'choice', label, opts, ans:0, why});
 MISSIONS.push(
  certM('au1','auto','기초','센서-PLC-출력 신호 흐름','자동화설비 실기','센서 감지부터 PLC 입력, 프로그램, 출력 동작까지 카드를 순서대로 눌러요.',['센서 감지','PLC 입력 LED','프로그램 조건 성립','솔레노이드 출력','실린더 동작'],[CQ('센서가 감지됐는데 PLC 입력이 안 들어오면 먼저 볼 것은?',['센서 전원과 출력선 연결','출력 램프 교체','프로그램 전체 삭제'],'전원·공통선·출력선 순서로 신호가 끊긴 곳을 찾아요.')],['센서 전원 전압을 측정했어요.','감지 시 PLC 입력 LED를 확인했어요.']),
@@ -3161,6 +3169,44 @@ MISSIONS.push(
  certM('pn1','pneu','기초','공압 회로 구성 순서','유공압 실기','공기 공급부터 실린더 동작까지 회로 순서대로 카드를 눌러요.',['컴프레서·에어탱크','압력 조절기','방향 제어 밸브','유량 제어 밸브','실린더'],[CQ('실린더 속도 제어에 주로 쓰는 방식은?',['미터아웃','전압 조절','냉매 충전'],'배기 쪽을 조절하는 미터아웃이 안정적이에요.')],['압력 조절기와 게이지를 확인했어요.','전진·후진 속도를 측정해 기록했어요.']),
  certM('pn2','pneu','연습','전기-공압 자동 왕복','유공압 실기','시작 신호부터 위치 감지, 방향 전환까지 순서대로 눌러요.',['시작 버튼','솔레노이드 여자','실린더 전진','리밋 스위치 감지','밸브 방향 전환','실린더 후진'],[CQ('실린더 끝 위치를 감지하는 것은?',['리밋 스위치','압력 게이지','소음기'],'위치 감지 신호가 다음 단계 조건이 돼요.')],['솔레노이드 전압을 측정했어요.','자동 왕복 순서를 기록했어요.'])
 );
+/* v78: 전기기능사 실습판 방식 — 도면 보기 → 기구 배치 → 단자 연결 → 운전 확인.
+   dev: 실습판 왼쪽부터 놓을 기구 순서, links: 도면 넘버링대로 이을 단자 쌍, ops: 운전 확인 조작 순서 */
+const CERT_BOARD = {
+ au1:{board:'자동화설비 실습판', draw:'센서 신호가 PLC 입력으로 들어가고, 프로그램 조건이 성립하면 출력이 솔레노이드를 켜 실린더를 움직여요.',
+  dev:[['근접센서','물체 감지'],['PLC','입력 X0 · 출력 Y0'],['솔레노이드밸브','공기 방향 전환'],['공압실린더','전진·후진'],['표시램프','운전 표시']],
+  links:[['센서 전원선','24V +'],['센서 0V선','PLC COM'],['센서 출력선','PLC 입력 X0'],['PLC 출력 Y0','솔레노이드 +'],['솔레노이드 −','0V'],['밸브 A포트','실린더 전진포트'],['PLC 출력 Y1','표시램프 +']],
+  ops:[['센서에 물체 대기','PLC 입력 X0 LED 켜짐'],['프로그램 조건 성립 확인','PLC 출력 Y0 켜짐'],['실린더 동작 확인','실린더 전진 · 표시램프 켜짐'],['물체 치우기','출력 꺼짐 · 실린더 후진']]},
+ au2:{board:'자동화설비 실습판', draw:'안전 확인 뒤 수동으로 원위치를 잡고, 자동 모드에서 시작하면 자동 운전해요. 비상정지는 모든 출력을 끊어요.',
+  dev:[['비상정지버튼','안전 회로'],['선택스위치','자동·수동'],['시작버튼','운전 시작'],['PLC','자동 운전 제어'],['솔레노이드밸브','공기 방향 전환'],['공압실린더','전진·후진']],
+  links:[['24V +','비상정지버튼 입력'],['비상정지버튼 출력','PLC COM'],['선택스위치 자동단자','PLC 입력 X1'],['시작버튼 출력','PLC 입력 X2'],['PLC 출력 Y0','솔레노이드 +'],['솔레노이드 −','0V'],['밸브 A포트','실린더 전진포트']],
+  ops:[['전원·잔압 확인','안전 회로 정상'],['수동으로 원위치','실린더 후진 위치'],['자동 모드 선택 후 시작','자동 운전 시작'],['비상정지 누르기','모든 출력 정지'],['비상정지 해제 후 재시작','자동 운전 재개']]},
+ hv1:{board:'공조냉동 실습판', draw:'냉매는 압축기 → 응축기 → 팽창장치 → 증발기 순서로 돌며, 증발기에서 열을 흡수해요.',
+  dev:[['압축기','냉매 압축'],['응축기','열 방출'],['팽창밸브','압력 강하'],['증발기','열 흡수'],['압력게이지','고압·저압 측정']],
+  links:[['압축기 토출관','응축기 입구'],['응축기 출구','팽창밸브 입구'],['팽창밸브 출구','증발기 입구'],['증발기 출구','압축기 흡입관'],['고압 게이지 호스','압축기 토출측'],['저압 게이지 호스','압축기 흡입측']],
+  ops:[['압축기 운전','고압 상승 · 저압 하강'],['응축기 팬 확인','응축기에서 열 방출'],['증발기 온도 확인','증발기 차가워짐'],['압력 기록','고압·저압 게이지 값 기록']]},
+ hv2:{board:'공조냉동 실습판', draw:'배관 누설을 확인하고 진공으로 수분과 공기를 뺀 뒤, 냉매를 충전하고 운전 압력을 재요.',
+  dev:[['실외기 서비스밸브','배관 연결부'],['매니폴드게이지','압력 측정'],['진공펌프','수분·공기 제거'],['냉매통','냉매 충전'],['전자저울','충전량 측정']],
+  links:[['고압 호스','서비스밸브 고압측'],['저압 호스','서비스밸브 저압측'],['중앙 호스','진공펌프 흡입구'],['충전 호스','냉매통 밸브'],['냉매통','전자저울 위']],
+  ops:[['배관 연결·누설 확인','누설 없음'],['진공 작업','게이지 진공 도달'],['냉매 충전','저울로 충전량 확인'],['운전 후 압력·온도 측정','압력·온도 기록']]},
+ mt1:{board:'설비보전 실습판', draw:'전원을 차단하고 전동기 축과 피동축을 커플링으로 잇고, 베어링 상태와 축 정렬을 측정해요.',
+  dev:[['전동기','구동부'],['커플링','축 연결'],['피동축','부하 쪽 축'],['베어링유닛','축 지지'],['다이얼게이지','흔들림 측정']],
+  links:[['전동기 축','커플링 왼쪽'],['커플링 오른쪽','피동축'],['베어링 내륜','피동축 자리'],['다이얼게이지 탐침','커플링 외주'],['베어링 고정볼트','받침대 나사구멍']],
+  ops:[['전원 차단·잠금 확인','기동 불가 상태'],['커버 열고 베어링 점검','마모·윤활 상태 확인'],['조립·체결 후 정렬 측정','다이얼게이지 흔들림 기록'],['시운전','진동·소음 정상']]},
+ mt2:{board:'설비보전 실습판', draw:'온도와 진동을 재고 누유·소음을 확인해, 고장이 나기 전에 이상을 찾아 기록해요.',
+  dev:[['전동기','점검 대상'],['베어링유닛','온도·진동 지점'],['온도센서','표면 온도'],['진동측정기','진동 측정'],['점검표','기록']],
+  links:[['온도센서 탐침','베어링 하우징'],['진동센서','베어링 하우징 상부'],['온도센서 케이블','측정기 입력'],['진동센서 케이블','진동측정기 입력'],['측정값','점검표 기록란']],
+  ops:[['점검표 준비','점검 항목 확인'],['온도 측정','베어링 온도 기록'],['진동 측정','진동값 기록'],['누유·소음 확인 후 판단','이상 여부와 조치 계획 기록']]},
+ pn1:{board:'유공압 실습판', draw:'압축공기는 압력 조절기를 지나 방향 밸브와 유량 밸브를 거쳐 실린더를 움직여요. 속도는 미터아웃으로 조절해요.',
+  dev:[['에어탱크','공기 공급'],['압력조절기','압력 설정'],['방향제어밸브','전진·후진 전환'],['유량제어밸브','속도 조절'],['공압실린더','직선 운동']],
+  links:[['에어탱크 출구','압력조절기 입구'],['압력조절기 출구','방향밸브 P포트'],['방향밸브 A포트','유량밸브 입구'],['유량밸브 출구','실린더 전진포트'],['방향밸브 B포트','실린더 후진포트'],['방향밸브 R포트','소음기']],
+  ops:[['압력 조절기 설정','게이지 압력 확인'],['방향밸브 전환','실린더 전진'],['유량밸브 조절','전진 속도 변화'],['방향밸브 복귀','실린더 후진']]},
+ pn2:{board:'유공압 실습판', draw:'시작 신호로 솔레노이드가 여자되면 실린더가 전진하고, 끝 위치를 리밋 스위치가 감지해 방향을 바꿔요.',
+  dev:[['시작버튼','운전 신호'],['릴레이·PLC','자동 왕복 제어'],['솔레노이드밸브','공기 방향 전환'],['공압실린더','전진·후진'],['리밋스위치','끝 위치 감지']],
+  links:[['시작버튼 출력','제어 입력 X0'],['리밋스위치 출력','제어 입력 X1'],['제어 출력 Y0','솔레노이드 +'],['솔레노이드 −','0V'],['밸브 A포트','실린더 전진포트'],['밸브 B포트','실린더 후진포트']],
+  ops:[['시작 버튼 누르기','솔레노이드 여자'],['실린더 전진 확인','전진 끝 위치 도달'],['리밋 스위치 감지','방향 전환 신호'],['실린더 후진 확인','자동 왕복 완료']]}
+};
+MISSIONS.forEach(m => { if(CERT_BOARD[m.id]) m.sim.board = CERT_BOARD[m.id]; });
+
 const PLC_BENCH = {steps:['GX Works2에 같은 회로를 입력하고 변환했어요.','PLC에 쓰기 후 RUN으로 바꿨어요.','실습 장비의 입력 스위치로 타임차트와 같은 순서로 눌러 봤어요.','출력 램프가 앱과 같은 시점에 바뀌는지 확인했어요.'], fields:[], why:['디바이스 번호 입력 실수','변환·쓰기를 하지 않음','이중 코일','스위치 접점 배선 문제','타이머 설정값 실수']};
 const PLC_DIFF = '앱은 1스캔을 1 ms로 계산해요. 실제 스캔타임은 프로그램 길이에 따라 달라지고, 입출력 모듈 응답 시간도 더해져요. GX Works2의 메뉴와 변환 과정은 실습실 장비에서 직접 익혀야 해요.';
 PLC_PROBS.forEach(p => MISSIONS.push({id:'p-' + p.id, lab:'plc', grp:p.grp, title:p.title, tag:p.ref || (p.tags || []).join(' · ') || p.grp, goal:p.desc, prob:p, sim:{type:'plc'}, check:'plc', tips:[p.note, '타임차트에서 출력이 바뀌는 순간에 어떤 입력이나 타이머가 바뀌는지 먼저 찾아요.', '출력을 계속 유지해야 하면 자기유지나 SET을 떠올려요.'].filter(Boolean), bench:PLC_BENCH, diff:PLC_DIFF}));
@@ -13772,8 +13818,7 @@ function checkRead(m, ctx, rec){
   return items;
 }
 const CHECK = {
-  cert(m, ctx){ const ok = ctx.picked.length === m.sim.parts.length && ctx.picked.every((v, i) => v === i);
-    return [{ok, msg: ok ? '작업 순서가 맞아요.' : ctx.picked.length < m.sim.parts.length ? `아직 ${m.sim.parts.length - ctx.picked.length}개 카드를 더 눌러야 해요.` : '순서가 달라요. 흐름이 시작되는 장치부터 다시 생각해요.'}]; },
+  cert(m, ctx){ return ctx.grade(); },
   wv(m, ctx){ return ctx.wvCheck(); }, /* v58: 전압·시간·변환 실험 */
   dc(m, ctx){ return ctx.dcCheck(); }, /* v59: 1학기 직류 실험 */
   s1(m, ctx){ const s = ctx.scope.s, g = ctx.gen, hh = g.vpp/s.ch1.vd, per = 10*s.td*g.f, tr = ctx.scope.phase() != null;
@@ -13838,7 +13883,7 @@ const CHECK = {
 };
 
 /* ---------- 화면 ---------- */
-const APP_VER = 77;
+const APP_VER = 78;
 /* 자동 화면 확인을 실제로 돌린 버전과 실습 수. 돌리지 않은 버전에서는 소개에 확인했다고 적지 않아요 */
 const CHECKED = {ver:57, n:178};
 const View = $('#view');
@@ -13999,7 +14044,7 @@ const ELEC_KEY = {1:'FLS 자동 · PB1 수동 운전', 2:'T 뒤 FR로 MC1·MC2 �
   10:'PB 자기유지 · LS 뒤 T로 MC', 11:'PB 길게 눌러 자기유지 · LS로 MC', 12:'LS 감지 여부로 MC1 또는 T 뒤 MC2', 13:'LS 순간 감지 · T1, T2 순차', 14:'LS 두 개 조건 · T로 정지', 15:'T 순시 접점 운전 · 한시 정지', 16:'LS로 T 시작 · PB 허가', 17:'LS 하나만 감지 · T 뒤 PB2 허가', 18:'LS와 PB 조합 · T 뒤 WL'};
 const ELEC_FLOW = '문제마다 도면 넘버링 → 제어판(기구 배치) → 배관 → 배선 → 실습 기록 순서로 해요.';
 const UKEY = {ac:'acOpen', logic:'logicOpen', plc:'plcOpen', elec:'elecOpen', auto:'autoOpen', hvac:'hvacOpen', maint:'maintOpen', pneu:'pneuOpen'};
-const FREE_T = {ac:'문제 없이 브레드보드에 부품을 꽂고, 직류는 전원공급기와 멀티미터로, 교류는 함수발생기와 오실로스코프로 마음대로 재 봐요. 채점은 없고, 꽂아 둔 회로와 계측 설정은 이 기기에 남아요.', logic:'문제 없이 IC를 꽂고 마음대로 설계해 봐요. 게이트, 디코더, MUX, 가산기, 카운터, 시프트 레지스터, 3상태 버퍼, 7세그먼트까지 33가지 부품을 쓸 수 있어요. 안내형 실험에서 「자유실습으로 복사」를 누르면 그 회로를 가져와 바꿔 볼 수 있어요. 동작 시험으로 진리표·펄스 순서를 표로 보고, 꽂은 회로는 이 기기에 남아요. 채점 통과 수에는 넣지 않아요.', plc:'문제 없이 래더를 직접 그리고 RUN으로 돌려 봐요. 채점과 기록은 없어요.', elec:'문제 없이 실습판에 기구를 놓고 배선해 보거나, 릴레이·타이머 소켓을 하나씩 시험해 봐요. 채점과 기록은 없어요.'}; /* v70: 전자기학 자유 실습은 없앴어요(시뮬레이션은 단원의 실습에서 그대로 써요) */
+const FREE_T = {ac:'문제 없이 브레드보드에 부품을 꽂고, 직류는 전원공급기와 멀티미터로, 교류는 함수발생기와 오실로스코프로 마음대로 재 봐요. 채점은 없고, 꽂아 둔 회로와 계측 설정은 이 기기에 남아요.', logic:'문제 없이 IC를 꽂고 마음대로 설계해 봐요. 게이트, 디코더, MUX, 가산기, 카운터, 시프트 레지스터, 3상태 버퍼, 7세그먼트까지 33가지 부품을 쓸 수 있어요. 안내형 실험에서 「자유실습으로 복사」를 누르면 그 회로를 가져와 바꿔 볼 수 있어요. 동작 시험으로 진리표·펄스 순서를 표로 보고, 꽂은 회로는 이 기기에 남아요. 채점 통과 수에는 넣지 않아요.', plc:'문제 없이 래더를 직접 그리고 RUN으로 돌려 봐요. 채점과 기록은 없어요.', elec:'문제 없이 실습판에 기구를 놓고 배선해 보거나, 릴레이·타이머 소켓을 하나씩 시험해 봐요. 채점과 기록은 없어요.', auto:'문제 없이 자동화설비 실습판에 기구를 놓고 단자를 연결해 운전해 봐요. 채점과 기록은 없어요.', hvac:'문제 없이 공조냉동 실습판에 장치를 놓고 배관을 연결해 운전해 봐요. 채점과 기록은 없어요.', maint:'문제 없이 설비보전 실습판에 기구를 놓고 측정기를 붙여 시운전해 봐요. 채점과 기록은 없어요.', pneu:'문제 없이 유공압 실습판에 밸브와 실린더를 놓고 포트를 연결해 동작시켜 봐요. 채점과 기록은 없어요.'}; /* v70: 전자기학 자유 실습은 없앴어요(시뮬레이션은 단원의 실습에서 그대로 써요) */
 /* v58: 논리회로 단원은 「실험 교재 목차(120개 실험)」와 「수업 교재 단원」 중에서 골라 봐요 */
 const logicBook = () => Store.d.logicBook === 'lec' ? 'lec' : 'exp';
 /* v59: 회로이론은 1학기(직류, 주차별)와 2학기(교류) 단원을 골라 봐요 */
@@ -14376,7 +14421,7 @@ function stepSim(m, r, box, free){
     if(tipN >= tips.length) tipBtn.hidden = true; else tipBtn.textContent = tipLab(); }}, '');
   tipBtn.textContent = tipLab(); ctx.nextTip = () => { if(!tipBtn.hidden) tipBtn.click(); }; ctx.helpLog = helpLog;
   const fq = faqBox(m, r, ctx), ai = aiBox(m, ctx, r);
-  box.append(h('section', {class:'chk'}, h('h2', {class:'sh'}, '확인'), rd.length ? h('div', {class:'cform'}, ...rd) : null, h('div', {class:'acts'}, h('button', {class:'btn pri', type:'button', id:'btnCheck', onclick:run}, m.sim && m.sim.type === 'wb' ? (m.sim.d ? '내 작품 채점하기' : '작업 완료로 표시하기') : m.lab === 'elec' ? '내 작업 확인하기' : m.prob ? '내 래더 채점하기' : m.sim && m.sim.type === 'db' ? '내 회로 채점하기' : '내 회로와 측정값 확인하기'), next, m.sim && m.sim.hiddenGen && h('button', {class:'btn', type:'button', onclick:() => { if(ctx.drop) ctx.drop(); r.simTry = (r.simTry || 0) + 1; r.read = {}; delete r.acw; Store.save(); missionView(m.id, sN(m, 2)); }}, '다른 신호로 다시')), simNowEl, list, tb, h('div', {class:'hintw'}, tipBtn, hint), fq, ai));
+  box.append(h('section', {class:'chk'}, h('h2', {class:'sh'}, '확인'), rd.length ? h('div', {class:'cform'}, ...rd) : null, h('div', {class:'acts'}, h('button', {class:'btn pri', type:'button', id:'btnCheck', onclick:run}, m.sim && m.sim.type === 'cert' ? '내 작품 채점하기' : m.sim && m.sim.type === 'wb' ? (m.sim.d ? '내 작품 채점하기' : '작업 완료로 표시하기') : m.lab === 'elec' ? '내 작업 확인하기' : m.prob ? '내 래더 채점하기' : m.sim && m.sim.type === 'db' ? '내 회로 채점하기' : '내 회로와 측정값 확인하기'), next, m.sim && m.sim.hiddenGen && h('button', {class:'btn', type:'button', onclick:() => { if(ctx.drop) ctx.drop(); r.simTry = (r.simTry || 0) + 1; r.read = {}; delete r.acw; Store.save(); missionView(m.id, sN(m, 2)); }}, '다른 신호로 다시')), simNowEl, list, tb, h('div', {class:'hintw'}, tipBtn, hint), fq, ai));
   const dbx = m.sim && m.sim.type === 'db';
   if(dbx){ /* 휴대폰에서 판 아래까지 내려가지 않고 채점할 수 있게 도구 막대에도 채점 버튼을 둬요 */
     const bb = ctx.el.querySelector('.dbbtns'), info = ctx.el.querySelector('.binfo');
@@ -14454,7 +14499,7 @@ function stepBench(m, r, box){
   if(fields.length) box.append(h('p', {class:'snote'}, '측정값을 비워 두고 누르면 「장비로 해 봄」만 기록되고, 그 칸은 오차 정리에서 「미입력」으로 남아요. 이론값과의 비교는 값을 넣은 칸만 해요.'));
 }
 /* v64: 과목마다 다른 실습 흐름(머리에 한 줄로) */
-const LFLOW = {em:'알아볼 것 → 조건 하나 바꾸기 → 전후 비교 → 이유', logic:'입력 → 회로 동작 → 출력·진리표', ac:'회로 → 장비 설정 → 측정값 → 계산값과 비교', plc:'입력 상태 → 논리 처리 → 출력·시간 변화', elec:'도면 → 배치·배선 → 동작 확인'};
+const LFLOW = {em:'알아볼 것 → 조건 하나 바꾸기 → 전후 비교 → 이유', logic:'입력 → 회로 동작 → 출력·진리표', ac:'회로 → 장비 설정 → 측정값 → 계산값과 비교', plc:'입력 상태 → 논리 처리 → 출력·시간 변화', elec:'도면 → 배치·배선 → 동작 확인', auto:'도면 → 배치·연결 → 운전 확인', hvac:'도면 → 배치·배관 연결 → 운전 확인', maint:'도면 → 배치·측정 연결 → 시운전 확인', pneu:'회로도 → 배치·포트 연결 → 동작 확인'};
 /* v64: 이 과제의 기록을 짧은 칩으로: 직접 정답 / 풀이 확인 / 가상 실습 통과 / 실측 기록. 색만으로 구별하지 않게 ✓ ◐ ! ○ 기호와 글자를 같이 써요 */
 function recItems(m, r){
   const b = r.bench || {}, fl = (m.bench && m.bench.fields) || [], typedN = fl.filter(f => readNum((b.val || {})[f.k], f.unit).ok).length, S = [], C = [], B = [], vl = labOf(m.lab).sim, db = !!m.sim && m.sim.type === 'db';
@@ -14527,20 +14572,85 @@ function stageFor(m){
 }
 
 function certStage(m){
-  const parts = m.sim.parts, order = parts.map((_, i) => i).sort((a, b) => ((a * 7 + 3) % parts.length) - ((b * 7 + 3) % parts.length));
-  const picked = [], msg = h('p', {class:'pl', 'aria-live':'polite'}, '장치 카드를 작업 순서대로 눌러요.'), flow = h('p', {class:'pl'});
-  const btns = order.map(i => h('button', {class:'btn', type:'button', onclick:() => {
-    const at = picked.indexOf(i);
-    if(at >= 0){ picked.splice(at, 1); } else picked.push(i);
-    draw();
-  }}, parts[i]));
-  const draw = () => {
-    btns.forEach((b, k) => { const i = order[k], at = picked.indexOf(i); b.textContent = (at >= 0 ? (at + 1) + '. ' : '') + parts[i]; b.setAttribute('aria-pressed', String(at >= 0)); });
-    flow.textContent = picked.length ? '내 순서: ' + picked.map(i => parts[i]).join(' → ') : '';
-    msg.textContent = picked.length === parts.length ? '순서를 다 골랐어요. 아래 확인에서 채점해요.' : `장치 카드를 작업 순서대로 눌러요. (${picked.length}/${parts.length})`;
-  };
+  const B = m.sim.board, dev = B.dev, links = B.links, ops = B.ops;
+  const rec = m.id ? Store.m(m.id) : null, saved = (rec && rec.cert) || {};
+  const st = {mode:'draw', place:Array.isArray(saved.place) ? saved.place.slice() : dev.map(() => -1),
+    wires:Array.isArray(saved.wires) ? saved.wires.map(w => w.slice()) : [], ops:0, selDev:-1, selTerm:''};
+  const save = () => { if(rec){ rec.cert = {place:st.place, wires:st.wires}; Store.save(); } };
+  const terms = [...new Set(links.flat())];
+  const key = (a, b) => [a, b].sort().join('|');
+  const want = new Set(links.map(w => key(w[0], w[1])));
+  const placeOk = () => st.place.filter((v, i) => v === i).length;
+  const wireOk = () => st.wires.filter(w => want.has(key(w[0], w[1]))).length;
+  const boardOk = () => placeOk() === dev.length && wireOk() === links.length && st.wires.length === links.length;
+  const msg = h('p', {class:'pl', 'aria-live':'polite'}), body = h('div', {class:'certboard'});
+  const tabs = h('div', {class:'certabs', role:'group', 'aria-label':'실습 순서'});
+  const MODES = [['draw','① 도면 보기'],['lay','② 기구 배치'],['wire','③ 연결'],['run','④ 운전 확인']];
+  function draw(){
+    tabs.replaceChildren(...MODES.map(([k, t]) => h('button', {class:'btn sm', type:'button', 'aria-pressed':String(st.mode === k),
+      onclick:() => { st.mode = k; st.selDev = -1; st.selTerm = ''; draw(); }}, t)));
+    if(st.mode === 'draw'){
+      msg.textContent = '도면을 보고 넘버링을 확인해요. 그다음 기구를 놓고 단자를 연결해요.';
+      body.replaceChildren(
+        h('h2', {class:'sh'}, B.board + ' · 도면'),
+        h('p', {class:'pl'}, B.draw),
+        h('div', {class:'certflow'}, ...dev.flatMap((d, i) => [i ? h('span', {'aria-hidden':'true'}, '→') : null, h('b', null, d[0])]).filter(Boolean)),
+        h('h3', null, '넘버링 · 연결할 단자'),
+        h('ol', {class:'certwires'}, ...links.map(w => h('li', null, w[0] + ' — ' + w[1]))),
+        solLocked(m) ? h('p', {class:'snote'}, '모범 배치·연결은 채점을 한 번 하면 열려요.')
+          : h('details', null, h('summary', null, '모범 배치·연결 보기'),
+              h('p', {class:'pl'}, '배치(왼쪽부터): ' + dev.map(d => d[0]).join(' → ')),
+              h('ol', {class:'certwires'}, ...links.map(w => h('li', null, w[0] + ' — ' + w[1])))));
+    } else if(st.mode === 'lay'){
+      msg.textContent = `기구함에서 기구를 누른 뒤 실습판 자리를 눌러 놓아요. (${st.place.filter(v => v >= 0).length}/${dev.length}) 놓은 기구를 다시 누르면 빼요.`;
+      const tray = dev.map((d, i) => i).filter(i => !st.place.includes(i)).reverse();
+      body.replaceChildren(
+        h('h2', {class:'sh'}, B.board + ' · 기구 배치'),
+        h('div', {class:'certslots'}, ...st.place.map((v, i) => h('button', {class:'certslot', type:'button', 'data-on':v >= 0 ? '1' : '',
+          onclick:() => { if(v >= 0){ st.place[i] = -1; } else if(st.selDev >= 0){ st.place[i] = st.selDev; st.selDev = -1; } save(); draw(); }},
+          h('small', null, (i + 1) + '번 자리'), v >= 0 ? dev[v][0] : '비어 있음', v >= 0 ? h('small', null, dev[v][1]) : null))),
+        h('h3', null, '기구함'),
+        h('div', {class:'certtray'}, ...(tray.length ? tray.map(i => h('button', {class:'btn', type:'button', 'aria-pressed':String(st.selDev === i),
+          onclick:() => { st.selDev = st.selDev === i ? -1 : i; draw(); }}, dev[i][0])) : [h('p', {class:'pl'}, '기구를 모두 놓았어요. ③ 연결로 가요.')])));
+    } else if(st.mode === 'wire'){
+      msg.textContent = st.selTerm ? `「${st.selTerm}」을 골랐어요. 이을 단자를 눌러요.` : `단자 두 곳을 차례로 눌러 연결해요. (${st.wires.length}/${links.length}개 연결)`;
+      body.replaceChildren(
+        h('h2', {class:'sh'}, B.board + ' · 연결'),
+        h('div', {class:'certterms'}, ...terms.map(t => h('button', {class:'btn sm', type:'button', 'aria-pressed':String(st.selTerm === t),
+          onclick:() => { if(!st.selTerm){ st.selTerm = t; } else if(st.selTerm === t){ st.selTerm = ''; }
+            else { const k = key(st.selTerm, t);
+              if(!st.wires.some(w => key(w[0], w[1]) === k)) st.wires.push([st.selTerm, t]);
+              st.selTerm = ''; save(); } draw(); }}, t))),
+        h('h3', null, '내 연결'),
+        st.wires.length ? h('ol', {class:'certwires'}, ...st.wires.map((w, i) => h('li', null, w[0] + ' — ' + w[1],
+          h('button', {class:'btn sm', type:'button', onclick:() => { st.wires.splice(i, 1); save(); draw(); }}, '빼기'))))
+          : h('p', {class:'pl'}, '아직 연결이 없어요. 도면의 넘버링대로 이어요.'));
+    } else {
+      const done = st.ops >= ops.length;
+      msg.textContent = done ? '운전 확인을 마쳤어요. 아래 확인에서 내 작품을 채점해요.' : '조작 버튼을 순서대로 눌러 동작을 확인해요. 배치나 연결이 틀리면 동작하지 않아요.';
+      body.replaceChildren(
+        h('h2', {class:'sh'}, B.board + ' · 운전 확인'),
+        h('p', {class:'certlamp', 'data-on':done ? '1' : ''}, done ? '● 운전 정상' : '○ 운전 대기'),
+        h('div', {class:'acts'}, ...ops.map((o, i) => h('button', {class:'btn', type:'button', disabled:i < st.ops,
+          onclick:() => { if(i !== st.ops){ msg.textContent = '조작 순서가 달라요. 앞 단계부터 해요.'; return; }
+            if(!boardOk()){ const bad = (dev.length - placeOk()) + (links.length - wireOk()) + Math.max(0, st.wires.length - links.length);
+              msg.textContent = `동작하지 않아요. 배치·연결에서 틀리거나 빠진 곳이 ${bad}곳 있어요. 도면과 비교해 찾아요.`; return; }
+            st.ops++; draw(); msg.textContent = o[1]; }}, (i + 1) + '. ' + o[0]))),
+        h('ol', {class:'certwires'}, ...ops.slice(0, st.ops).map(o => h('li', null, o[0] + ' → ' + o[1]))),
+        st.ops ? h('div', {class:'acts'}, h('button', {class:'btn sm', type:'button', onclick:() => { st.ops = 0; draw(); }}, '운전 처음부터')) : null);
+    }
+  }
   draw();
-  return {m, picked, el:h('div', {class:'bench'}, h('h2', {class:'sh'}, '직접 실습 · 순서대로 눌러요'), msg, h('div', {class:'acts'}, ...btns), flow)};
+  const grade = () => {
+    const items = [];
+    items.push({ok:placeOk() === dev.length, msg:placeOk() === dev.length ? '기구 배치가 도면과 같아요.' : `기구 배치 ${placeOk()}/${dev.length}개가 맞아요. 도면의 기구 순서를 다시 봐요.`});
+    const extra = st.wires.length - wireOk();
+    items.push({ok:wireOk() === links.length && extra === 0, msg:wireOk() === links.length && extra === 0 ? '연결이 도면 넘버링과 같아요.'
+      : `맞은 연결 ${wireOk()}/${links.length}개${extra > 0 ? `, 잘못 이은 연결 ${extra}개` : ''}. 넘버링 표와 비교해요.`});
+    items.push({ok:st.ops >= ops.length, msg:st.ops >= ops.length ? '운전 확인까지 마쳤어요.' : '④ 운전 확인에서 조작을 끝까지 해 봐요.'});
+    return items;
+  };
+  return {m, grade, el:h('div', {class:'bench'}, h('h2', {class:'sh'}, '직접 실습 · ' + B.board), tabs, msg, body)};
 }
 function pickStage(m){
   const tabs = h('div', {class:'chs', role:'group', 'aria-label':'고르기'}), slot = h('div');
@@ -14555,6 +14665,7 @@ function freeDef(id){
   if(id === 'plc') return {id:'', lab:'plc', sim:{type:'plc'}};
   if(id === 'em') return {id:'', lab:'em', sim:{type:'pick', items:Object.keys(EM).map(k => ({t:(MISSIONS.find(x => x.sim && x.sim.k === k) || {}).title || k, m:{id:'', lab:'em', title:k, sim:{type:'em', k}}}))}};
   if(id === 'elec') return {id:'', lab:'elec', sim:{type:'pick', items:[{t:'자유 실습판', m:{id:'', lab:'elec', sim:{type:'wb'}}}, ...Object.keys(DEV).map(k => ({t:DEV[k].name + ' 테스터', m:{id:'', lab:'elec', title:DEV[k].name, sim:{type:'sock', dev:k}}}))]}};
+  if(['auto','hvac','maint','pneu'].includes(id)) return {id:'', lab:id, sim:{type:'pick', items:MISSIONS.filter(x => x.lab === id).map(x => ({t:x.title, m:{id:'', lab:id, title:x.title, sim:x.sim}}))}};
   return id === 'ac' ? {id:'', lab:'ac', sim:{tray:[['R',100],['R',330],['R',1000],['R',2200],['R',10000],['C',1e-9],['C',1e-8],['C',1e-7],['L',.01]], gen:{wave:'sine',f:1000,vpp:2,off:0,load:'hiz',on:false}, scope:{ch1:{vd:1,phys:10,set:10},ch2:{on:true,vd:1,phys:10,set:10},td:2e-4}}}
     : {id:'', lab:'logic', sim:{type:'db'}};
 }
@@ -14663,7 +14774,11 @@ const FREE_SCOPE = [
   ['logic', '디지털 논리', 'IC 33종(게이트, 디코더, MUX, 가산기, 비교기, 카운터, 시프트 레지스터, 3상태 버퍼, 7세그먼트, 저항)을 꽂고 배선해 입력·출력을 확인해요. 안내형 실험 회로를 복사해 올 수 있어요.', '꽂은 회로는 이 기기에 남아요. 되돌리기, 확대, 초기화를 쓸 수 있어요.'],
   ['dc', '회로이론 (1학기 직류)', '저항과 가변저항을 꽂고 전원공급기 두 채널, 멀티미터(V·mA·Ω)로 전압·전류·저항을 재요.', '부품·점프선·집게, 전원·멀티미터 설정이 이 기기에 남아요.'],
   ['ac', '교류회로 (2학기)', 'R, C, L을 브레드보드에 꽂고 함수발생기와 오실로스코프 조건을 바꿔요.', '부품·점프선·집게, 발생기·스코프 설정이 이 기기에 남아요.'],
-  ['elec', '전기기능사', '지원하는 기구로 제어판을 배치하고 배선하거나, 릴레이·타이머 소켓을 하나씩 시험해요.', '자유 실습판의 배치·배선은 이 기기에 남아요. 소켓 시험은 남지 않아요.']
+  ['elec', '전기기능사', '지원하는 기구로 제어판을 배치하고 배선하거나, 릴레이·타이머 소켓을 하나씩 시험해요.', '자유 실습판의 배치·배선은 이 기기에 남아요. 소켓 시험은 남지 않아요.'],
+  ['auto', '자동화설비', '센서·PLC·밸브·실린더를 배치하고 단자를 연결해 자동 운전을 확인해요.', '채점과 기록은 없어요.'],
+  ['hvac', '공조냉동', '압축기부터 증발기까지 배치하고 배관을 연결해 운전해요.', '채점과 기록은 없어요.'],
+  ['maint', '설비보전', '전동기·커플링·베어링을 배치하고 측정기를 붙여 시운전해요.', '채점과 기록은 없어요.'],
+  ['pneu', '유공압', '밸브와 실린더를 배치하고 포트를 연결해 전진·후진을 확인해요.', '채점과 기록은 없어요.']
 ];
 function freeHub(){
   closeStage();
