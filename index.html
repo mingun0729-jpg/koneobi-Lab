@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 </head><body>
 <title>커너비 Lab</title>
-<meta name="description" content="전기전자공학과 1학년 실습(교류회로·디지털 논리회로·PLC·전기기능사 실기·전자기학)을 휴대폰으로 미리 해 보고, 실습실에서는 실제 장비로 확인하도록 돕는 실습 예습·복습 앱">
+<meta name="description" content="전기전자공학과 실습(교류회로·디지털 논리회로·PLC·전기기능사·자동화설비·공조냉동·설비보전·유공압 실기)을 휴대폰으로 미리 해 보고, 실습실에서는 실제 장비로 확인하도록 돕는 실습 예습·복습 앱">
 <meta property="og:title" content="커너비 Lab · 전기전자 실습 예습">
 <meta property="og:description" content="실습실에 가기 전에 휴대폰으로 먼저. 브레드보드·오실로스코프·논리 트레이너·PLC·제어판을 실제 장비처럼 연습하고 바로 채점해요.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -3142,9 +3142,25 @@ LABS.find(l => l.id === 'plc').note = 'GX Works2나 PLC 장비가 없어도 래�
 LABS.find(l => l.id === 'plc').free = true;
 LABS.push(
   {id:'elec', name:'전기기능사 실기', short:'전기기능사', course:'전기기능사 실기 (비정규과정)', lite:'제어판과 공구 없이 공개문제 18개를 배선해요', note:'공개문제 18문제를 도면 넘버링부터 기구 배치, 배관, 배선까지 제어판 없이 연습하고, 전원을 올려 동작을 확인해요.', free:true, steps:['기초 확인','연습','실습 기록','정리']},
-  {id:'em', name:'전자기학', short:'전자기학', course:'전기자기학 (배울학 전기기사·산업기사 교재 기준)', lite:'보이지 않는 전계와 자계를 시뮬레이션으로 봐요', note:'전하, 전계, 자계처럼 눈에 보이지 않는 것을 움직이는 그림으로 먼저 보고, 공식과 확인 문제로 정리해요.', free:false, sim:true}
+  {id:'auto', name:'자동화설비 실기', short:'자동화설비', course:'자동화설비기능사 실기', lite:'센서·PLC·공압 장치를 순서대로 동작시켜요', note:'자동화설비 실기 작업 순서와 센서·솔레노이드·PLC 입출력 점검을 단계별로 연습해요.', free:false, steps:['기초 확인','연습','실습 기록','정리']},
+  {id:'hvac', name:'공조냉동 실기', short:'공조냉동', course:'공조냉동기계기능사 실기', lite:'냉동 사이클과 배관·전기 회로를 확인해요', note:'공조냉동 실기의 냉매 배관, 진공·충전, 압력·온도 측정과 전기 회로 점검 순서를 연습해요.', free:false, steps:['기초 확인','연습','실습 기록','정리']},
+  {id:'maint', name:'설비보전 실기', short:'설비보전', course:'설비보전기능사 실기', lite:'기계 요소 분해·조립과 정렬·측정을 연습해요', note:'설비보전 실기의 베어링·축 정렬, 윤활, 진동·온도 측정과 예방보전 점검 순서를 연습해요.', free:false, steps:['기초 확인','연습','실습 기록','정리']},
+  {id:'pneu', name:'유공압 실기', short:'유공압', course:'유공압기능사 실기', lite:'공압·유압 회로를 구성하고 실린더 동작을 확인해요', note:'유공압 실기의 밸브·실린더 회로 구성, 속도 제어와 전기-공압 연동 순서를 연습해요.', free:false, steps:['기초 확인','연습','실습 기록','정리']}
 );
 LABS.find(l => l.id === 'plc').steps = ['타임차트 읽기','가상 연습','실제 장비','정리'];
+/* v75: 자격증 실기 과정(자동화설비·공조냉동·설비보전·유공압) 기초 실습. 전기기능사·PLC는 기존 과정 그대로 */
+const certM = (id, lab, grp, title, tag, goal, calc, benchSteps) => ({id, lab, grp, title, tag, goal, sim:{type:'wb'}, check:'wb', tips:[], calc, bench:{steps:benchSteps, fields:[], why:['작업 순서 누락','전원·압력 차단 확인 누락','측정값 단위 착오','체결·누설 확인 누락']}, diff:'앱에서는 순서와 판단만 연습해요. 실제 장비 조작, 안전 보호구, 측정값은 실습실에서 직접 확인해요.'});
+const CQ = (label, opts, why) => ({k:label, type:'choice', label, opts, ans:0, why});
+MISSIONS.push(
+ certM('au1','auto','기초','센서와 PLC 입력 점검','자동화설비 실기','센서 감지부터 PLC 입력 표시까지 신호 흐름을 순서대로 확인해요.',[CQ('센서가 감지됐는데 PLC 입력이 안 들어오면 먼저 볼 것은?',['센서 전원과 출력선 연결','출력 램프 교체','프로그램 전체 삭제'],'전원·공통선·출력선 순서로 신호가 끊긴 곳을 찾아요.'),CQ('작업 전 가장 먼저 할 일은?',['전원 차단과 잔압 제거 확인','바로 배선 시작','출력 강제 ON'],'안전을 위해 전원과 공압 잔압을 먼저 확인해요.')],['센서 전원 전압을 측정했어요.','감지 시 PLC 입력 LED를 확인했어요.','출력 동작 순서를 기록했어요.']),
+ certM('au2','auto','연습','자동 운전 순서 확인','자동화설비 실기','시작·정지·비상정지 조건에서 자동 운전 순서를 확인해요.',[CQ('비상정지를 눌렀을 때 동작은?',['모든 출력 정지','현재 동작만 계속','속도만 감소'],'비상정지는 위험 동작을 즉시 멈추는 조건이에요.')],['자동·수동 모드를 바꿔 동작을 확인했어요.','비상정지와 재시작 순서를 확인했어요.']),
+ certM('hv1','hvac','기초','냉동 사이클 흐름 확인','공조냉동 실기','압축기·응축기·팽창장치·증발기 순서와 압력 변화를 확인해요.',[CQ('냉매가 액체에서 기체로 바뀌며 열을 흡수하는 곳은?',['증발기','응축기','압축기'],'증발기에서 냉매가 증발하며 주변 열을 흡수해요.'),CQ('진공 작업의 목적은?',['수분과 공기 제거','냉매량 증가','압력 상승'],'배관 안 수분과 공기를 빼야 고장을 막아요.')],['고압·저압 게이지 값을 기록했어요.','배관 연결부 누설을 확인했어요.']),
+ certM('hv2','hvac','연습','전기 회로와 보호 장치 점검','공조냉동 실기','압축기 기동 회로와 과부하·압력 스위치 동작을 확인해요.',[CQ('압력이 비정상적으로 높을 때 회로를 끊는 장치는?',['고압 차단 스위치','온도 조절기만','팬 모터'],'고압 스위치가 압축기를 보호해요.')],['절연과 접지를 확인했어요.','보호 장치 동작을 기록했어요.']),
+ certM('mt1','maint','기초','베어링과 축 정렬 점검','설비보전 실기','베어링 상태, 축 정렬, 체결 상태를 순서대로 점검해요.',[CQ('축 정렬이 어긋날 때 나타나는 대표 증상은?',['진동과 베어링 발열','전압 상승','냉매 누설'],'정렬 불량은 진동과 마모를 키워요.'),CQ('윤활유 점검에서 먼저 볼 것은?',['양과 오염 상태','색깔만','용기 크기'],'양 부족과 오염은 베어링 손상의 원인이에요.')],['다이얼 게이지로 흔들림을 측정했어요.','체결 토크와 윤활 상태를 기록했어요.']),
+ certM('mt2','maint','연습','예방보전 점검표 작성','설비보전 실기','온도·진동·소음·누유를 점검표에 기록하고 이상을 판단해요.',[CQ('예방보전의 목적은?',['고장 전 이상 발견','고장 후 교체만','점검 생략'],'주기 점검으로 고장을 미리 막아요.')],['측정값을 점검표에 기록했어요.','이상 항목의 조치 순서를 정했어요.']),
+ certM('pn1','pneu','기초','공압 실린더 속도 제어','유공압 실기','미터인·미터아웃 회로와 유량 제어 밸브 방향을 확인해요.',[CQ('실린더 속도 제어에 주로 쓰는 방식은?',['미터아웃','전압 조절','냉매 충전'],'배기 쪽을 조절하는 미터아웃이 안정적이에요.'),CQ('작업 전 공압 회로에서 먼저 할 일은?',['잔압 제거 확인','호스 바로 분리','밸브 강제 조작'],'잔압이 있으면 호스가 튈 수 있어요.')],['압력 조절기와 게이지를 확인했어요.','전진·후진 속도를 측정해 기록했어요.']),
+ certM('pn2','pneu','연습','전기-공압 연동 확인','유공압 실기','솔레노이드 밸브와 리밋 스위치로 자동 왕복 동작을 확인해요.',[CQ('실린더 끝 위치를 감지해 다음 동작을 시작하게 하는 것은?',['리밋 스위치','압력 게이지','소음기'],'위치 감지 신호가 다음 단계 조건이 돼요.')],['솔레노이드 전압을 측정했어요.','자동 왕복 순서를 기록했어요.'])
+);
 const PLC_BENCH = {steps:['GX Works2에 같은 회로를 입력하고 변환했어요.','PLC에 쓰기 후 RUN으로 바꿨어요.','실습 장비의 입력 스위치로 타임차트와 같은 순서로 눌러 봤어요.','출력 램프가 앱과 같은 시점에 바뀌는지 확인했어요.'], fields:[], why:['디바이스 번호 입력 실수','변환·쓰기를 하지 않음','이중 코일','스위치 접점 배선 문제','타이머 설정값 실수']};
 const PLC_DIFF = '앱은 1스캔을 1 ms로 계산해요. 실제 스캔타임은 프로그램 길이에 따라 달라지고, 입출력 모듈 응답 시간도 더해져요. GX Works2의 메뉴와 변환 과정은 실습실 장비에서 직접 익혀야 해요.';
 PLC_PROBS.forEach(p => MISSIONS.push({id:'p-' + p.id, lab:'plc', grp:p.grp, title:p.title, tag:p.ref || (p.tags || []).join(' · ') || p.grp, goal:p.desc, prob:p, sim:{type:'plc'}, check:'plc', tips:[p.note, '타임차트에서 출력이 바뀌는 순간에 어떤 입력이나 타이머가 바뀌는지 먼저 찾아요.', '출력을 계속 유지해야 하면 자기유지나 SET을 떠올려요.'].filter(Boolean), bench:PLC_BENCH, diff:PLC_DIFF}));
@@ -13748,7 +13764,7 @@ const CHECK = {
 };
 
 /* ---------- 화면 ---------- */
-const APP_VER = 74;
+const APP_VER = 75;
 /* 자동 화면 확인을 실제로 돌린 버전과 실습 수. 돌리지 않은 버전에서는 소개에 확인했다고 적지 않아요 */
 const CHECKED = {ver:57, n:178};
 const View = $('#view');
@@ -13760,6 +13776,10 @@ const HOME_ICON = {
   logic:'<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M14 30h24M14 50h24M38 18h18a22 22 0 0 1 0 44H38z"/><circle class="a" cx="83" cy="40" r="5"/><path d="M88 40h20"/></svg>',
   ac:'<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M14 39V22h24M81 22h25v17M106 47v11H64M56 58H14V47M64 48v20M56 53v10"/><path class="a" d="M38 22l4-8 7 16 7-16 7 16 7-16 7 16 4-8"/><circle class="w" cx="14" cy="43" r="4"/><circle class="w" cx="106" cy="43" r="4"/></svg>',
   elec:'<svg viewBox="0 0 120 80" aria-hidden="true"><rect x="10" y="8" width="100" height="64" rx="7"/><circle class="d" cx="18" cy="16" r="2.2"/><circle class="d" cx="102" cy="16" r="2.2"/><circle class="d" cx="18" cy="64" r="2.2"/><circle class="d" cx="102" cy="64" r="2.2"/><rect x="28" y="18" width="16" height="26" rx="2"/><rect x="52" y="18" width="16" height="26" rx="2"/><rect x="76" y="18" width="16" height="26" rx="2"/><rect class="f" x="32" y="23" width="8" height="10" rx="1.5"/><rect class="f" x="56" y="23" width="8" height="10" rx="1.5"/><rect class="f" x="80" y="23" width="8" height="10" rx="1.5"/><path class="t" d="M36 44v10M60 44v10M84 44v10M36 54h48M60 54v9"/></svg>',
+  auto:'<svg viewBox="0 0 120 80" aria-hidden="true"><rect x="12" y="18" width="34" height="44" rx="5"/><path class="a" d="M46 40h24M70 28v24M70 40h28"/><circle class="f" cx="29" cy="40" r="6"/></svg>',
+  hvac:'<svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="38" cy="40" r="22"/><path class="a" d="M38 18v44M16 40h44M70 24h34M70 40h34M70 56h34"/></svg>',
+  maint:'<svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="42" cy="40" r="18"/><circle class="f" cx="42" cy="40" r="6"/><path class="a" d="M60 40h42M88 26v28"/></svg>',
+  pneu:'<svg viewBox="0 0 120 80" aria-hidden="true"><rect x="12" y="28" width="52" height="24" rx="4"/><path class="a" d="M64 40h36M88 28v24"/><rect class="f" x="24" y="34" width="14" height="12"/></svg>',
   em:'<svg viewBox="0 0 120 80" aria-hidden="true"><path class="t" d="M30 40C30 12 90 12 90 40M30 40C30 68 90 68 90 40M16 40C16 2 104 2 104 40M16 40C16 78 104 78 104 40M57 8.5l5 3-5 3M63 65.5l-5 3 5 3"/><path d="M6 40h29M85 40h29"/><g class="a"><ellipse cx="40" cy="40" rx="5" ry="15"/><ellipse cx="48" cy="40" rx="5" ry="15"/><ellipse cx="56" cy="40" rx="5" ry="15"/><ellipse cx="64" cy="40" rx="5" ry="15"/><ellipse cx="72" cy="40" rx="5" ry="15"/><ellipse cx="80" cy="40" rx="5" ry="15"/></g></svg>'
 };
 const CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>', ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>';
@@ -13790,7 +13810,7 @@ function agoText(t){
    홈은 과목 다섯 개(그림 + 과목 이름)와 실제로 저장된 최근 실습 하나만 보여 줘요. 기록이 없으면 최근 실습 칸은 그리지 않아요.
    설명·한계·저장 안내는 과목 화면, 실습 안의 안내, 「설정」·「소개」에 그대로 있어요.
    과목은 만든 순서(PLC → 논리 → 회로이론 → 전기기능사 → 전자기학)로 같은 모양 카드에 놓아요. 이름은 LABS의 short */
-const HOME_ORDER = ['plc','logic','ac','elec','em'];
+const HOME_ORDER = ['plc','logic','ac','elec','auto','hvac','maint','pneu'];
 /* v68: 조작할 회로·조건 없이 정의·과정만 확인하는 항목은 기본 실습 목록과 진행률에서 빼고, 과목 화면 아래 「개념 확인(선택)」에서 열어요.
    ID·기록·주소는 그대로라 예전 기록과 링크(#m-p-c 등)도 그대로 열려요. 전자기학은 슬라이더·조건 단추·끌기가 있는 그림과 시뮬레이션은 남기고,
    모든 단계에 조작 요소가 없는 4개(e-cform·e-piezo·e-rote·e-maxw)만 뺐어요(v68 작업결과의 분류표) */
@@ -13904,7 +13924,7 @@ const ELECU = [
 const ELEC_KEY = {1:'FLS 자동 · PB1 수동 운전', 2:'T 뒤 FR로 MC1·MC2 교대', 3:'자동은 FLS · 수동은 T 뒤 운전', 4:'FR로 MC1·MC2 교대', 5:'FR 교대 뒤 T로 동시 운전', 6:'수동은 T 뒤 FR 교대', 7:'FR 구간마다 T로 MC1 → MC2', 8:'자동은 YL 점멸 · 수동은 T 뒤 정지', 9:'수동은 T 뒤 MC2 · EOCR 경보',
   10:'PB 자기유지 · LS 뒤 T로 MC', 11:'PB 길게 눌러 자기유지 · LS로 MC', 12:'LS 감지 여부로 MC1 또는 T 뒤 MC2', 13:'LS 순간 감지 · T1, T2 순차', 14:'LS 두 개 조건 · T로 정지', 15:'T 순시 접점 운전 · 한시 정지', 16:'LS로 T 시작 · PB 허가', 17:'LS 하나만 감지 · T 뒤 PB2 허가', 18:'LS와 PB 조합 · T 뒤 WL'};
 const ELEC_FLOW = '문제마다 도면 넘버링 → 제어판(기구 배치) → 배관 → 배선 → 실습 기록 순서로 해요.';
-const UKEY = {ac:'acOpen', logic:'logicOpen', plc:'plcOpen', elec:'elecOpen', em:'emOpen'};
+const UKEY = {ac:'acOpen', logic:'logicOpen', plc:'plcOpen', elec:'elecOpen', auto:'autoOpen', hvac:'hvacOpen', maint:'maintOpen', pneu:'pneuOpen'};
 const FREE_T = {ac:'문제 없이 브레드보드에 부품을 꽂고, 직류는 전원공급기와 멀티미터로, 교류는 함수발생기와 오실로스코프로 마음대로 재 봐요. 채점은 없고, 꽂아 둔 회로와 계측 설정은 이 기기에 남아요.', logic:'문제 없이 IC를 꽂고 마음대로 설계해 봐요. 게이트, 디코더, MUX, 가산기, 카운터, 시프트 레지스터, 3상태 버퍼, 7세그먼트까지 33가지 부품을 쓸 수 있어요. 안내형 실험에서 「자유실습으로 복사」를 누르면 그 회로를 가져와 바꿔 볼 수 있어요. 동작 시험으로 진리표·펄스 순서를 표로 보고, 꽂은 회로는 이 기기에 남아요. 채점 통과 수에는 넣지 않아요.', plc:'문제 없이 래더를 직접 그리고 RUN으로 돌려 봐요. 채점과 기록은 없어요.', elec:'문제 없이 실습판에 기구를 놓고 배선해 보거나, 릴레이·타이머 소켓을 하나씩 시험해 봐요. 채점과 기록은 없어요.'}; /* v70: 전자기학 자유 실습은 없앴어요(시뮬레이션은 단원의 실습에서 그대로 써요) */
 /* v58: 논리회로 단원은 「실험 교재 목차(120개 실험)」와 「수업 교재 단원」 중에서 골라 봐요 */
 const logicBook = () => Store.d.logicBook === 'lec' ? 'lec' : 'exp';
@@ -13919,6 +13939,7 @@ function labUnits(id, ms){
   const secs = L => L.map(sec => h('section', {class:'emsec'}, sec[0] ? h('h3', null, h('span', null, sec[0])) : null, h('ul', {class:'mlist'}, ...sec[1].map(by).filter(Boolean).map(m => mrow(m)))));
   const TU = {plc:PLCU, logic:logicBook() === 'lec' ? LOGICU : LOGICB, ac:acBook() === 'ac' ? ACU : DCU}[id];
   if(TU) return TU.filter(u => { const ids = u.secs.flatMap(q => q[1]); return !(ids.length && ids.every(i => OPT_IDS.has(i))) && (TU !== LOGICB || u.k === 'b01' || ids.some(by)); }).map(u => ({k:u.k, no:u.no, t:u.t, sub:u.sub, ids:u.secs.flatMap(q => q[1]).filter(by), body:() => [h('p', {class:'emflow'}, u.flow), u.ref ? h('p', {class:'uref'}, u.ref) : null, sumBox(u.sum, u.k === 'b01' ? '실험 순서 · 실습판 · 제작 도구' : null), ...secs(u.secs)]}));
+  if(['auto','hvac','maint','pneu'].includes(id)){ const gs=[...new Set(ms.map(m=>m.grp))]; return gs.map((g,i)=>{ const L=ms.filter(m=>m.grp===g); return {k:g,no:String(i+1),t:g,sub:L.map(m=>m.title).join(' · '),ids:L.map(m=>m.id),body:()=>[h('ul',{class:'mlist'},...L.map(m=>mrow(m)))]}; }); }
   if(id === 'elec') return ELECU.map(u => { const L = ms.filter(m => !m.ai && m.no >= u.lo && m.no <= u.hi).sort((a, b) => a.no - b.no); return {k:u.k, t:u.t, sub:u.sub, ids:L.map(m => m.id),
     body:() => [h('p', {class:'emflow'}, ELEC_FLOW), h('ul', {class:'qtiles'}, ...L.map(m => { const st = mstat(m.id); return h('li', null, h('a', {href:'#m-' + m.id, 'data-done':st && st.classList.contains('ok') ? '1' : ''}, h('b', null, m.no + '번'), h('small', null, ELEC_KEY[m.no] || m.tag), st)); }))]}; });
   /* 전자기학: 교재 장. 시뮬레이션이 있는 실습을 먼저 보여 주고, 그 아래에 교재 항목 순서 */
