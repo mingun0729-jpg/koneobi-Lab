@@ -3142,24 +3142,24 @@ LABS.find(l => l.id === 'plc').note = 'GX Works2나 PLC 장비가 없어도 래�
 LABS.find(l => l.id === 'plc').free = true;
 LABS.push(
   {id:'elec', name:'전기기능사 실기', short:'전기기능사', course:'전기기능사 실기 (비정규과정)', lite:'제어판과 공구 없이 공개문제 18개를 배선해요', note:'공개문제 18문제를 도면 넘버링부터 기구 배치, 배관, 배선까지 제어판 없이 연습하고, 전원을 올려 동작을 확인해요.', free:true, steps:['기초 확인','연습','실습 기록','정리']},
-  {id:'auto', name:'자동화설비 실기', short:'자동화설비', course:'자동화설비기능사 실기', lite:'센서·PLC·공압 장치를 순서대로 동작시켜요', note:'자동화설비 실기 작업 순서와 센서·솔레노이드·PLC 입출력 점검을 단계별로 연습해요.', free:false, steps:['기초 확인','연습','실습 기록','정리']},
-  {id:'hvac', name:'공조냉동 실기', short:'공조냉동', course:'공조냉동기계기능사 실기', lite:'냉동 사이클과 배관·전기 회로를 확인해요', note:'공조냉동 실기의 냉매 배관, 진공·충전, 압력·온도 측정과 전기 회로 점검 순서를 연습해요.', free:false, steps:['기초 확인','연습','실습 기록','정리']},
-  {id:'maint', name:'설비보전 실기', short:'설비보전', course:'설비보전기능사 실기', lite:'기계 요소 분해·조립과 정렬·측정을 연습해요', note:'설비보전 실기의 베어링·축 정렬, 윤활, 진동·온도 측정과 예방보전 점검 순서를 연습해요.', free:false, steps:['기초 확인','연습','실습 기록','정리']},
-  {id:'pneu', name:'유공압 실기', short:'유공압', course:'유공압기능사 실기', lite:'공압·유압 회로를 구성하고 실린더 동작을 확인해요', note:'유공압 실기의 밸브·실린더 회로 구성, 속도 제어와 전기-공압 연동 순서를 연습해요.', free:false, steps:['기초 확인','연습','실습 기록','정리']}
+  {id:'auto', name:'자동화설비 실기', short:'자동화설비', course:'자동화설비기능사 실기', lite:'센서·PLC·공압 장치를 순서대로 동작시켜요', note:'장치 카드를 작업 순서대로 눌러 자동 운전 흐름을 직접 만들어요.', free:false, steps:['기초 확인','가상 연습','실습 기록','정리']},
+  {id:'hvac', name:'공조냉동 실기', short:'공조냉동', course:'공조냉동기계기능사 실기', lite:'냉동 사이클과 배관·전기 회로를 확인해요', note:'냉동 장치 카드를 냉매 흐름 순서대로 눌러 사이클을 직접 완성해요.', free:false, steps:['기초 확인','가상 연습','실습 기록','정리']},
+  {id:'maint', name:'설비보전 실기', short:'설비보전', course:'설비보전기능사 실기', lite:'기계 요소 분해·조립과 정렬·측정을 연습해요', note:'점검 카드를 보전 작업 순서대로 눌러 예방보전 흐름을 직접 만들어요.', free:false, steps:['기초 확인','가상 연습','실습 기록','정리']},
+  {id:'pneu', name:'유공압 실기', short:'유공압', course:'유공압기능사 실기', lite:'공압·유압 회로를 구성하고 실린더 동작을 확인해요', note:'밸브·실린더 카드를 회로 순서대로 눌러 동작 흐름을 직접 완성해요.', free:false, steps:['기초 확인','가상 연습','실습 기록','정리']}
 );
 LABS.find(l => l.id === 'plc').steps = ['타임차트 읽기','가상 연습','실제 장비','정리'];
-/* v75: 자격증 실기 과정(자동화설비·공조냉동·설비보전·유공압) 기초 실습. 전기기능사·PLC는 기존 과정 그대로 */
-const certM = (id, lab, grp, title, tag, goal, calc, benchSteps) => ({id, lab, grp, title, tag, goal, sim:{type:'wb'}, check:'wb', tips:[], calc, bench:{steps:benchSteps, fields:[], why:['작업 순서 누락','전원·압력 차단 확인 누락','측정값 단위 착오','체결·누설 확인 누락']}, diff:'앱에서는 순서와 판단만 연습해요. 실제 장비 조작, 안전 보호구, 측정값은 실습실에서 직접 확인해요.'});
+/* v77: 자격증 실기 직접 실습 — 장치 카드를 올바른 작업 순서대로 눌러 흐름을 완성하고 채점받아요(전기기능사 실습판 방식 참고) */
+const certM = (id, lab, grp, title, tag, goal, parts, calc, benchSteps) => ({id, lab, grp, title, tag, goal, sim:{type:'cert', parts}, check:'cert', tips:['장치 카드를 작업이 진행되는 순서대로 눌러요. 틀리면 그 카드만 다시 눌러 되돌릴 수 있어요.'], calc, bench:{steps:benchSteps, fields:[], why:['작업 순서 누락','전원·압력 차단 확인 누락','측정값 단위 착오','체결·누설 확인 누락']}, diff:'앱에서는 순서와 판단만 연습해요. 실제 장비 조작, 안전 보호구, 측정값은 실습실에서 직접 확인해요.'});
 const CQ = (label, opts, why) => ({k:label, type:'choice', label, opts, ans:0, why});
 MISSIONS.push(
- certM('au1','auto','기초','센서와 PLC 입력 점검','자동화설비 실기','센서 감지부터 PLC 입력 표시까지 신호 흐름을 순서대로 확인해요.',[CQ('센서가 감지됐는데 PLC 입력이 안 들어오면 먼저 볼 것은?',['센서 전원과 출력선 연결','출력 램프 교체','프로그램 전체 삭제'],'전원·공통선·출력선 순서로 신호가 끊긴 곳을 찾아요.'),CQ('작업 전 가장 먼저 할 일은?',['전원 차단과 잔압 제거 확인','바로 배선 시작','출력 강제 ON'],'안전을 위해 전원과 공압 잔압을 먼저 확인해요.')],['센서 전원 전압을 측정했어요.','감지 시 PLC 입력 LED를 확인했어요.','출력 동작 순서를 기록했어요.']),
- certM('au2','auto','연습','자동 운전 순서 확인','자동화설비 실기','시작·정지·비상정지 조건에서 자동 운전 순서를 확인해요.',[CQ('비상정지를 눌렀을 때 동작은?',['모든 출력 정지','현재 동작만 계속','속도만 감소'],'비상정지는 위험 동작을 즉시 멈추는 조건이에요.')],['자동·수동 모드를 바꿔 동작을 확인했어요.','비상정지와 재시작 순서를 확인했어요.']),
- certM('hv1','hvac','기초','냉동 사이클 흐름 확인','공조냉동 실기','압축기·응축기·팽창장치·증발기 순서와 압력 변화를 확인해요.',[CQ('냉매가 액체에서 기체로 바뀌며 열을 흡수하는 곳은?',['증발기','응축기','압축기'],'증발기에서 냉매가 증발하며 주변 열을 흡수해요.'),CQ('진공 작업의 목적은?',['수분과 공기 제거','냉매량 증가','압력 상승'],'배관 안 수분과 공기를 빼야 고장을 막아요.')],['고압·저압 게이지 값을 기록했어요.','배관 연결부 누설을 확인했어요.']),
- certM('hv2','hvac','연습','전기 회로와 보호 장치 점검','공조냉동 실기','압축기 기동 회로와 과부하·압력 스위치 동작을 확인해요.',[CQ('압력이 비정상적으로 높을 때 회로를 끊는 장치는?',['고압 차단 스위치','온도 조절기만','팬 모터'],'고압 스위치가 압축기를 보호해요.')],['절연과 접지를 확인했어요.','보호 장치 동작을 기록했어요.']),
- certM('mt1','maint','기초','베어링과 축 정렬 점검','설비보전 실기','베어링 상태, 축 정렬, 체결 상태를 순서대로 점검해요.',[CQ('축 정렬이 어긋날 때 나타나는 대표 증상은?',['진동과 베어링 발열','전압 상승','냉매 누설'],'정렬 불량은 진동과 마모를 키워요.'),CQ('윤활유 점검에서 먼저 볼 것은?',['양과 오염 상태','색깔만','용기 크기'],'양 부족과 오염은 베어링 손상의 원인이에요.')],['다이얼 게이지로 흔들림을 측정했어요.','체결 토크와 윤활 상태를 기록했어요.']),
- certM('mt2','maint','연습','예방보전 점검표 작성','설비보전 실기','온도·진동·소음·누유를 점검표에 기록하고 이상을 판단해요.',[CQ('예방보전의 목적은?',['고장 전 이상 발견','고장 후 교체만','점검 생략'],'주기 점검으로 고장을 미리 막아요.')],['측정값을 점검표에 기록했어요.','이상 항목의 조치 순서를 정했어요.']),
- certM('pn1','pneu','기초','공압 실린더 속도 제어','유공압 실기','미터인·미터아웃 회로와 유량 제어 밸브 방향을 확인해요.',[CQ('실린더 속도 제어에 주로 쓰는 방식은?',['미터아웃','전압 조절','냉매 충전'],'배기 쪽을 조절하는 미터아웃이 안정적이에요.'),CQ('작업 전 공압 회로에서 먼저 할 일은?',['잔압 제거 확인','호스 바로 분리','밸브 강제 조작'],'잔압이 있으면 호스가 튈 수 있어요.')],['압력 조절기와 게이지를 확인했어요.','전진·후진 속도를 측정해 기록했어요.']),
- certM('pn2','pneu','연습','전기-공압 연동 확인','유공압 실기','솔레노이드 밸브와 리밋 스위치로 자동 왕복 동작을 확인해요.',[CQ('실린더 끝 위치를 감지해 다음 동작을 시작하게 하는 것은?',['리밋 스위치','압력 게이지','소음기'],'위치 감지 신호가 다음 단계 조건이 돼요.')],['솔레노이드 전압을 측정했어요.','자동 왕복 순서를 기록했어요.'])
+ certM('au1','auto','기초','센서-PLC-출력 신호 흐름','자동화설비 실기','센서 감지부터 PLC 입력, 프로그램, 출력 동작까지 카드를 순서대로 눌러요.',['센서 감지','PLC 입력 LED','프로그램 조건 성립','솔레노이드 출력','실린더 동작'],[CQ('센서가 감지됐는데 PLC 입력이 안 들어오면 먼저 볼 것은?',['센서 전원과 출력선 연결','출력 램프 교체','프로그램 전체 삭제'],'전원·공통선·출력선 순서로 신호가 끊긴 곳을 찾아요.')],['센서 전원 전압을 측정했어요.','감지 시 PLC 입력 LED를 확인했어요.']),
+ certM('au2','auto','연습','자동 운전과 비상정지','자동화설비 실기','안전 확인부터 자동 운전, 비상정지, 재시작까지 순서대로 눌러요.',['전원·잔압 확인','수동으로 원위치','자동 모드 선택','시작 버튼','자동 운전','비상정지 확인'],[CQ('비상정지를 눌렀을 때 동작은?',['모든 출력 정지','현재 동작만 계속','속도만 감소'],'비상정지는 위험 동작을 즉시 멈추는 조건이에요.')],['자동·수동 모드를 바꿔 동작을 확인했어요.','비상정지와 재시작 순서를 확인했어요.']),
+ certM('hv1','hvac','기초','냉동 사이클 완성하기','공조냉동 실기','압축기부터 냉매 흐름 순서대로 장치 카드를 눌러 사이클을 완성해요.',['압축기','응축기','팽창장치','증발기','압축기로 복귀'],[CQ('냉매가 증발하며 열을 흡수하는 곳은?',['증발기','응축기','압축기'],'증발기에서 냉매가 증발하며 주변 열을 흡수해요.')],['고압·저압 게이지 값을 기록했어요.','배관 연결부 누설을 확인했어요.']),
+ certM('hv2','hvac','연습','진공·충전 작업 순서','공조냉동 실기','누설 확인부터 진공, 충전, 운전 확인까지 순서대로 눌러요.',['배관 연결·누설 확인','진공 작업','냉매 충전','운전','압력·온도 측정'],[CQ('진공 작업의 목적은?',['수분과 공기 제거','냉매량 증가','압력 상승'],'배관 안 수분과 공기를 빼야 고장을 막아요.')],['절연과 접지를 확인했어요.','보호 장치 동작을 기록했어요.']),
+ certM('mt1','maint','기초','베어링 점검 순서','설비보전 실기','전원 차단부터 분해, 점검, 윤활, 조립까지 순서대로 눌러요.',['전원 차단·잠금','커버 분해','베어링 상태 점검','윤활','조립·체결','시운전·진동 측정'],[CQ('축 정렬이 어긋날 때 대표 증상은?',['진동과 베어링 발열','전압 상승','냉매 누설'],'정렬 불량은 진동과 마모를 키워요.')],['다이얼 게이지로 흔들림을 측정했어요.','체결 토크와 윤활 상태를 기록했어요.']),
+ certM('mt2','maint','연습','예방보전 점검 흐름','설비보전 실기','점검 계획부터 측정, 기록, 조치까지 순서대로 눌러요.',['점검표 준비','온도 측정','진동 측정','누유·소음 확인','기록·이상 판단','조치 계획'],[CQ('예방보전의 목적은?',['고장 전 이상 발견','고장 후 교체만','점검 생략'],'주기 점검으로 고장을 미리 막아요.')],['측정값을 점검표에 기록했어요.','이상 항목의 조치 순서를 정했어요.']),
+ certM('pn1','pneu','기초','공압 회로 구성 순서','유공압 실기','공기 공급부터 실린더 동작까지 회로 순서대로 카드를 눌러요.',['컴프레서·에어탱크','압력 조절기','방향 제어 밸브','유량 제어 밸브','실린더'],[CQ('실린더 속도 제어에 주로 쓰는 방식은?',['미터아웃','전압 조절','냉매 충전'],'배기 쪽을 조절하는 미터아웃이 안정적이에요.')],['압력 조절기와 게이지를 확인했어요.','전진·후진 속도를 측정해 기록했어요.']),
+ certM('pn2','pneu','연습','전기-공압 자동 왕복','유공압 실기','시작 신호부터 위치 감지, 방향 전환까지 순서대로 눌러요.',['시작 버튼','솔레노이드 여자','실린더 전진','리밋 스위치 감지','밸브 방향 전환','실린더 후진'],[CQ('실린더 끝 위치를 감지하는 것은?',['리밋 스위치','압력 게이지','소음기'],'위치 감지 신호가 다음 단계 조건이 돼요.')],['솔레노이드 전압을 측정했어요.','자동 왕복 순서를 기록했어요.'])
 );
 const PLC_BENCH = {steps:['GX Works2에 같은 회로를 입력하고 변환했어요.','PLC에 쓰기 후 RUN으로 바꿨어요.','실습 장비의 입력 스위치로 타임차트와 같은 순서로 눌러 봤어요.','출력 램프가 앱과 같은 시점에 바뀌는지 확인했어요.'], fields:[], why:['디바이스 번호 입력 실수','변환·쓰기를 하지 않음','이중 코일','스위치 접점 배선 문제','타이머 설정값 실수']};
 const PLC_DIFF = '앱은 1스캔을 1 ms로 계산해요. 실제 스캔타임은 프로그램 길이에 따라 달라지고, 입출력 모듈 응답 시간도 더해져요. GX Works2의 메뉴와 변환 과정은 실습실 장비에서 직접 익혀야 해요.';
@@ -12463,7 +12463,7 @@ function matBox(lab){
     }catch(e){ const k = e && e.code; fail(k === 'rate_limited' ? '지금은 요청이 많아요. 잠시 뒤 다시 눌러 주세요.' : k === 'prompt_too_large' ? '자료가 너무 길어요. 필요한 장만 올려 주세요.' : k === 'not_granted' ? 'AI 사용을 허용해야 정리할 수 있어요.' : k === 'invalid_json' ? '정리 결과를 읽지 못했어요. 자료를 줄여 다시 해 보세요.' : '정리하지 못했어요. 잠시 뒤 다시 해 보세요.'); }
   }}, '이 자료로 실습 초안 만들기');
   form.append(h('label', {class:'filep'}, file, h('b', {class:'btn'}, '파일 고르기'), fname), ta, h('div', {class:'acts'}, btn));
-  const box = h('details', {class:'mat', id:'matBox'}, h('summary', null, '교재·PDF로 내 실습 만들기'), h('p', {class:'snote'}, '교재, 실습 지시서, 과제 PDF나 사진을 올리면 AI가 그 내용으로 실습 초안을 만들어요. 초안은 미리보기에서 문제·정답·풀이·출처를 확인하고 고친 뒤에 저장해요. 자료 내용이 AI로 전달되고 내 Claude 사용량을 써요. 원본 파일은 저장하지 않아요.'), form, msg, slot);
+  const box = h('details', {class:'mat', id:'matBox'}, h('summary', null, '교재·PDF로 내 실습 만들기'), h('p', {class:'snote'}, '교재, 실습 지시서, 과제 PDF나 사진을 올리면 AI가 그 내용으로 실습 초안을 만들어요. 초안은 미리보기에서 문제·정답·풀이·출처를 확인하고 고친 뒤에 저장해요. ' + (Cloud.web ? 'PDF는 글자를 읽어 보내고, 사진으로는 보내지 않아요. 자료 내용이 Cloudflare AI로 전달되고 원본 파일은 저장하지 않아요.' : '자료 내용이 AI로 전달되고 내 Claude 사용량을 써요. 원본 파일은 저장하지 않아요.')), form, msg, slot);
   /* 고치기로 들어왔거나, 저장하지 않은 초안이 남아 있으면 바로 펼쳐요 */
   const ed = mineOpen && mineOpen.lab === lab ? mineOpen.grp : null; mineOpen = null;
   const savedItems = ed ? (Store.d.mine || []).filter(m => m.lab === lab && m.grp === ed) : [];
@@ -13439,9 +13439,81 @@ function saveSt(){
   const e2 = document.getElementById('saveSt2'); if(e2){ e2.dataset.st = el.dataset.st || ''; e2.textContent = el.textContent; e2.title = el.title; }
   try{ connUpd(); }catch(_){}
 }
-const Cloud = {doc:null, sample:null, timer:0, state:'',
+/* ---------- v75: 웹 배포판의 AI 연결 (Cloudflare Workers AI) ----------
+   Claude 앱(window.claude) 밖, 즉 https://koneobi-lab.pages.dev 에서도 AI 조교와 교재→실습을 쓰게 해 줘요.
+   모델 키는 Worker(koneobi-ai-worker)에만 있고 앱은 주소만 알아요. 요청은 tier(quick·complex)와 prompt 두 가지뿐이에요.
+   Cloud.sample 과 같은 모양을 갖춰요: 함수로 호출 + .json() + .limits() → 앱의 나머지 코드는 그대로 써요. */
+const AI_ENDPOINT = (typeof window !== 'undefined' && window.KONEOBI_AI_ENDPOINT) || 'https://koneobi-ai-worker.mingun29.workers.dev/tutor';
+const AI_MAX = {quick:12000, complex:16000}; /* Worker 가 쓰는 상한과 같게 맞춰 둬요(넘으면 보내기 전에 알려 줘요) */
+const aiErr = (code, msg) => Object.assign(new Error(msg || code), {code});
+/* Worker 에 한 번 보내고 글자만 돌려받아요. 오류 코드는 앱이 이미 쓰는 이름(rate_limited·prompt_too_large)에 맞춰요 */
+async function aiAsk(prompt, opt){
+  const tier = opt && opt.modelTier === 'complex' ? 'complex' : 'quick';
+  const text = typeof prompt === 'string' ? prompt : '';
+  if(!text.trim()) throw aiErr('bad_prompt');
+  if(text.length > AI_MAX[tier]) throw aiErr('prompt_too_large');
+  let r;
+  try{ r = await fetch(AI_ENDPOINT, {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({prompt:text, tier})}); }
+  catch(_){ throw aiErr('network'); }
+  let d = null; try{ d = await r.json(); }catch(_){ d = null; }
+  if(!r.ok){
+    const why = d && d.error;
+    throw aiErr(r.status === 429 || why === 'rate_limited' ? 'rate_limited' : r.status === 413 || why === 'prompt_too_large' ? 'prompt_too_large' : 'http', 'ai_http_' + r.status);
+  }
+  const out = String((d && d.text) || '').trim();
+  if(!out) throw aiErr('empty');
+  return out;
+}
+async function webSample(prompt, opt = {}){
+  const text = await aiAsk(prompt, opt);
+  if(opt && typeof opt.onText === 'function'){ try{ opt.onText({text}); }catch(_){} }
+  return {text};
+}
+/* 문자열 안에 날 것으로 들어온 줄바꿈·탭을 JSON 규칙대로 고쳐요. 그래도 안 되면 앱이 invalid_json 으로 안내해요 */
+function looseJson(t){
+  let s = String(t || '').replace(/^\s*```[a-zA-Z]*\s*/, '').replace(/```[\s\S]*$/, '').trim();
+  const a = s.indexOf('{'), b = s.lastIndexOf('}');
+  if(a >= 0 && b > a) s = s.slice(a, b + 1);
+  let out = '', inStr = false, esc = false;
+  for(let i = 0; i < s.length; i++){
+    const c = s.charAt(i);
+    if(inStr){
+      if(esc){ out += c; esc = false; continue; }
+      if(c === '\\'){ out += c; esc = true; continue; }
+      if(c === '"'){ out += c; inStr = false; continue; }
+      if(c === '\n'){ out += '\\n'; continue; }
+      if(c === '\r'){ continue; }
+      if(c === '\t'){ out += '\\t'; continue; }
+      out += c; continue;
+    }
+    if(c === '"'){ inStr = true; out += c; continue; }
+    if(c === '\uFEFF'){ continue; }
+    out += c;
+  }
+  return out.replace(/,\s*([}\]])/g, '$1');
+}
+webSample.json = async (prompt, opt = {}) => {
+  const text = await aiAsk(prompt, opt);
+  let o = null;
+  try{ o = JSON.parse(text); }catch(_){ o = null; }
+  if(!o){ try{ o = JSON.parse(looseJson(text)); }catch(_){ o = null; } }
+  if(!o || typeof o !== 'object') throw aiErr('invalid_json');
+  return o;
+};
+/* 이 연결은 글자만 주고받아요(사진·스캔본은 지원 안 함). 앱은 이 값으로 사진 칸을 안내해요 */
+webSample.limits = async () => ({images:null, maxPrompt:AI_MAX.quick});
+webSample.web = true;
+const aiName = () => Cloud.web ? 'Cloudflare AI' : 'Claude';
+const Cloud = {doc:null, sample:null, timer:0, state:'', web:false,
+  /* Claude 앱 밖에서 열렸을 때: Worker 를 거쳐 AI 를 켜고, 화면의 AI 상자를 바로 열어요 */
+  attachWeb(){
+    this.web = true; this.sample = webSample;
+    try{ document.body.dataset.ai = '1'; }catch(_){}
+    $$('.aibox').forEach(b => { if(b._set) b._set(true); else b.hidden = false; });
+    try{ connUpd(); }catch(_){}
+  },
   async init(){
-    const C = window.claude; if(!C || typeof C.use !== 'function') return;
+    const C = window.claude; if(!C || typeof C.use !== 'function'){ this.attachWeb(); return; }
     C.use('sample').then(s => { this.sample = s; document.body.dataset.ai = s ? '1' : ''; try{ connUpd(); }catch(_){} $$('.aibox').forEach(b => { if(b._set) b._set(!!s); else b.hidden = !s; }); }).catch(() => {});
     let db = null, user = null, uid = null;
     try{ [db, user] = await Promise.all([C.use('db'), C.use('user')]); uid = user && await user.id(); }catch(_){ return; }
@@ -13700,6 +13772,8 @@ function checkRead(m, ctx, rec){
   return items;
 }
 const CHECK = {
+  cert(m, ctx){ const ok = ctx.picked.length === m.sim.parts.length && ctx.picked.every((v, i) => v === i);
+    return [{ok, msg: ok ? '작업 순서가 맞아요.' : ctx.picked.length < m.sim.parts.length ? `아직 ${m.sim.parts.length - ctx.picked.length}개 카드를 더 눌러야 해요.` : '순서가 달라요. 흐름이 시작되는 장치부터 다시 생각해요.'}]; },
   wv(m, ctx){ return ctx.wvCheck(); }, /* v58: 전압·시간·변환 실험 */
   dc(m, ctx){ return ctx.dcCheck(); }, /* v59: 1학기 직류 실험 */
   s1(m, ctx){ const s = ctx.scope.s, g = ctx.gen, hh = g.vpp/s.ch1.vd, per = 10*s.td*g.f, tr = ctx.scope.phase() != null;
@@ -13764,7 +13838,7 @@ const CHECK = {
 };
 
 /* ---------- 화면 ---------- */
-const APP_VER = 75;
+const APP_VER = 77;
 /* 자동 화면 확인을 실제로 돌린 버전과 실습 수. 돌리지 않은 버전에서는 소개에 확인했다고 적지 않아요 */
 const CHECKED = {ver:57, n:178};
 const View = $('#view');
@@ -13862,7 +13936,7 @@ function recView(){
 function connUpd(){
   const a = document.getElementById('connAcc'), b = document.getElementById('connAi');
   if(a) a.textContent = Cloud.doc ? (Cloud.state === 'err' ? '연결됨 · 마지막 계정 저장은 실패' : '연결됨 · 이 기기와 Claude 계정에 함께 저장') : '이 화면에서는 연결 안 됨 · 이 기기 브라우저에만 저장';
-  if(b) b.textContent = Cloud.sample ? '이 화면에서 연결됨 (Claude)' : '이 화면에서는 연결 안 됨 · 실습 안에서는 미리 써 둔 단계별 힌트를 써요';
+  if(b) b.textContent = Cloud.sample ? '이 화면에서 연결됨 (' + aiName() + ')' : '이 화면에서는 연결 안 됨 · 실습 안에서는 미리 써 둔 단계별 힌트를 써요';
 }
 function setView(){
   const ln = (href, t) => h('li', null, h('a', {href}, t, h('span', {class:'hgo', html:CHEV})));
@@ -13871,11 +13945,11 @@ function setView(){
   View.replaceChildren(h('header', {class:'tabh'}, h('h1', null, '설정')),
     h('section', {class:'tabsec', 'aria-labelledby':'setSave'}, h('h2', {class:'hsh', id:'setSave'}, '저장 상태'),
       h('dl', {class:'setkv'}, h('div', null, h('dt', null, '이 기기'), h('dd', null, h('span', {id:'saveSt2', class:'savest'}))), h('div', null, h('dt', null, '계정 저장'), h('dd', {id:'connAcc'})), h('div', null, h('dt', null, 'AI 조교'), h('dd', {id:'connAi'}))),
-      more('저장 안내', h('ul', {class:'plist'}, h('li', null, '이름과 학번은 받지 않아요.'), h('li', null, '기록은 이 기기 브라우저(localStorage)에 저장돼요. 브라우저 데이터를 지우거나 시크릿 창을 닫으면 사라져요.'), h('li', null, '계정 저장과 AI 조교는 Claude 안에서 열어 연결될 때만 써요. 지금 연결됐는지는 위 줄에 그대로 보여요.'), h('li', null, '저장을 막은 브라우저에서도 실습과 채점은 그대로 돼요. 새로고침하면 기록만 사라져요.')))),
+      more('저장 안내', h('ul', {class:'plist'}, h('li', null, '이름과 학번은 받지 않아요.'), h('li', null, '기록은 이 기기 브라우저(localStorage)에 저장돼요. 브라우저 데이터를 지우거나 시크릿 창을 닫으면 사라져요.'), h('li', null, Cloud.web ? '계정 저장은 Claude 안에서 열었을 때만 되고, AI 조교는 이 웹 화면에서도 연결돼요. 지금 상태는 위 줄에 그대로 보여요.' : '계정 저장과 AI 조교는 Claude 안에서 열어 연결될 때만 써요. 지금 연결됐는지는 위 줄에 그대로 보여요.'), h('li', null, '저장을 막은 브라우저에서도 실습과 채점은 그대로 돼요. 새로고침하면 기록만 사라져요.')))),
     h('section', {class:'tabsec', 'aria-labelledby':'setBk'}, h('h2', {class:'hsh', id:'setBk'}, '백업·복원'), bk),
     h('section', {class:'tabsec', 'aria-labelledby':'setDel'}, h('h2', {class:'hsh', id:'setDel'}, '기록 삭제'), resetBox()),
     h('section', {class:'tabsec', 'aria-labelledby':'setInfo'}, h('h2', {class:'hsh', id:'setInfo'}, '앱 정보'),
-      h('p', {class:'setver'}, `커너비 Lab · 버전 ${APP_VER} · 2026년 11월`),
+      h('p', {class:'setver'}, `커너비 Lab · 버전 ${APP_VER} · 2026년 12월`),
       h('p', {class:'snote'}, '연암공과대학교 전기전자공학과 학생이 만든 학습용 앱이에요. 학교가 운영하는 공식 서비스는 아니에요.'),
       h('ul', {class:'setl'}, ln('#about', '앱 소개 · 3분 둘러보기'), ln('#free', '자유실습'), ln('#log', '멈춘 기록 분석')),
       more('이 앱이 대신해 주지 못하는 것', h('ul', {class:'plist'}, h('li', null, '실제 부품의 접촉 불량, 장비 고장, 안전 수칙은 실습실에서만 익힐 수 있어요.'), h('li', null, '장비 화면과 메뉴는 실습실 기종과 다를 수 있어요. 교수님 안내가 우선이에요.'), h('li', null, '계산과 측정은 수업 내용을 연습하기 위한 단순화된 모델이에요. 실험 보고서의 근거는 실제 측정값으로 써 주세요.'), h('li', null, '시뮬레이션은 연습용이고, 마지막 확인은 실제 장비에서 해요.')), h('p', {class:'snote'}, h('a', {href:'#about'}, '모델의 한계 자세히 보기'))),
@@ -14350,12 +14424,14 @@ function aiBox(m, ctx, r){
       /* 연결이 안 되면 미리 써 둔 단계별 힌트로 바꿔요 */
       if(off){ setState(false); } else { out.textContent = (e && e.text) || (c === 'rate_limited' ? '지금은 요청이 많아요. 잠시 뒤 다시 눌러 주세요.' : 'AI 답을 받지 못했어요.'); }
       if(!e || !e.text){ src.textContent = '대신 미리 써 둔 힌트를 하나 열었어요(규칙 기반).'; if(ctx.nextTip) ctx.nextTip(); } }
-    if(out.textContent && !src.textContent){ src.replaceChildren(h('span', {class:'hsrc ai'}, 'Claude AI 조교'), ' 위 답은 Claude(생성형 AI)가 만들었어요. 틀릴 수 있고, 채점은 바꾸지 않아요. 통과 여부는 앱의 계산과 채점 규칙이 정해요.'); }
+    if(out.textContent && !src.textContent){ src.replaceChildren(h('span', {class:'hsrc ai'}, Cloud.web ? 'AI 조교' : 'Claude AI 조교'), Cloud.web ? ' 위 답은 Cloudflare Workers AI(생성형 AI)가 만들었어요. 틀릴 수 있고, 채점은 바꾸지 않아요. 통과 여부는 앱의 계산과 채점 규칙이 정해요.' : ' 위 답은 Claude(생성형 AI)가 만들었어요. 틀릴 수 있고, 채점은 바꾸지 않아요. 통과 여부는 앱의 계산과 채점 규칙이 정해요.'); }
     }catch(e){ out.textContent = 'AI 질문을 준비하지 못했어요. 위의 힌트 버튼이나 「자주 하는 실수·질문」을 써 주세요.'; try{ Log.err('ai: ' + String(e && e.message || e).slice(0, 120)); }catch(_){} }
     finally{ btn.disabled = false; }
   }}, 'AI 조교에게 묻기');
   const st = h('span', {class:'aist'}), src = h('p', {class:'snote aisrc'}), body = h('div', {class:'aiq'}, q, btn);
-  const setState = on => { st.textContent = on ? '연결됨 · Claude' : '연결 안 됨'; st.dataset.on = on ? '1' : ''; body.hidden = !on; note.textContent = on ? '답 대신 다음에 확인할 곳을 알려줘요. 지금 회로 상태, 측정값, 채점 결과, 시도 횟수가 Claude로 전달되고, 내 Claude 사용량을 써요.' : 'AI 조교는 Claude에 로그인해 열었을 때만 연결돼요. 지금은 위의 힌트 버튼(기본 단계별 힌트)과 「자주 하는 실수·질문」을 써요. 둘 다 미리 써 둔 규칙 기반 안내예요.'; };
+  const setState = on => { st.textContent = on ? '연결됨 · ' + aiName() : '연결 안 됨'; st.dataset.on = on ? '1' : ''; body.hidden = !on;
+    note.textContent = on ? (Cloud.web ? '답 대신 다음에 확인할 곳을 알려줘요. 지금 회로 상태, 측정값, 채점 결과, 시도 횟수가 Cloudflare AI로 전달돼요.' : '답 대신 다음에 확인할 곳을 알려줘요. 지금 회로 상태, 측정값, 채점 결과, 시도 횟수가 Claude로 전달되고, 내 Claude 사용량을 써요.')
+      : (Cloud.web ? 'AI 연결이 끊겼어요. 잠시 뒤 다시 눌러 보세요. 그동안은 위의 힌트 버튼과 「자주 하는 실수·질문」을 써요.' : 'AI 조교는 Claude에 로그인해 열었을 때만 연결돼요. 지금은 위의 힌트 버튼(기본 단계별 힌트)과 「자주 하는 실수·질문」을 써요. 둘 다 미리 써 둔 규칙 기반 안내예요.'); };
   const note = h('p', {class:'snote'});
   const wrap = h('div', {class:'aibox'}, h('h3', null, 'AI 조교 ', st), note, body, sug, out, src);
   setState(!!Cloud.sample); wrap._set = setState;
@@ -14436,6 +14512,7 @@ function stepSum(m, r, box){
 }
 function stageFor(m){
   const t = m.sim && m.sim.type;
+  if(t === 'cert') return certStage(m);
   if(t === 'plc') return plcStage(m);
   if(t === 'seq') return seqStage(m);
   if(t === 'wb') return wbStage(m);
@@ -14447,6 +14524,23 @@ function stageFor(m){
   if(t === 'wv') return wvStage(m);
   if(t === 'dc') return dcStage(m);
   return acStage(m);
+}
+
+function certStage(m){
+  const parts = m.sim.parts, order = parts.map((_, i) => i).sort((a, b) => ((a * 7 + 3) % parts.length) - ((b * 7 + 3) % parts.length));
+  const picked = [], msg = h('p', {class:'pl', 'aria-live':'polite'}, '장치 카드를 작업 순서대로 눌러요.'), flow = h('p', {class:'pl'});
+  const btns = order.map(i => h('button', {class:'btn', type:'button', onclick:() => {
+    const at = picked.indexOf(i);
+    if(at >= 0){ picked.splice(at, 1); } else picked.push(i);
+    draw();
+  }}, parts[i]));
+  const draw = () => {
+    btns.forEach((b, k) => { const i = order[k], at = picked.indexOf(i); b.textContent = (at >= 0 ? (at + 1) + '. ' : '') + parts[i]; b.setAttribute('aria-pressed', String(at >= 0)); });
+    flow.textContent = picked.length ? '내 순서: ' + picked.map(i => parts[i]).join(' → ') : '';
+    msg.textContent = picked.length === parts.length ? '순서를 다 골랐어요. 아래 확인에서 채점해요.' : `장치 카드를 작업 순서대로 눌러요. (${picked.length}/${parts.length})`;
+  };
+  draw();
+  return {m, picked, el:h('div', {class:'bench'}, h('h2', {class:'sh'}, '직접 실습 · 순서대로 눌러요'), msg, h('div', {class:'acts'}, ...btns), flow)};
 }
 function pickStage(m){
   const tabs = h('div', {class:'chs', role:'group', 'aria-label':'고르기'}), slot = h('div');
@@ -14605,7 +14699,7 @@ document.addEventListener('visibilitychange', () => { if(document.visibilityStat
 window.addEventListener('pagehide', flushAll);
 /* 실습 화면에서 길게 누르면 뜨는 메뉴(휴대폰)를 막아요. 메뉴가 뜨면 누르던 손가락이 취소돼요. */
 document.addEventListener('contextmenu', e => { if(e.target.closest && e.target.closest('svg, canvas, .hold, button, .pwb-r, .seqrun, .dbbar')) e.preventDefault(); });
-document.documentElement.lang = 'ko'; { const ym = $('#ycMark'); if(ym) ym.append(h('img', {src:YC_LOGO.src, alt:'연암공과대학교', width:YC_LOGO.w, height:YC_LOGO.h, decoding:'async'})); } Store.load(); saveSt(); syncMine(); { const fv = $('#footVer'); if(fv) fv.textContent = `버전 ${APP_VER} · 2026년 11월`; } route(); Cloud.init();
+document.documentElement.lang = 'ko'; { const ym = $('#ycMark'); if(ym) ym.append(h('img', {src:YC_LOGO.src, alt:'연암공과대학교', width:YC_LOGO.w, height:YC_LOGO.h, decoding:'async'})); } Store.load(); saveSt(); syncMine(); { const fv = $('#footVer'); if(fv) fv.textContent = `버전 ${APP_VER} · 2026년 12월`; } route(); Cloud.init();
 if(location.protocol === 'file:'){ const ids = PLCU.flatMap(u => u.secs.flatMap(q => q[1])), pl = MISSIONS.filter(x => x.lab === 'plc' && !x.ai).map(x => x.id); window.__plcu = {n:ids.length, miss:ids.filter(i => !pl.includes(i)), orph:pl.filter(i => !ids.includes(i)), dup:ids.filter((i, j) => ids.indexOf(i) !== j)}; const ks = MISSIONS.filter(x => x.lab === 'em').map(x => x.sim.k), used = new Set(), miss = [], badstep = []; let rows = 0; EMTOC.forEach(c => c.forEach(q => q[3].forEach(r => { rows++; used.add(r[1]); if(!EM[r[1]] || !ks.includes(r[1])) miss.push(r[1]); else if(r[2] >= EM[r[1]].steps.length) badstep.push(r[1] + ':' + r[2]); }))); window.__emtoc = {rows, miss, badstep, orph:ks.filter(k => !used.has(k))}; }
 window.__elab = {dcCtx, dcSolve, dcCellOk, dcNum, Store, missionViewIn, stageFor, bkRows, WV, lastVisit, stepNames, visit, acwRead, backupMake, backupRead, backupPlan, backupApply, backupUndo, mineNorm, draftOf, EMSIM, SIMK, cur:() => Cur, readNum, within, modelOut, emfx, emfxPlain, emInl, E, MISSIONS, wbAt, Log, dModel, dPhys, dLog, dGrade, dBuild, dIO, dTry, DIC, Store, goto:missionView, panelAuto, boardGrade, modelBoard, boardD, PLC, SEQ, seqBuild, seqAuto, seqStep, seqNew, seqPinGrade, seqComOK, plcAlts, seqWireGrade, cleanMine, syncMine, EM, CHECK, WB, PT, FAQ, faqFor, faqHit, faqAsk, brief, plcLoad, plcText, plcInRows};
 
@@ -14631,4 +14725,4 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   });
 }
 </script>
-</body></html>
+<!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f8aeb8a967694120b92636584beef3a4"}'></script><!-- Cloudflare Pages Analytics --></body></html>
