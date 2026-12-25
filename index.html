@@ -45,6 +45,18 @@
 .wstasks{margin:0;padding-left:0;list-style:none;display:grid;gap:4px}.wstasks li{font-size:13px}.wstasks li[data-done="1"]{color:var(--ok);font-weight:600}
 .wslive{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:12px;background:#fbfdfd}
 .wsnote{font-size:13px;color:var(--ink2);margin:0}.wsslots .certslot{min-height:64px}
+.wsghost{position:fixed;z-index:999;pointer-events:none;transform:translate(-50%,-50%);background:#fff;border:2px solid var(--accent);border-radius:10px;padding:6px 10px;font:700 13px var(--f-ui);color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.22);white-space:nowrap}
+.wsdraggable,.wsslotg.placed{cursor:grab;touch-action:none;user-select:none}
+.wsslotg .hitb{fill:transparent}
+.wsslotg.empty rect{fill:#f6f8fa;stroke:var(--line);stroke-width:1.5;stroke-dasharray:6 5}
+.wsslotg.empty text{font-size:12px;fill:var(--ink2);pointer-events:none}
+.wsslotg.empty .sn2{font-size:10px;fill:#8a94a6}
+.wsslotg.empty{cursor:pointer;touch-action:none}
+.wsslotg[data-over="1"] rect{stroke:var(--accent)!important;stroke-width:3.5!important;stroke-dasharray:none!important;fill:#e6f5f3!important}
+.wspathdrag{fill:none;stroke:var(--accent);stroke-width:3.5;stroke-dasharray:6 4;stroke-linecap:round;pointer-events:none}
+.wsterm{touch-action:none}
+.wslayscroll .wssvg{max-height:56vh}
+.wstray{position:sticky;bottom:0;z-index:6;background:rgba(255,255,255,.95);padding:6px 0 8px;border-top:1px solid var(--line);gap:6px}
 </style><meta name="theme-color" content="#0b7a70">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -4437,7 +4449,7 @@ const WS_META = {
 };
 const WS_TIPS = [
   '① 도면에서 번호와 단자 이름을 먼저 읽어요.',
-  '② 배치에서 기구를 자리 위에 올리고, ③ 결선·배관에서 단자 두 곳을 차례로 눌러 이어요. 작은 점은 화면 확대나 「목록에서 단자 골라 연결하기」로 눌러요.',
+  '② 배치에서 기구를 작업판의 알맞은 자리로 끌어다 놓고(눌러서 골라도 돼요), ③ 결선·배관에서 단자에서 다른 단자로 끌어 이어요. 작은 점은 화면 확대나 「목록에서 단자 골라 연결하기」로 눌러요.',
   '④ 운전·측정은 배치와 연결이 모두 도면과 같아야 동작해요. 채점을 한 번 하면 「모범 조작 시연 보기」가 열려요.'
 ];
 MISSIONS.forEach(m => { if(CERT_BOARD[m.id]) m.sim.board = CERT_BOARD[m.id]; if(WS_META[m.id]){ m.goal = WS_META[m.id]; m.tips = WS_TIPS.slice(); } });
@@ -4456,7 +4468,7 @@ const OFF_FLOW = {
   elev: '큐넷 공개문제 승강기기능사(2022-02-28) 기준이에요. 과제명은 「와이어로프 끝부분 처리작업 및 승강기 운전 제어회로 구성」이고 공개문제는 1~10번이에요. 시험시간 3시간 30분.',
   ecircuit: '큐넷 공개문제 전자기능사(2026년 기능사 제1회부터 시행, 거버파일 포함) 기준이에요. [과제1] 회로스케치(공통, 4시간)와 [과제2] 조립 및 측정 1~6형이에요.'
 };
-const WS_TIPS2 = ['① 도면에서 번호와 단자·핀 이름을 먼저 읽어요.', '③ 결선·배관에서 전선 색을 고르고 단자 두 곳을 차례로 눌러 이어요. 전선 색은 표시용이고 전기 동작과는 상관없어요. 「자석」으로 작업 위치를 표시하고, 「도통」으로 벨테스터 시험을 해요. 「↶ 되돌리기」로 한 단계씩 되돌려요.', '④ 운전·측정에서 전원을 올리면 「전류 흐름 표시」로 활선을 볼 수 있어요. 채점을 한 번 하면 「모범 조작 시연 보기」가 열려요.'];
+const WS_TIPS2 = ['① 도면에서 번호와 단자·핀 이름을 먼저 읽어요. ② 배치에서는 기구함의 기구를 작업판의 알맞은 자리로 끌어다 놓아요(기구를 누른 뒤 자리를 눌러도 돼요).', '③ 결선·배관에서 전선·호스 색을 고르고 단자에서 다른 단자로 끌어 이어요(두 번 눌러도 이어져요). 전선 색은 표시용이고 전기 동작과는 상관없어요. 「자석」으로 작업 위치를 표시하고, 「도통」으로 벨테스터 시험을 해요. 「↶ 되돌리기」로 한 단계씩 되돌려요.', '④ 운전·측정에서 전원을 올리면 「전류 흐름 표시」로 활선을 볼 수 있어요. 채점을 한 번 하면 「모범 조작 시연 보기」가 열려요.'];
 
 /* v79 실습 중 공개문제 기준으로 교체할 것들을 먼저 떼어 낸다 */
 (function(){
@@ -4603,7 +4615,7 @@ function auPlcBoard(k){
         {k:'t3', label: V.cyc === 'all' ? '연속동작: PB3으로 공작물 소진까지 운전' : `연속동작: PB3으로 ${V.cyc}사이클 운전 후 정지`, when: (st, c) => !!(st.f && st.f.cont)},
         {k:'t4', label:'비상정지 SW4: 누르면 정지·적색 점멸, 해제 후 복귀 확인', when: (st, c) => !!(st.f && st.f.emg)}
       ],
-      demo: [{k:'pb1', v:true, wait: 2700}, {k:'pb2', v:true, wait: 3200}, {k:'pb3', v:true, wait: 9200}, {k:'emg', v:true, wait: 500}, {k:'emg', v:false, wait: 500}]}
+      demo: (() => { const ms = (13 + 2 * ((V.rep || 1) - 1)) * 200, cw = ((V.cyc === 'all' || V.cyc === 'metal2') ? 3 : V.cyc) * ms + 800; return [{k:'pb1', v:true, wait: 2700}, {k:'pb2', v:true, wait: Math.max(3200, ms + 800)}, {k:'pb3', v:true, wait: Math.max(9200, cw)}, {k:'emg', v:true, wait: 500}, {k:'emg', v:false, wait: 500}]; })()}
   };
 }
 function auPlcCalc(st, V, k){
@@ -4648,16 +4660,27 @@ function auPlcCalc(st, V, k){
   return {read, live: wsLiveSvg(live, '0 0 720 280', 'PLC 공정 동작'), note: state.emg ? (V.emg === 'pause' ? '일시정지: 가공모터 정지, 가공실린더 하강 상태면 유지. 해제하면 남은 동작을 이어서 해요.' : V.emg === 'resume' ? '적색 점멸 중 — 해제하면 남은 동작을 이어서 해요.' : '적색 점멸 중 — 해제하면 ' + (V.emg === 'reset2' ? '2초 뒤 ' : '') + '초기화해요.') : (state.step ? '스텝 진행: ' + steps[state.step] : (V.req[2].slice(0, 0) + 'PB1·PB2·PB3로 동작을 시작해요. 부가조건: ' + V.lamp)), again, tick: 350};
 }
 function auPlcLive(state, pos, lamps, matFe, magOn, V){
-  const cyl = (x, y, name, ext, up) => `<rect x="${x}" y="${y}" width="70" height="34" rx="4" fill="#e8eef5" stroke="#14213d" stroke-width="2"/><rect x="${x + 70}" y="${y + 9}" width="${ext ? 46 : 14}" height="16" fill="#9fb3c8" stroke="#14213d"/><text x="${x + 35}" y="${y - 6}" text-anchor="middle" font-size="12" font-weight="700" fill="#14213d">${name}</text>`;
+  const cyl = (x, y, name, ext) => `<rect x="${x}" y="${y}" width="70" height="34" rx="4" fill="#e8eef5" stroke="#14213d" stroke-width="2"/><rect x="${x + 70}" y="${y + 9}" width="${ext ? 46 : 14}" height="16" fill="#9fb3c8" stroke="#14213d"/><text x="${x + 35}" y="${y - 6}" text-anchor="middle" font-size="12" font-weight="700" fill="#14213d">${name}</text>`;
   const lamp = (x, y, name, on, col) => `<circle cx="${x}" cy="${y}" r="13" fill="${on ? col : '#dde3ea'}" stroke="#14213d" stroke-width="2"/><text x="${x}" y="${y + 28}" text-anchor="middle" font-size="11" fill="#14213d">${name}</text>`;
+  const step = state.step, conv = step === 9 || step === 10, drillOn = step === 2 || step === 3;
+  let wx = 118, wy = 174, showW = false;
+  if(step >= 1 && step <= 11){ showW = true; wx = step === 1 ? 150 : step <= 6 ? 210 : step === 7 ? 246 : step === 8 ? 282 : step === 9 ? 350 : step === 10 ? 420 : 452; if(step === 11){ wx = 452; wy = 196; } }
+  if(step === 0 && magOn) showW = false;
+  const magPieces = [0, 1, 2].map(i => `<rect x="${60 + i * 18}" y="88" width="14" height="14" rx="2" fill="${matFe ? '#94a3b8' : '#e2b04a'}" stroke="#14213d"/>`).join('');
+  const wo = `<rect x="${wx}" y="${wy}" width="24" height="16" rx="3" fill="${matFe ? '#94a3b8' : '#e2b04a'}" stroke="#14213d" stroke-width="1.6"/><text x="${wx + 12}" y="${wy - 4}" text-anchor="middle" font-size="9" fill="#14213d">${matFe ? '금속' : '비금속'}</text>`;
+  const drill = `<g transform="rotate(${drillOn ? (Date.now() / 2) % 360 : 0} 245 116)"><rect x="228" y="98" width="34" height="26" rx="4" fill="#4a5058" stroke="#22262a"/><path d="M236 108H254M245 100V124" stroke="#ddd" stroke-width="3"/></g><rect x="239" y="${step === 3 ? 124 : 116}" width="12" height="${step === 3 ? 48 : 22}" fill="#64748b" stroke="#14213d"/><text x="245" y="92" text-anchor="middle" font-size="10" fill="#14213d">M1 드릴 ${drillOn ? '회전 ●' : '정지'}</text>`;
+  const sens = `<circle cx="430" cy="190" r="8" fill="${step === 10 ? (matFe ? '#f1c40f' : '#38bdf8') : '#dde3ea'}" stroke="#14213d" stroke-width="1.6"/><text x="430" y="176" text-anchor="middle" font-size="10" fill="#14213d">${step === 10 ? (matFe ? 'S4 금속 감지' : 'S3 비금속 감지') : 'S3/S4 센서'}</text>`;
   let s = `<rect x="8" y="8" width="704" height="264" rx="12" fill="#fff" stroke="#d3dae3"/>
-  <text x="24" y="32" font-size="14" font-weight="700" fill="#14213d">컨베이어 시스템 — 공정 순서도 진행 상태</text>
-  <rect x="40" y="60" width="90" height="50" rx="6" fill="#f1f5f9" stroke="#14213d"/><text x="85" y="82" text-anchor="middle" font-size="12" fill="#14213d">매거진</text><text x="85" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="${magOn ? '#1d7a42' : '#8a94a6'}">${magOn ? '공작물 있음' : '비어 있음'}</text>
-  ${cyl(220, 62, '공급 CYL1', pos.sup)}${cyl(360, 62, '가공 CYL2', pos.work, true)}${cyl(500, 62, '송출 CYL3', pos.out)}${cyl(360, 150, '배출 CYL4', pos.ej)}
-  <rect x="60" y="196" width="420" height="26" rx="13" fill="#f1f5f9" stroke="#14213d"/><path d="M70 209H468" stroke="${state.step === 9 || state.step === 10 ? '#b7791f' : '#9fb3c8'}" stroke-width="6" stroke-dasharray="14 10"/>
-  <text x="270" y="244" text-anchor="middle" font-size="12" fill="#14213d">컨베이어 M2 ${state.step === 9 || state.step === 10 ? '구동 중 ▶' : '정지'} · 가공모터 M1(드릴) ${state.step === 2 || state.step === 3 ? '회전 ●' : '정지'} · 판별: ${matFe ? '금속 S4' : '비금속 S3'}</text>
-  ${lamp(560, 205, 'PL1 적색', lamps.PL1, '#e74c3c')}${lamp(610, 205, 'PL2 황색', lamps.PL2, '#f1c40f')}${lamp(660, 205, 'PL3 녹색', lamps.PL3, '#27ae60')}
-  <rect x="520" y="60" width="170" height="100" rx="8" fill="#f8fafc" stroke="#d3dae3"/><text x="605" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="#14213d">현재 스텝</text><text x="605" y="106" text-anchor="middle" font-size="13" fill="#14213d">${state.emg ? '비상정지 — 적색 점멸' : ['대기','공급 전진','가공모터 회전','가공 하강','가공 상승','가공모터 정지','공급 후진','송출 전진','송출 후진','컨베이어 구동','재질 판별','배출·저장','컨베이어 정지','사이클 종료'][state.step]}</text><text x="605" y="128" text-anchor="middle" font-size="12" fill="#4a5568">사이클 ${state.cyc} · 반복 ${V.rep}회</text><text x="605" y="148" text-anchor="middle" font-size="11" fill="#4a5568">${V.cyc === 'all' || V.cyc === 'metal2' ? '소진/목표까지 연속' : V.cyc + '사이클 연속'}</text>`;
+  <text x="24" y="32" font-size="14" font-weight="700" fill="#14213d">컨베이어 공정 라인 — 매거진 → 공급 → 가공 → 송출 → 판별 → 배출</text>
+  <rect x="40" y="60" width="90" height="50" rx="6" fill="#f1f5f9" stroke="#14213d"/><text x="85" y="78" text-anchor="middle" font-size="12" fill="#14213d">매거진</text>${magOn ? magPieces : `<text x="85" y="98" text-anchor="middle" font-size="11" fill="#8a94a6">비어 있음</text>`}
+  ${cyl(220, 62, '공급 CYL1', pos.sup)}${cyl(360, 62, '가공 CYL2', pos.work)}${cyl(500, 62, '송출 CYL3', pos.out)}${cyl(360, 150, '배출 CYL4', pos.ej)}
+  ${drill}
+  <rect x="60" y="192" width="420" height="22" rx="11" fill="#f1f5f9" stroke="#14213d"/><path d="M70 203H468" stroke="${conv ? '#b7791f' : '#9fb3c8'}" stroke-width="6" stroke-dasharray="${conv ? '10 8' : '14 10'}" class="${conv ? 'wsflow' : ''}"/>
+  ${sens}${showW ? wo : ''}
+  <rect x="448" y="232" width="70" height="22" rx="4" fill="#f8fafc" stroke="#14213d" stroke-dasharray="${step === 11 ? '0' : '4 3'}"/><text x="483" y="247" text-anchor="middle" font-size="10" fill="#14213d">${step === 11 ? '배출·저장 ✓' : '배출함'}</text>
+  <text x="270" y="244" text-anchor="middle" font-size="12" fill="#14213d">컨베이어 M2 ${conv ? '구동 중 ▶' : '정지'} · 판별: ${matFe ? '금속 S4' : '비금속 S3'}</text>
+  ${lamp(580, 205, 'PL1 적색', lamps.PL1, '#e74c3c')}${lamp(630, 205, 'PL2 황색', lamps.PL2, '#f1c40f')}${lamp(680, 205, 'PL3 녹색', lamps.PL3, '#27ae60')}
+  <rect x="520" y="60" width="180" height="110" rx="8" fill="#f8fafc" stroke="#d3dae3"/><text x="610" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="#14213d">현재 스텝</text><text x="610" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="#0b7a70">${state.emg ? '비상정지 — 적색 점멸' : ['대기','공급 전진','가공모터 회전','가공 하강','가공 상승','가공모터 정지','공급 후진','송출 전진','송출 후진','컨베이어 구동','재질 판별','배출·저장','컨베이어 정지','사이클 종료'][step]}</text><text x="610" y="130" text-anchor="middle" font-size="12" fill="#4a5568">사이클 ${state.cyc} · 반복 ${V.rep}회</text><text x="610" y="150" text-anchor="middle" font-size="11" fill="#4a5568">${V.cyc === 'all' || V.cyc === 'metal2' ? '소진/목표까지 연속' : V.cyc + '사이클 연속'}</text>`;
   return s;
 }
 for(let k = 1; k <= 20; k++) OC('au-plc-' + String(k).padStart(2, '0'), 'auto', '시험 2 · PLC제어작업', `PLC제어 ${k}형`, '공개문제 [시험 2] ' + k + '형',
@@ -4998,7 +5021,10 @@ function elBoard(k){
         ...(V.fr ? [{k:'fr', t:'toggle', label:'FR 과부하 접점', act: (st, v) => { if(v){ st.run = false; st.frSeen = true; } }}] : [])
       ],
       calc: (st) => { const on = !!st.run && !st.eocr, el = st.startAt ? (Date.now() - st.startAt) / 1000 : 0, timer = el >= (+st.t || 3);
-        const live = wsPanel(20, 14, 680, 250, '승강기 운전 제어회로 ' + k + '번 — 동작 상태', '') + wsLed(80, 90, on, 'MC1(정)') + wsLed(80, 120, false, 'MC2(역)') + wsLed(80, 150, timer && on, '타이머 T 동작(' + st.t + '초)') + wsLed(300, 90, on, 'RL 운전') + wsLed(300, 120, !!st.eocr, 'EOCR 트립') + wsLed(300, 150, !!st.fr, 'FR 과부하') + `<circle cx="560" cy="120" r="46" fill="#4a5058" stroke="#22262a" stroke-width="3"/><g class="${on ? 'wsfan' : ''}" style="transform-origin:560px 120px"><path d="M540 120H580M560 100V140" stroke="#ddd" stroke-width="5"/></g><text x="560" y="184" text-anchor="middle" font-size="12" fill="#14213d">${on ? '전동기 운전' : '정지'}</text>`;
+        const cyc = on ? ((el % 6) < 3 ? (el % 3) / 3 : 1 - ((el % 3) / 3)) : 0, carY = 172 - 118 * cyc, flr = cyc < .34 ? 1 : cyc < .67 ? 2 : 3;
+        const doorTxt = st.door ? `<rect x="616" y="${carY + 13}" width="24" height="20" fill="none" stroke="#fff" stroke-width="2"/><rect x="648" y="${carY + 13}" width="24" height="20" fill="none" stroke="#fff" stroke-width="2"/>` : `<text x="644" y="${carY + 62}" text-anchor="middle" font-size="11" font-weight="700" fill="#c0392b">도어 열림 — 인터록</text>`;
+        const shaft = `<rect x="598" y="36" width="92" height="224" rx="8" fill="#f1f5f9" stroke="#14213d" stroke-width="2"/><line x1="598" y1="176" x2="690" y2="176" stroke="#94a3b8" stroke-dasharray="4 3"/><line x1="598" y1="114" x2="690" y2="114" stroke="#94a3b8" stroke-dasharray="4 3"/><line x1="598" y1="52" x2="690" y2="52" stroke="#94a3b8" stroke-dasharray="4 3"/><text x="676" y="172" font-size="10" fill="#4a5568">1F</text><text x="676" y="110" font-size="10" fill="#4a5568">2F</text><text x="676" y="48" font-size="10" fill="#4a5568">3F</text><rect x="606" y="${carY}" width="76" height="46" rx="6" fill="${on ? (st.eocr ? '#c0392b' : '#0b7a70') : '#cbd5e1'}" stroke="#14213d" stroke-width="2"/>${st.door ? doorTxt : ''}<text x="644" y="${carY + 28}" text-anchor="middle" font-size="12" font-weight="700" fill="${on ? '#fff' : '#14213d'}">카 ${on ? flr + '층' : '정지'}</text>`;
+        const live = wsPanel(20, 14, 680, 250, '승강기 운전 제어회로 ' + k + '번 — 동작 상태', '') + wsLed(52, 70, on, 'MC1(정)') + wsLed(52, 98, false, 'MC2(역)') + wsLed(52, 126, timer && on, '타이머 T 동작(' + st.t + '초)') + wsLed(52, 154, on, 'RL 운전') + wsLed(52, 182, !!st.eocr, 'EOCR 트립') + wsLed(52, 210, !!st.fr, 'FR 과부하') + `<circle cx="300" cy="120" r="40" fill="#4a5058" stroke="#22262a" stroke-width="3"/><g class="${on ? 'wsfan' : ''}" style="transform-origin:300px 120px"><path d="M282 120H318M300 102V138" stroke="#ddd" stroke-width="5"/></g><text x="300" y="180" text-anchor="middle" font-size="12" fill="#14213d">${on ? '전동기 운전' : '정지'}</text>` + shaft;
         return {read: [{l:'도어', v: st.door ? '닫힘' : '열림(인터록)'}, {l:'운전', v: on ? 'ON' : 'OFF'}, {l:'타이머', v: on ? (timer ? '시간 도달' : el.toFixed(1) + '초') : '—'}, {l:'EOCR', v: st.eocr ? '트립' : '정상'}], live: wsLiveSvg(live, '0 0 720 280', '승강기 제어회로 동작'), note: st.eocr ? 'EOCR 트립 — YL 표시, 운전 정지.' : (!st.door ? '도어 열림 — 인터록으로 출발하지 않아요.' : (on ? 'MC1 ON — 전동기 운전, RL 점등.' : 'PB1을 누르면 MC1이 붙어 운전해요.')), again: on && !timer, tick: 300};
       },
       tasks: [
@@ -15833,7 +15859,7 @@ const CHECK = {
 };
 
 /* ---------- 화면 ---------- */
-const APP_VER = 80;
+const APP_VER = 81;
 /* 자동 화면 확인을 실제로 돌린 버전과 실습 수. 돌리지 않은 버전에서는 소개에 확인했다고 적지 않아요 */
 const CHECKED = {ver:57, n:178};
 const View = $('#view');
@@ -16513,7 +16539,7 @@ function stepSum(m, r, box){
 function stageFor(m){
   const t = m.sim && m.sim.type;
   if(t === 'cert') return certStage(m);
-  if(t === 'proc') return procStage(m);
+  if(t === 'proc') return (m.sim.board && m.sim.board.kit) ? kitStage(m) : procStage(m);
   if(t === 'plc') return plcStage(m);
   if(t === 'seq') return seqStage(m);
   if(t === 'wb') return wbStage(m);
@@ -16550,10 +16576,10 @@ function certStage(m){
     selDev: -1, selTerm: '', zoom: 1,
     mag: Object.assign({}, saved.mag || {}), wc: saved.wc || '', tool: 'wire', probe: [], hist: [], liveSet: null, flowOn: saved.flowOn !== false,
     run: Object.assign({}, JSON.parse(JSON.stringify(R.init || {})), saved.run || {}),
-    done: Object.assign({}, saved.done || {})
+    done: Object.assign({}, saved.done || {}), kit: saved.kit || {}
   };
   let runTimer = 0, runBuilt = false, runEls = {}, flash = '';
-  const save = () => { if(rec){ rec.cert = {place: st.place, wires: st.wires, run: st.run, done: st.done, mag: st.mag, wc: st.wc, flowOn: st.flowOn}; Store.save(); } };
+  const save = () => { if(rec){ rec.cert = {place: st.place, wires: st.wires, run: st.run, done: st.done, mag: st.mag, wc: st.wc, flowOn: st.flowOn, kit: st.kit}; Store.save(); } };
   const COLORS = B.colors || WS_COLORS;
   const wcOf = k => COLORS.find(c => c[0] === k) || null;
   const snap = () => { st.hist.push(JSON.stringify({wires: st.wires, mag: st.mag})); if(st.hist.length > 60) st.hist.shift(); };
@@ -16618,8 +16644,19 @@ function certStage(m){
   const msg = h('p', {class:'pl wsmsg', 'aria-live':'polite'}), body = h('div', {class:'wsboard'});
   const tabs = h('div', {class:'certabs wsabs', role:'group', 'aria-label':'실습 순서'});
   const MODES = [['draw', '① 도면'], ['lay', '② 배치'], ['wire', '③ 결선·배관'], ['run', '④ 운전·측정']];
+  if(B.kit) MODES.push(['kit', B.kit.tab || '⑤ 직접 시공']);
+  let kitInst = null;
 
   function setFlash(t){ flash = t || ''; }
+  function connect(a, key){
+    const k = keyOf(a, key);
+    if(st.wires.some(w => keyOf(w[0], w[1]) === k)){ setFlash(`이미 연결된 단자예요: ${termLabel(a)} — ${termLabel(key)}`); st.selTerm = ''; draw(); return; }
+    snap(); st.selTerm = ''; st.wires.push(st.wc ? [a, key, st.wc] : [a, key]); save();
+    const cn = st.wc && wcOf(st.wc) ? ` (${wcOf(st.wc)[1]} 전선)` : '';
+    if(isShort(a, key)) setFlash(`⚠ 단락! ${termLabel(a)}와(과) ${termLabel(key)}를 이으면 안 돼요. 아래 「내 연결」에서 그 선을 빼요.`);
+    else setFlash(`${termLabel(a)} ↔ ${termLabel(key)} 연결${cn}`);
+    draw();
+  }
   function onTerm(key){
     if(st.mode !== 'wire') return;
     if(st.tool === 'mag'){ if(st.mag[key]) delete st.mag[key]; else st.mag[key] = 1; save(); setFlash(st.mag[key] ? `빨간 자석을 붙였어요: ${termLabel(key)}` : `자석을 뗐어요: ${termLabel(key)}`); draw(); return; }
@@ -16632,13 +16669,7 @@ function certStage(m){
     }
     if(!st.selTerm){ st.selTerm = key; draw(); return; }
     if(st.selTerm === key){ st.selTerm = ''; draw(); return; }
-    const a = st.selTerm, k = keyOf(a, key);
-    if(st.wires.some(w => keyOf(w[0], w[1]) === k)){ setFlash(`이미 연결된 단자예요: ${termLabel(a)} — ${termLabel(key)}`); st.selTerm = ''; draw(); return; }
-    snap(); st.selTerm = ''; st.wires.push(st.wc ? [a, key, st.wc] : [a, key]); save();
-    const cn = st.wc && wcOf(st.wc) ? ` (${wcOf(st.wc)[1]} 전선)` : '';
-    if(isShort(a, key)) setFlash(`⚠ 단락! ${termLabel(a)}와(과) ${termLabel(key)}를 이으면 안 돼요. 아래 「내 연결」에서 그 선을 빼요.`);
-    else setFlash(`${termLabel(a)} ↔ ${termLabel(key)} 연결${cn}`);
-    draw();
+    connect(st.selTerm, key);
   }
   function drawDgm(){
     msg.textContent = flash || '도면의 번호와 단자 이름을 먼저 읽어요. 그다음 ② 배치에서 기구를 놓고 ③ 결선·배관에서 단자를 이어요.';
@@ -16651,22 +16682,58 @@ function certStage(m){
       h('details', {class:'wsalt'}, h('summary', null, '기구 내부 결선·핀 번호 빠른 도움말'), h('ul', {class:'wsdlg'}, ...dev.map(d => h('li', null, h('b', null, d.n), ' · ', (d.d || ''), d.hp ? ' — ' + d.hp : '', ' · 단자: ' + ((d.t || []).map(t => t[1]).join(', ') || '없음')))))
     );
   }
+  /* v81: ② 배치 — 작업판(SVG)에 기구를 끌어다 놓기. 놓인 기구를 끌어 옮기거나 누르면 빼요. */
+  function laySvg(inter){
+    let s = wsSvgOpen(B.vb, B.board + ' 기구 배치판');
+    s += '<g>';
+    st.place.forEach((di, si) => {
+      const sl = dev[si], nm = sl.sn || ((si + 1) + '번 자리');
+      if(di >= 0) s += `<g class="wsslotg placed" data-slot="${si}"${inter ? ' tabindex="0" role="button"' : ''} aria-label="${esc(dev[di].n)} — ${esc(nm)} 자리"><rect class="hitb" x="${sl.x}" y="${sl.y}" width="${sl.w}" height="${sl.h}" rx="9"/>` + svgComp(dev[di], sl.x, sl.y, {terms: false, interactive: false}) + '</g>';
+      else s += `<g class="wsslotg empty" data-slot="${si}"${inter ? ' tabindex="0" role="button"' : ''} aria-label="${esc(nm)} 비어 있음"><rect x="${sl.x}" y="${sl.y}" width="${sl.w}" height="${sl.h}" rx="9"/><text x="${sl.x + sl.w / 2}" y="${sl.y + sl.h / 2 - 4}" text-anchor="middle">${esc(nm)}</text><text class="sn2" x="${sl.x + sl.w / 2}" y="${sl.y + sl.h / 2 + 12}" text-anchor="middle">${si + 1}번 자리 · 비어 있음</text></g>`;
+    });
+    s += '</g></svg>'; return s;
+  }
   function drawLay(){
-    msg.textContent = flash || `기구함에서 기구를 누른 뒤 실습판 자리를 눌러 놓아요. (${st.place.filter(v => v >= 0).length}/${dev.length}) 놓은 기구를 다시 누르면 빼요.`;
+    msg.textContent = flash || `기구함의 기구를 작업판의 알맞은 자리로 끌어다 놓아요. (${st.place.filter(v => v >= 0).length}/${dev.length}) 놓인 기구를 끌어 옮기거나 누르면 다시 빼요.`;
     const tray0 = dev.map((_, i) => i).filter(i => !st.place.includes(i));
     const tray = tray0.slice(); if(tray.length > 2){ tray.push(tray.shift()); tray.reverse(); }
+    const placeAt = (si, devIdx, fromSlot) => {
+      if(si < 0 || si >= dev.length || devIdx < 0) return;
+      if(fromSlot != null && fromSlot >= 0) st.place[fromSlot] = -1;
+      const prev = st.place.indexOf(devIdx); if(prev >= 0) st.place[prev] = -1;
+      const occ = st.place[si]; if(occ >= 0 && fromSlot != null && fromSlot >= 0) st.place[fromSlot] = occ;
+      st.place[si] = devIdx; st.selDev = -1;
+      flash = si === devIdx ? `✓ ${dev[devIdx].n} — ${dev[si].sn || ((si + 1) + '번 자리')} 자리에 맞게 놓았어요.` : `${dev[devIdx].n}을(를) 놓았어요. 이 자리는 「${dev[si].sn || ((si + 1) + '번 자리')}」 자리예요.`;
+      save(); draw();
+    };
+    const dragPart = (ev, devIdx, fromSlot) => {
+      if(ev.button != null && ev.button > 0) return;
+      ev.preventDefault();
+      const ghost = h('div', {class:'wsghost'}, dev[devIdx].n); document.body.append(ghost);
+      const hit = e2 => { const el = document.elementFromPoint(e2.clientX, e2.clientY); return el && el.closest ? el.closest('[data-slot]') : null; };
+      const over = g => { $$('.wsslotg[data-over]', body).forEach(x => x.removeAttribute('data-over')); if(g) g.setAttribute('data-over', '1'); };
+      const move = e2 => { ghost.style.left = e2.clientX + 'px'; ghost.style.top = e2.clientY + 'px'; over(hit(e2)); };
+      const up = e2 => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up); const g = hit(e2); ghost.remove(); over(null); st.lastLayDrag = Date.now(); if(g){ placeAt(+g.getAttribute('data-slot'), devIdx, fromSlot); } else { flash = '작업판 밖에 놓았어요. 기구가 기구함으로 돌아갔어요.'; save(); draw(); } };
+      document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+      ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px';
+    };
     body.replaceChildren(
       h('h3', null, B.board + ' · 기구 배치'),
-      h('p', {class:'snote'}, '자리 이름과 도면의 위치를 보고 알맞은 기구를 놓아요.'),
-      h('div', {class:'certslots wsslots'}, ...st.place.map((v, i) => h('button', {class:'certslot', type:'button', 'data-slot': i, 'data-on': v >= 0 ? '1' : '',
-        onclick: () => { if(v >= 0){ st.place[i] = -1; } else if(st.selDev >= 0){ const prev = st.place.indexOf(st.selDev); if(prev >= 0) st.place[prev] = -1; st.place[i] = st.selDev; st.selDev = -1; } save(); draw(); }},
-        h('small', null, dev[i].sn || ((i + 1) + '번 자리')), v >= 0 ? dev[v].n : '비어 있음', v >= 0 ? h('small', null, dev[v].d || '') : null))),
-      h('h4', null, '기구함'),
-      h('div', {class:'certtray'}, ...(tray.length ? tray.map(i => h('button', {class:'btn', type:'button', 'data-dev': dev[i].k, 'aria-pressed':String(st.selDev === i), onclick: () => { st.selDev = st.selDev === i ? -1 : i; draw(); }}, dev[i].n)) : [h('p', {class:'pl'}, '기구를 모두 놓았어요. ③ 결선·배관으로 가요.')]))
+      h('p', {class:'snote'}, '자리 이름과 도면의 위치를 보고 알맞은 기구를 끌어다 놓아요. 휴대폰에서는 기구함에서 기구를 누른 뒤 자리를 눌러도 돼요.'),
+      zoomBar(laySvg, inner => {
+        inner.parentNode.classList.add('wslayscroll');
+        inner.onpointerdown = e => { const g = e.target.closest && e.target.closest('[data-slot]'); if(!g) return; const si = +g.getAttribute('data-slot'); const di = st.place[si]; if(di < 0) return; dragPart(e, di, si); };
+        inner.onclick = e => { if(Date.now() - (st.lastLayDrag || 0) < 500) return; const g = e.target.closest && e.target.closest('[data-slot]'); if(!g) return; const si = +g.getAttribute('data-slot'); if(st.place[si] >= 0 && st.selDev < 0){ st.place[si] = -1; flash = '놓인 기구를 기구함으로 뺐어요.'; save(); draw(); return; } if(st.selDev >= 0) placeAt(si, st.selDev, null); };
+        inner.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ const g = e.target.closest && e.target.closest('[data-slot]'); if(!g) return; e.preventDefault(); const si = +g.getAttribute('data-slot'); if(st.selDev >= 0) placeAt(si, st.selDev, null); else if(st.place[si] >= 0){ st.place[si] = -1; save(); draw(); } } };
+      }),
+      h('h4', null, `기구함 (${tray.length})`),
+      ...(st.selDev >= 0 ? [h('p', {class:'snote'}, `「${dev[st.selDev].n}」을(를) 골랐어요. 작업판의 자리를 누르세요.`)] : []),
+      h('div', {class:'certtray wstray'}, ...(tray.length ? tray.map(i => h('button', {class:'btn wsdraggable', type:'button', 'data-dev': dev[i].k, 'aria-pressed':String(st.selDev === i), onpointerdown: e => { dragPart(e, i, null); }, onclick: () => { if(Date.now() - (st.lastLayDrag || 0) < 500) return; st.selDev = st.selDev === i ? -1 : i; draw(); }}, dev[i].n)) : [h('p', {class:'pl'}, '기구를 모두 놓았어요. ③ 결선·배관으로 가요.')])),
+      h('details', {class:'wsalt'}, h('summary', null, '기구 이름·자리 빠른 목록'), h('ol', {class:'wsdlg'}, ...dev.map((d, i) => h('li', null, h('b', null, (i + 1) + '.'), d.sn ? d.sn + ' 자리' : (i + 1) + '번 자리', ' — ', d.n, d.d ? ' · ' + d.d : ''))))
     );
   }
   function drawWire(){
-    msg.textContent = flash || (st.tool === 'mag' ? '단자를 눌러 빨간 자석을 붙이거나 떼요.' : st.tool === 'test' ? '벨테스터: 전원을 내린 상태에서 단자 두 곳을 차례로 눌러 도통을 확인해요.' : st.selTerm ? `「${termLabel(st.selTerm)}」을 골랐어요. 이을 단자를 눌러요.` : `실습판의 단자 두 곳을 차례로 눌러 연결해요. (${st.wires.length}/${links.length}) 전선 색을 고르고, 작은 점은 화면 확대나 아래 목록으로 눌러요.`);
+    msg.textContent = flash || (st.tool === 'mag' ? '단자를 눌러 빨간 자석을 붙이거나 떼요.' : st.tool === 'test' ? '벨테스터: 전원을 내린 상태에서 단자 두 곳을 차례로 눌러 도통을 확인해요.' : st.selTerm ? `「${termLabel(st.selTerm)}」을 골랐어요. 이을 단자를 눌러요.` : `실습판의 단자에서 다른 단자로 끌어 연결해요(두 번 눌러도 이어져요). (${st.wires.length}/${links.length}) 전선 색을 고르고, 작은 점은 화면 확대나 아래 목록으로 눌러요.`);
     const termBtns = [];
     dev.forEach(d => { if(st.place.indexOf(dev.indexOf(d)) < 0) return; (d.t || []).forEach(t => { const key = d.k + '.' + t[0]; termBtns.push(h('button', {class:'btn sm', type:'button', 'data-term-btn': key, 'aria-pressed':String(st.selTerm === key || st.probe.includes(key)), onclick: () => onTerm(key)}, d.n + ' ' + t[1])); }); });
     const tb = (k, t, a) => h('button', {class:'btn sm wstoolb', type:'button', 'data-tool':k, 'aria-pressed':String((st.tool || 'wire') === k), 'aria-label':a || t, onclick: () => { st.tool = k; st.selTerm = ''; st.probe = []; flash = ''; draw(); }}, t);
@@ -16676,8 +16743,32 @@ function certStage(m){
       h('div', {class:'wsbar'}, h('div', {class:'wscl', role:'group', 'aria-label':'전선 색'}, h('span', {class:'snote'}, '전선 색'), ...COLORS.map(chip)),
         h('div', {class:'wstb', role:'group', 'aria-label':'실습 도구'}, tb('wire', '결선'), tb('mag', '자석'), tb('test', '도통'), h('button', {class:'btn sm wstoolb', type:'button', id:'wsUndo', onclick: undo}, '↶ 되돌리기'), Object.keys(st.mag).length ? h('button', {class:'btn sm wstoolb', type:'button', id:'wsMagClr', onclick: () => { snap(); st.mag = {}; save(); draw(); }}, '자석 지우기') : null)),
       zoomBar(wireSvg, inner => {
-        inner.onclick = e => { const g = e.target.closest && e.target.closest('[data-term]'); if(g) onTerm(g.getAttribute('data-term')); };
-        inner.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ const g = e.target.closest && e.target.closest('[data-term]'); if(g){ e.preventDefault(); onTerm(g.getAttribute('data-term')); } } };
+        /* v81: 단자에서 다른 단자로 끌어서 전선 잇기 (마우스·터치). 짧게 누르면 기존처럼 두 번 눌러 잇기 */
+        const NS = 'http://www.w3.org/2000/svg'; let drag = null;
+        const svgEl = () => inner.querySelector('svg');
+        const toSvg = e2 => { const sv = svgEl(), r = sv.getBoundingClientRect(), vb = (B.vb || '0 0 760 540').split(/\s+/).map(Number); return {x: (e2.clientX - r.left) / r.width * vb[2] + vb[0], y: (e2.clientY - r.top) / r.height * vb[3] + vb[1]}; };
+        const end = () => { if(drag && drag.line && drag.line.parentNode) drag.line.parentNode.removeChild(drag.line); drag = null; };
+        inner.onpointerdown = e2 => {
+          if(st.tool !== 'wire') return; if(e2.button != null && e2.button > 0) return;
+          const g = e2.target.closest && e2.target.closest('[data-term]'); if(!g) return;
+          const sv = svgEl(); if(!sv) return;
+          const key = g.getAttribute('data-term'); drag = {key, x: e2.clientX, y: e2.clientY, moved: false};
+          drag.line = document.createElementNS(NS, 'path'); drag.line.setAttribute('class', 'wspathdrag'); sv.append(drag.line);
+          try{ g.setPointerCapture && g.setPointerCapture(e2.pointerId); }catch(_){}
+        };
+        inner.onpointermove = e2 => {
+          if(!drag) return; if(!drag.moved && Math.hypot(e2.clientX - drag.x, e2.clientY - drag.y) < 8) return; drag.moved = true;
+          const a = posOf(drag.key); if(a) drag.line.setAttribute('d', wsPathD(a, toSvg(e2)));
+        };
+        inner.onpointerup = e2 => {
+          if(!drag) return; const d = drag; if(!d.moved){ end(); return; }
+          const el = document.elementFromPoint(e2.clientX, e2.clientY), g = el && el.closest ? el.closest('[data-term]') : null; end();
+          st.lastDragAt = Date.now();
+          if(g && g.getAttribute('data-term') !== d.key){ st.selTerm = ''; connect(d.key, g.getAttribute('data-term')); } else { setFlash('전선 연결을 취소했어요.'); draw(); }
+        };
+        inner.onpointercancel = end;
+        inner.onclick = e2 => { if(Date.now() - (st.lastDragAt || 0) < 500) return; const g = e2.target.closest && e2.target.closest('[data-term]'); if(g) onTerm(g.getAttribute('data-term')); };
+        inner.onkeydown = e2 => { if(e2.key === 'Enter' || e2.key === ' '){ const g = e2.target.closest && e2.target.closest('[data-term]'); if(g){ e2.preventDefault(); onTerm(g.getAttribute('data-term')); } } };
       }),
       st.tool === 'test' && st.probe.length ? h('p', {class:'snote', 'aria-live':'polite'}, `리드: ${st.probe.map(termLabel).join(' · ')}`) : null,
       h('details', {class:'wsalt'}, h('summary', null, '목록에서 단자 골라 연결하기'), h('div', {class:'certterms'}, ...termBtns)),
@@ -16798,12 +16889,15 @@ function certStage(m){
     if(st.mode === 'draw') drawDgm();
     else if(st.mode === 'lay') drawLay();
     else if(st.mode === 'wire') drawWire();
+    else if(st.mode === 'kit') drawKit();
     else drawRun();
   }
+  function drawKit(){ msg.textContent = flash || '작업대에서 직접 조립·시공해요. ④ 운전·측정과 함께 채점해요.'; if(!kitInst){ kitInst = makeKit(B.kit, st.kit, save); } body.replaceChildren(kitInst.el); kitInst.repaint(); }
   draw();
 
   const grade = () => {
     const items = [];
+    if(B.kit){ if(!kitInst){ kitInst = makeKit(B.kit, st.kit, save); } items.push(...kitInst.grade()); }
     const pOk = placeOkCnt() === dev.length;
     items.push({ok: pOk, msg: pOk ? '기구 배치가 도면과 같아요.' : `기구 배치 ${placeOkCnt()}/${dev.length}개가 맞아요. ② 배치에서 도면의 자리와 맞춰요.`});
     const wOk = wireOkCnt() === links.length, extra = st.wires.length - wireOkCnt(), sc = shortCnt(), miss = links.length - wireOkCnt();
@@ -16863,6 +16957,738 @@ function procStage(m){
   el.append(h('h2', {class:'sh'}, '직접 실습 · ' + B.board), tabs, msg, body);
   return {m, grade, el, st, board: B};
 }
+
+/* =====================================================================
+   v81: 직접 조립·설치·시공 작업대(키트) 엔진
+   공구 고르기 → 부품 끌어다 놓기(또는 눌러서 놓기) → 게이지 조절·타이머 →
+   작업 과제·조건 문제·채점을 한 화면에서 해요.
+   K.init(st)는 저장된 상태에 빠진 기본값을 채워요.
+   ===================================================================== */
+function kitZoom(make, bind){
+  const z = {v: 1};
+  const scroll = h('div', {class:'wsscroll wslayscroll'}), inner = h('div', {class:'wsinner'}); scroll.append(inner);
+  const paint = () => { inner.style.width = (z.v * 100) + '%'; inner.innerHTML = make(); if(bind) bind(inner); };
+  const zb = (t, a, f) => h('button', {class:'btn sm', type:'button', 'aria-label':a, onclick: f}, t);
+  const bar = h('div', {class:'wsz'}, h('span', {class:'snote'}, '화면 확대'), zb('−','축소',()=>{ z.v = Math.max(1, +(z.v - .25).toFixed(2)); paint(); }), zb('+','확대',()=>{ z.v = Math.min(2.5, +(z.v + .25).toFixed(2)); paint(); }), zb('전체','전체 크기로 보기',()=>{ z.v = 1; paint(); }));
+  paint();
+  return {el: h('div', {class:'wszoom'}, bar, scroll), paint, get inner(){ return inner; }};
+}
+function makeKit(K, st, save){
+  if(K.init) K.init(st);
+  if(K.tools && K.tools.length && !st.tool) st.tool = K.tools[0].k;
+  if(!st.done || typeof st.done !== 'object') st.done = {};
+  if(!st.picks) st.picks = {};
+  let flash = '', timer = 0;
+  const msg = h('p', {class:'pl wsmsg', 'aria-live':'polite', tabindex:'-1'});
+  const toolBar = h('div', {class:'wsbar'});
+  const ctlBox = h('div', {class:'wsctls'});
+  const readBox = h('div', {class:'wsreads'});
+  const noteBox = h('p', {class:'wsnote', 'aria-live':'polite'});
+  const taskBox = h('ul', {class:'wstasks'});
+  const pickBox = h('div', {class:'kitpicks'});
+  const trayBox = h('div', {class:'certtray wstray'});
+  const refs = {};
+  const persist = () => { try{ if(save) save(); }catch(_){} };
+
+  function fire(key, verb, val){
+    let r = '';
+    try{ r = K.act ? K.act(st, {key, verb, val}) : ''; }catch(e){ r = '작업을 처리하지 못했어요: ' + String(e && e.message || e); }
+    if(typeof r === 'string' && r) flash = r;
+    persist(); repaint();
+  }
+  /* 끌어다 놓기: 누른 채 움직이면 고스트가 따라오고, 놓은 자리의 [data-drop]으로 전달해요 */
+  function dragFrom(ev, key, label){
+    if(ev.button != null && ev.button > 0) return;
+    ev.preventDefault && ev.preventDefault();
+    const ghost = h('div', {class:'wsghost'}, label || key); document.body.append(ghost);
+    let moved = false; const x0 = ev.clientX, y0 = ev.clientY;
+    const hitDrop = e2 => { const el = document.elementFromPoint(e2.clientX, e2.clientY); return el && el.closest ? el.closest('[data-drop]') : null; };
+    const move = e2 => { if(Math.hypot(e2.clientX - x0, e2.clientY - y0) > 6) moved = true; ghost.style.left = e2.clientX + 'px'; ghost.style.top = e2.clientY + 'px'; const d = hitDrop(e2); const inn = zoom.inner.querySelectorAll('[data-drop][data-over]'); inn.forEach(x => x.removeAttribute('data-over')); if(d && d.setAttribute) d.setAttribute('data-over', '1'); };
+    const up = e2 => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up); const d = hitDrop(e2); ghost.remove(); zoom.inner.querySelectorAll('[data-drop][data-over]').forEach(x => x.removeAttribute('data-over')); if(!moved) return; /* 짧게 누르면 click(놓기)으로 처리해요 */ st.lastDropAt = Date.now(); if(d) fire(key, 'drop', d.getAttribute('data-drop')); else { flash = `작업대의 알맞은 자리에 놓아 주세요. (${label || key})`; repaint(); } };
+    document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+    ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px';
+  }
+  const zoom = kitZoom(() => (K.svg ? K.svg(st) : ''), inner => {
+    inner.onclick = e2 => { if(Date.now() - (st.lastDropAt || 0) < 400) return; const t = e2.target.closest && e2.target.closest('[data-k]'); if(t) fire(t.getAttribute('data-k'), t.getAttribute('data-act') || 'click', t.getAttribute('data-val')); };
+    inner.onpointerdown = e2 => { const t = e2.target.closest && e2.target.closest('[data-drag]'); if(t) dragFrom(e2, t.getAttribute('data-drag'), t.getAttribute('data-name')); };
+    inner.onkeydown = e2 => { if(e2.key === 'Enter' || e2.key === ' '){ const t = e2.target.closest && e2.target.closest('[data-k]'); if(t){ e2.preventDefault(); fire(t.getAttribute('data-k'), t.getAttribute('data-act') || 'click', t.getAttribute('data-val')); } } };
+  });
+
+  function buildTools(){
+    if(!K.tools || !K.tools.length) return null;
+    toolBar.replaceChildren(h('div', {class:'wstb', role:'group', 'aria-label':'공구'}, ...K.tools.map(t => h('button', {class:'btn sm wstoolb', type:'button', 'data-kit-tool': t.k, 'aria-pressed': String((st.tool || '') === t.k), onclick: () => { st.tool = t.k; flash = t.msg || `${t.n} 선택`; persist(); repaint(); }}, t.n))));
+    return toolBar;
+  }
+  const ctlBoxEls = ctlBox;
+  function buildCtl(){
+    refs.c = {};
+    if(!K.controls || !K.controls.length) return;
+    K.controls.forEach(c => {
+      if(c.t === 'toggle'){ const lab = h('span'); const b = h('button', {class:'btn wsctl', type:'button', 'data-kctl': c.k, onclick: () => { st[c.k] = !st[c.k]; if(c.act) c.act(st, st[c.k]); flash = ''; persist(); repaint(); }}, lab); refs.c[c.k] = {b, lab}; ctlBox.append(b); }
+      else if(c.t === 'btn'){ const b = h('button', {class:'btn wsctl', type:'button', 'data-kctl': c.k, onclick: () => { if(c.act){ try{ const r = c.act(st); if(typeof r === 'string' && r) flash = r; }catch(e){ flash = '동작 오류: ' + e.message; } } persist(); repaint(); }}, c.label); refs.c[c.k] = {b}; ctlBox.append(b); }
+      else if(c.t === 'choice'){ const bs = c.opts.map(([v, txt]) => h('button', {class:'btn sm', type:'button', 'data-kctl': c.k, 'data-val': v, onclick: () => { st[c.k] = v; if(c.act){ try{ const r = c.act(st, v); if(typeof r === 'string' && r) flash = r; }catch(e){} } persist(); repaint(); }}, txt)); refs.c[c.k] = {bs, opts: c.opts}; ctlBox.append(h('div', {class:'wschoice'}, h('b', {class:'wslab2'}, c.label), ...bs)); }
+      else if(c.t === 'range'){ const out = h('output', {class:'wsout'}), inp = h('input', {type:'range', min: c.min, max: c.max, step: c.step || 1, value: st[c.k] != null ? st[c.k] : c.def, 'data-kctl': c.k, 'aria-label': c.label, oninput: e2 => { st[c.k] = +e2.target.value; out.textContent = e2.target.value + (c.unit ? ' ' + c.unit : ''); if(c.act) c.act(st, +e2.target.value); persist(); repaint(true); }}); refs.c[c.k] = {inp, out, unit: c.unit}; ctlBox.append(h('label', {class:'wsrangew'}, h('span', null, c.label), inp, out)); }
+    });
+  }
+  function syncCtl(){
+    (K.controls || []).forEach(c => {
+      const R = refs.c && refs.c[c.k]; if(!R) return; const v = st[c.k];
+      if(c.t === 'toggle'){ R.b.setAttribute('aria-pressed', String(!!v)); R.lab.textContent = c.label + ': ' + (v ? (c.onT || 'ON') : (c.offT || 'OFF')); }
+      else if(c.t === 'choice'){ R.bs.forEach((b, i) => b.setAttribute('aria-pressed', String(c.opts[i][0] === v))); }
+      else if(c.t === 'range'){ if(document.activeElement !== R.inp) R.inp.value = v; R.out.textContent = v + (c.unit ? ' ' + c.unit : ''); }
+    });
+  }
+  function drawTray(){
+    const items = K.tray ? (K.tray(st) || []) : [];
+    trayBox.replaceChildren(...items.map(it => h('button', {class:'btn wsdraggable', type:'button', 'data-drag': it.key, 'data-name': it.n, 'aria-pressed': String(!!it.next), 'data-done': it.done ? '1' : null, onpointerdown: e2 => dragFrom(e2, it.key, it.n), onclick: () => { if(Date.now() - (st.lastDropAt || 0) < 500) return; fire(it.key, 'tap', 'tray'); }}, (it.done ? '✓ ' : (it.next ? '▶ ' : '')) + it.n)));
+    trayBox.hidden = !items.length;
+  }
+  function drawTasks(){
+    const T = K.tasks || [];
+    T.forEach(t => { if(!st.done[t.k] && t.when(st)) st.done[t.k] = 1; });
+    taskBox.replaceChildren(...(T.length ? T.map(t => { const ok = !!t.when(st); return h('li', {'data-done': ok ? '1' : '', 'data-task': t.k}, h('b', {class:'rk'}, ok ? '✓' : '○'), ' ', t.label); }) : [h('li', null, '이 작업대는 순서 과제가 없어요. 채점으로 확인해요.')]));
+    if(T.length) taskBox.hidden = false;
+  }
+  function drawPicks(){
+    const P = K.picks || [];
+    pickBox.replaceChildren(...(P.length ? [h('h4', null, '조건·치수·규격 고르기'), ...P.map(q => { const v = st.picks[q.k], ok = v === q.ans; return h('section', {class:'chk'}, h('h4', null, q.label), h('div', {class:'wschoice'}, ...q.opts.map((o, i) => h('button', {class:'btn sm', type:'button', 'data-kpick': q.k, 'data-val': i, 'aria-pressed': String(v === i), onclick: () => { st.picks[q.k] = i; persist(); repaint(); }}, o))), ok ? h('p', {class:'snote'}, '✓ ' + (q.why || '맞아요.')) : (v != null ? h('p', {class:'snote'}, '다시 생각해 봐요.') : null)); })] : []));
+    pickBox.hidden = !P.length;
+  }
+  function repaint(soft){
+    syncCtl(); drawTasks(); drawPicks();
+    if(!soft) zoom.paint(); else zoom.paint();
+    drawTray();
+    msg.textContent = flash || (K.hint ? K.hint(st) : '');
+    readBox.replaceChildren(...((K.read ? K.read(st) || [] : []).map(r => h('span', {class:'wsrd'}, h('small', null, r.l), h('b', null, String(r.v)), r.u ? h('i', null, r.u) : null))));
+    noteBox.textContent = K.note ? (K.note(st) || '') : '';
+    (K.tools || []).forEach(t => { const b = toolBar.querySelector && toolBar.querySelector(`[data-kit-tool="${t.k}"]`); if(b) b.setAttribute('aria-pressed', String((st.tool || '') === t.k)); });
+    if(timer){ clearTimeout(timer); timer = 0; }
+    let again = false; try{ again = K.tick ? !!K.tick(st) : false; }catch(_){ again = false; }
+    if(again) timer = setTimeout(() => { timer = 0; repaint(); }, K.tickMs || 140);
+  }
+  function grade(){
+    const items = [];
+    if(K.grade) items.push(...(K.grade(st) || []));
+    const P = K.picks || [], okP = P.filter(q => st.picks[q.k] === q.ans).length, allP = !P.length || okP === P.length;
+    if(P.length) items.push({ok: allP, msg: allP ? `조건·치수 ${P.length}개를 모두 맞혔어요.` : `조건·치수 ${okP}/${P.length}개가 맞아요. 「조건·치수·규격 고르기」에서 틀린 항목을 다시 골라요.`});
+    const T = K.tasks || [], dn = T.filter(t => t.when(st)).length;
+    if(T.length) items.push({ok: dn === T.length, msg: dn === T.length ? (K.tasksDone || '작업 과제를 모두 마쳤어요.') : `작업 과제 ${dn}/${T.length}개. 남은 과제: ${T.filter(t => !t.when(st)).map(t => t.label).join(' / ').slice(0, 140)}`});
+    return items;
+  }
+  if(K.tools && K.tools.length) buildTools();
+  if(K.controls && K.controls.length) buildCtl();
+  const el = h('div', {class:'kitwrap'}, ...(K.tools && K.tools.length ? [toolBar] : []), msg, zoom.el, trayBox, ...(K.controls && K.controls.length ? [ctlBox] : []), readBox, noteBox, h('h4', null, '작업 과제'), taskBox, pickBox);
+  repaint();
+  return {el, grade, repaint, st, fire};
+}
+function kitGradeOnly(K, st){
+  if(K.init) K.init(st);
+  const items = [];
+  if(K.grade) items.push(...(K.grade(st) || []));
+  const P = K.picks || [], okP = P.filter(q => st.picks && st.picks[q.k] === q.ans).length, allP = !P.length || okP === P.length;
+  if(P.length) items.push({ok: allP, msg: allP ? `조건·치수 ${P.length}개를 모두 맞혔어요.` : `조건·치수 ${okP}/${P.length}개가 맞아요. 작업대의 「조건·치수·규격 고르기」에서 틀린 항목을 다시 골라요.`});
+  const T = K.tasks || [], dn = T.filter(t => t.when(st)).length;
+  if(T.length) items.push({ok: dn === T.length, msg: dn === T.length ? (K.tasksDone || '작업 과제를 모두 마쳤어요.') : `작업 과제 ${dn}/${T.length}개. 남은 과제: ${T.filter(t => !t.when(st)).map(t => t.label).join(' / ').slice(0, 140)}`});
+  return items;
+}
+function kitStage(m){
+  const B = m.sim.board, K = B.kit;
+  const rec = m.id ? Store.m(m.id) : null;
+  if(rec){ rec.cert = rec.cert || {}; rec.cert.kit = rec.cert.kit || {}; }
+  const st = rec ? rec.cert.kit : {};
+  const kit = makeKit(K, st, () => { if(rec) Store.save(); });
+  const el = h('div', {class:'bench kitbench'}, h('h2', {class:'sh'}, '직접 실습 · ' + (K.title || B.board)), kit.el);
+  return {m, grade: kit.grade, el, st, board: B, kit};
+}
+
+/* ---------- 1. 승강기기능사 · 와이어로프 끝부분 처리 작업대 ---------- */
+const ROPE_PARTS = [
+  ['bend', '스트랜드 펴서 절곡', '와이어로프 끝 스트랜드를 풀어 갈고리(절곡) 모양으로 정리해요.'],
+  ['socket', '소켓', '절곡한 스트랜드에 소켓을 끼우고 소켓 둘레에 스트랜드를 감아 고정해요.'],
+  ['vbt', '비벤트', '소켓 윗부분에 비벤트를 주입해 국화꽃 모양으로 마감해요.'],
+  ['bind', '바인드선', '스트랜드 절곡부 뒤(소켓으로 들어가는 묶음)를 바인드선으로 단단히 묶어요.'],
+  ['hose', '비닐호(스카치테이프)', '소켓 뒤 배관부를 비닐호(스카치테이프)로 감싸요.'],
+  ['tape', '비닐테이프', '끝부분을 비닐테이프로 마무리해요.']
+];
+function ropeSvg(st){
+  const n = st.step || 0, ex = 470, ey = 194;
+  let s = wsSvgOpen('0 0 760 360', '와이어로프 끝부분 처리 작업대') + '<rect x="0" y="0" width="760" height="360" rx="12" fill="#fbfdfd" stroke="#d3dae3"/>';
+  s += '<text x="20" y="28" font-size="14" font-weight="700" fill="#14213d">와이어로프 끝부분 처리 — 작업대</text>';
+  s += '<text x="20" y="46" font-size="11" fill="#4a5568">로프 끝(오른쪽) → ① 스트랜드 절곡 → ② 소켓 끼움 → ③ 비벤트(국화꽃) → ④ 바인드선 → ⑤ 비닐호 → ⑥ 비닐테이프</text>';
+  s += '<rect x="60" y="176" width="410" height="36" rx="16" fill="#b9c2cc" stroke="#14213d" stroke-width="2"/>';
+  for(let i = 0; i < 3; i++) s += `<path d="M72 ${182 + i * 10} Q 112 ${174 + i * 10} 152 ${182 + i * 10} T 232 ${182 + i * 10} T 312 ${182 + i * 10} T 392 ${182 + i * 10} T 462 ${182 + i * 10}" fill="none" stroke="#6b7684" stroke-width="2"/>`;
+  s += '<text x="120" y="236" font-size="12" fill="#4a5568">와이어로프 6×24 (스트랜드 6가닥)</text>';
+  if(n < 1){ for(let i = 0; i < 6; i++){ const a = -0.9 + i * 0.36; s += `<path d="M${ex} ${ey} L${(ex + 90 * Math.cos(a)).toFixed(1)} ${(ey + 90 * Math.sin(a)).toFixed(1)}" stroke="#5c6672" stroke-width="4" stroke-linecap="round"/>`; } }
+  else { for(let i = 0; i < 6; i++){ const a = -0.9 + i * 0.36, x1 = ex + 70 * Math.cos(a), y1 = ey + 70 * Math.sin(a); s += `<path d="M${ex} ${ey} L${x1.toFixed(1)} ${y1.toFixed(1)} Q ${(x1 + 28).toFixed(1)} ${y1.toFixed(1)} ${(x1 + 22).toFixed(1)} ${(y1 + (i < 3 ? -22 : 22)).toFixed(1)}" fill="none" stroke="#5c6672" stroke-width="4" stroke-linecap="round"/>`; } }
+  if(n >= 2){
+    s += `<path d="M${ex - 6} ${ey - 34} L ${ex + 58} ${ey - 22} L ${ex + 58} ${ey + 22} L ${ex - 6} ${ey + 34} Z" fill="#c9a978" stroke="#14213d" stroke-width="2.4"/><ellipse cx="${ex - 6}" cy="${ey}" rx="10" ry="34" fill="#e6cf9e" stroke="#14213d" stroke-width="2"/><text x="${ex + 40}" y="${ey + 86}" text-anchor="middle" font-size="11" fill="#4a5568">소켓</text>`;
+    for(let i = 0; i < 4; i++){ const y = ey - 24 + i * 16; s += `<path d="M${ex + 4} ${y} Q ${ex + 30} ${y + 6} ${ex + 60} ${y}" fill="none" stroke="#5c6672" stroke-width="3"/>`; }
+  }
+  if(n >= 3){
+    const fx = ex + 64, fy = ey; let fl = '';
+    for(let i = 0; i < 6; i++){ const a = i * Math.PI / 3; fl += `<circle cx="${(fx + 13 * Math.cos(a)).toFixed(1)}" cy="${(fy + 13 * Math.sin(a)).toFixed(1)}" r="7" fill="#f1c40f" stroke="#b7791f" stroke-width="1.6"/>`; }
+    fl += `<circle cx="${fx}" cy="${fy}" r="5" fill="#e67e22" stroke="#b7791f"/>`;
+    s += '<g>' + fl + '</g>' + `<text x="${fx + 4}" y="${fy - 44}" text-anchor="middle" font-size="11" fill="#b7791f">비벤트 국화꽃</text>`;
+  }
+  if(n >= 4){
+    let b = ''; for(let i = 0; i < 10; i++){ const x = ex - 24 + i * 3; b += `<line x1="${x}" y1="${ey - 32}" x2="${x + 6}" y2="${ey + 32}" stroke="#2c3e50" stroke-width="2.2"/>`; }
+    s += '<g>' + b + '</g>' + `<text x="${ex - 40}" y="${ey + 64}" text-anchor="middle" font-size="11" fill="#4a5568">바인드선</text>`;
+  }
+  if(n >= 5) s += `<rect x="${ex - 88}" y="${ey - 26}" width="56" height="52" rx="8" fill="#7fb3d5" stroke="#14213d" stroke-width="2"/><text x="${ex - 60}" y="${ey + 48}" text-anchor="middle" font-size="11" fill="#4a5568">비닐호</text>`;
+  if(n >= 6) s += `<rect x="${ex - 106}" y="${ey - 26}" width="26" height="52" rx="8" fill="#1d7a42" stroke="#14213d" stroke-width="2"/><text x="${ex - 94}" y="${ey - 34}" text-anchor="middle" font-size="11" fill="#1d7a42">비닐테이프</text>`;
+  const nextTxt = n < ROPE_PARTS.length ? `다음 작업: ${ROPE_PARTS[n][1]} — 부품을 작업대 위로 끌어다 놓거나 부품을 누르세요.` : '모든 작업을 마쳤어요. 아래 「내 작품 채점하기」로 확인해요.';
+  s += `<text x="380" y="336" text-anchor="middle" font-size="12" fill="#0b7a70" font-weight="700">${esc(nextTxt)}</text>`;
+  s += `<rect data-drop="rope" x="${ex - 170}" y="${ey - 100}" width="350" height="200" fill="rgba(0,0,0,0)" ${st.dropOver ? '' : ''}/>`;
+  if(st.lastDropAt && Date.now() - st.lastDropAt < 600) s += `<rect x="${ex - 170}" y="${ey - 100}" width="350" height="200" fill="none" stroke="#0b7a70" stroke-width="3" stroke-dasharray="8 6" rx="10"/>`;
+  return s + '</svg>';
+}
+const KIT_ROPE = {
+  title: '와이어로프 끝부분 처리 작업대', tab: '⑤ 로프 끝부분 처리',
+  init(st){ if(st.step == null) st.step = 0; },
+  svg: ropeSvg,
+  tray(st){ const n = st.step || 0; return ROPE_PARTS.map(([k, nm], i) => ({key: 'part.' + k, n: nm, done: n > i, next: n === i})); },
+  hint(st){ const n = st.step || 0; return n < ROPE_PARTS.length ? `순서: ${ROPE_PARTS.map((q, i) => (i < n ? '✓' : (i === n ? '▶ ' : '')) + q[1]).join(' → ')}` : '6가지 작업을 모두 마쳤어요. 채점해 보세요.'; },
+  act(st, {key, verb, val}){
+    if(verb === 'drop' && val !== 'rope') return '와이어로프 끝 작업대 위에 놓아 주세요.';
+    const idx = ROPE_PARTS.findIndex(q => 'part.' + q[0] === key); if(idx < 0) return '';
+    const n = st.step || 0;
+    if(idx < n) return `이미 마친 작업이에요: ${ROPE_PARTS[idx][1]}`;
+    if(idx > n) return `순서가 달라요. 지금은 「${ROPE_PARTS[n][1]}」 차례예요.`;
+    st.step = n + 1;
+    return `✓ ${ROPE_PARTS[idx][1]} 완료 — ${ROPE_PARTS[idx][2]}` + (st.step >= ROPE_PARTS.length ? ' 이제 「내 작품 채점하기」로 확인하세요.' : '');
+  },
+  tasks: ROPE_PARTS.map(([k, nm], i) => ({k: 'rp' + i, label: `${i + 1}. ${nm}`, when: st => (st.step || 0) > i})),
+  tasksDone: '와이어로프 끝부분 처리 6단계를 모두 마쳤어요.',
+  grade(st){ return [{ok: (st.step || 0) >= ROPE_PARTS.length, msg: (st.step || 0) >= ROPE_PARTS.length ? '스트랜드 절곡 → 소켓 → 비벤트(국화꽃) → 바인드선 → 비닐호 → 비닐테이프 순서로 마감했어요.' : `로프 끝부분 처리를 ${st.step || 0}/6단계까지 했어요.`}]; }
+};
+
+/* ---------- 2. 설비보전기능사 [4과제] · 감속기 분해·조립 작업대 ---------- */
+const GEAR_NM = {'1':'케이스','2':'웜휠','3':'원동축','4':'종동축','5':'종동축 커버','6':'원동축 커버(앞)','7':'원동축 커버(뒤)','8':'원동축 베어링','9':'종동축 베어링','12':'볼트'};
+const GEAR_OUT = {'10':'오일 실','11':'오일 실','13':'에어 벤트','14':'드레인 플러그','15':'묻힘 키','16':'개스킷','17':'유면창'};
+const GEAR_DIS = ['12','5','6','7','8','9','2','3','4'];
+const GEAR_ASM = ['4','2','9','3','8','6','7','5','12'];
+function gearSvg(st){
+  const on = id => !st.removed.includes(id) || st.installed.includes(id);
+  const ang = st.test ? (Date.now() / 6) % 360 : 0;
+  let s = wsSvgOpen('0 0 760 400', '감속기 분해·조립 작업대') + '<rect x="0" y="0" width="760" height="400" rx="12" fill="#fbfdfd" stroke="#d3dae3"/>';
+  s += '<text x="20" y="28" font-size="14" font-weight="700" fill="#14213d">웜 감속기(기계장치) 분해·조립 — 작업대</text>';
+  s += '<text x="20" y="46" font-size="11" fill="#4a5568">작업 대상: 1~9, 12번 · 제외: 10·11(오일 실), 13~17(에어 벤트·드레인 플러그·묻힘 키·개스킷·유면창)</text>';
+  // case
+  s += '<rect data-k="part.1" data-act="remove" class="kpart" x="70" y="80" width="380" height="270" rx="16" fill="#e8eef5" stroke="#14213d" stroke-width="2.4"/>';
+  s += '<text x="82" y="100" font-size="12" fill="#4a5568">1 케이스</text>';
+  // oil seal excluded (10,11) & others
+  s += '<circle cx="110" cy="300" r="10" fill="#cbd5e1" stroke="#64748b" stroke-dasharray="3 2"/><text x="110" y="326" text-anchor="middle" font-size="10" fill="#64748b">10·11 오일실(제외)</text>';
+  // 유면창 17 bottom-left marking direction
+  s += '<rect x="96" y="112" width="26" height="18" rx="4" fill="#fde68a" stroke="#b7791f"/><text x="109" y="126" text-anchor="middle" font-size="10" fill="#92400e">17</text><text x="109" y="146" text-anchor="middle" font-size="10" fill="#92400e">유면창(왼쪽)</text>';
+  // worm wheel 2
+  if(on('2')){
+    let teeth = ''; for(let i = 0; i < 12; i++){ const a = i * Math.PI / 6 + ang * Math.PI / 180; teeth += `<line x1="${(300 + 48 * Math.cos(a)).toFixed(1)}" y1="${(210 + 48 * Math.sin(a)).toFixed(1)}" x2="${(300 + 62 * Math.cos(a)).toFixed(1)}" y2="${(210 + 62 * Math.sin(a)).toFixed(1)}" stroke="#14213d" stroke-width="4"/>`; }
+    s += `<g data-k="part.2" data-act="remove" class="kpart"><circle cx="300" cy="210" r="50" fill="#9fb3c8" stroke="#14213d" stroke-width="2.4"/>` + teeth + `<text x="300" y="214" text-anchor="middle" font-size="12" font-weight="700" fill="#14213d">2 웜휠</text></g>`;
+  } else s += '<circle cx="300" cy="210" r="50" fill="none" stroke="#94a3b8" stroke-dasharray="6 5"/><text x="300" y="214" text-anchor="middle" font-size="11" fill="#94a3b8">2 자리</text>';
+  // 종동축 4 (wheel shaft toward right)
+  if(on('4')) s += '<g data-k="part.4" data-act="remove" class="kpart"><rect x="352" y="200" width="110" height="20" rx="5" fill="#cbd5e1" stroke="#14213d" stroke-width="2"/><text x="388" y="192" text-anchor="end" font-size="11" fill="#14213d">4 종동축</text></g>';
+  else s += '<rect x="352" y="200" width="110" height="20" rx="5" fill="none" stroke="#94a3b8" stroke-dasharray="6 5"/>';
+  // 원동축(웜) 3 horizontal at top, left-to-right; 유면창 is on the left so opposite direction = worm head on the right
+  if(on('3')){
+    s += `<g data-k="part.3" data-act="remove" class="kpart"><rect x="118" y="142" width="${300}" height="18" rx="6" fill="#cbd5e1" stroke="#14213d" stroke-width="2"/>`;
+    for(let i = 0; i < 9; i++) s += `<line x1="${270 + i * 12}" y1="140" x2="${276 + i * 12}" y2="162" stroke="#475569" stroke-width="3"/>`;
+    s += '<circle cx="126" cy="151" r="13" fill="#94a3b8" stroke="#14213d" stroke-width="2"/><text x="330" y="134" text-anchor="middle" font-size="11" fill="#14213d">3 원동축(웜) — 넣는 방향: ' + (st.wormDir === 'opp' ? '유면창 반대쪽(오른쪽)' : '유면창 쪽(왼쪽)') + '</text></g>';
+  } else s += '<rect x="118" y="142" width="300" height="18" rx="6" fill="none" stroke="#94a3b8" stroke-dasharray="6 5"/><text x="270" y="134" text-anchor="middle" font-size="11" fill="#94a3b8">3 원동축 자리 (유면창 17은 왼쪽)</text>';
+  // bearings 8 (worm) and 9 (wheel shaft)
+  if(on('8')) s += '<g data-k="part.8" data-act="remove" class="kpart"><rect x="240" y="128" width="20" height="46" rx="4" fill="#f4b860" stroke="#14213d" stroke-width="2"/><text x="250" y="122" text-anchor="middle" font-size="10" fill="#14213d">8</text></g>';
+  else s += '<rect x="240" y="128" width="20" height="46" rx="4" fill="none" stroke="#94a3b8" stroke-dasharray="4 3"/>';
+  if(on('9')) s += '<g data-k="part.9" data-act="remove" class="kpart"><rect x="410" y="182" width="20" height="56" rx="4" fill="#f4b860" stroke="#14213d" stroke-width="2"/><text x="420" y="176" text-anchor="middle" font-size="10" fill="#14213d">9</text></g>';
+  else s += '<rect x="410" y="182" width="20" height="56" rx="4" fill="none" stroke="#94a3b8" stroke-dasharray="4 3"/>';
+  // covers: 6 (left) & 7 (right) of worm shaft, 5 종동축 커버
+  if(on('6')) s += '<g data-k="part.6" data-act="remove" class="kpart"><rect x="70" y="126" width="40" height="56" rx="6" fill="#d6dde6" stroke="#14213d" stroke-width="2"/><text x="90" y="160" text-anchor="middle" font-size="11" fill="#14213d">6</text></g>';
+  else s += '<rect x="70" y="126" width="40" height="56" rx="6" fill="none" stroke="#94a3b8" stroke-dasharray="4 3"/>';
+  if(on('7')) s += '<g data-k="part.7" data-act="remove" class="kpart"><rect x="418" y="126" width="36" height="56" rx="6" fill="#d6dde6" stroke="#14213d" stroke-width="2"/><text x="436" y="160" text-anchor="middle" font-size="11" fill="#14213d">7</text></g>';
+  else s += '<rect x="418" y="126" width="36" height="56" rx="6" fill="none" stroke="#94a3b8" stroke-dasharray="4 3"/>';
+  if(on('5')) s += '<g data-k="part.5" data-act="remove" class="kpart"><rect x="440" y="176" width="34" height="70" rx="6" fill="#d6dde6" stroke="#14213d" stroke-width="2"/><text x="457" y="216" text-anchor="middle" font-size="11" fill="#14213d">5</text></g>';
+  else s += '<rect x="440" y="176" width="34" height="70" rx="6" fill="none" stroke="#94a3b8" stroke-dasharray="4 3"/>';
+  // bolts 12
+  if(on('12')) s += '<g data-k="part.12" data-act="remove" class="kpart"><circle cx="88" cy="104" r="9" fill="#64748b" stroke="#14213d"/><circle cx="432" cy="104" r="9" fill="#64748b" stroke="#14213d"/><text x="260" y="104" text-anchor="middle" font-size="10" fill="#14213d">12 볼트</text></g>';
+  else s += '<circle cx="88" cy="104" r="9" fill="none" stroke="#94a3b8" stroke-dasharray="3 2"/><circle cx="432" cy="104" r="9" fill="none" stroke="#94a3b8" stroke-dasharray="3 2"/>';
+  // status text
+  const phase = st.removed.length < GEAR_DIS.length ? '분해' : (st.installed.length < GEAR_ASM.length ? '조립' : (st.testOk ? '회전 시험 완료' : '조립 완료 — 회전 시험'));
+  s += `<rect x="560" y="80" width="180" height="120" rx="10" fill="#f8fafc" stroke="#d3dae3"/><text x="650" y="104" text-anchor="middle" font-size="12" font-weight="700" fill="#14213d">지금 단계</text><text x="650" y="128" text-anchor="middle" font-size="14" fill="#0b7a70" font-weight="700">${phase}</text><text x="650" y="152" text-anchor="middle" font-size="11" fill="#4a5568">분해 ${st.removed.length}/9 · 조립 ${st.installed.length}/9</text><text x="650" y="172" text-anchor="middle" font-size="11" fill="#4a5568">공구: ${st.tool === 'tool' ? '지그·공기구' : st.tool === 'hammer' ? '망치' : '손'}</text>`;
+  if(st.testOk) s += '<text x="650" y="230" text-anchor="middle" font-size="12" fill="#1d7a42" font-weight="700">정상 회전: 웜 → 웜휠 → 종동축</text>';
+  s += '<rect data-drop="gear" x="60" y="70" width="470" height="290" fill="rgba(0,0,0,0)"/>';
+  return s + '</svg>';
+}
+const KIT_GEAR = {
+  title: '감속기 분해·조립 작업대', tab: '⑤ 감속기 분해·조립',
+  tools: [{k:'tool', n:'지그·공기구', msg:'지그·공기구를 골랐어요.'}, {k:'hand', n:'손으로만', msg:'베어링·웜휠은 손으로만 빼면 손상돼요.'}, {k:'hammer', n:'망치로만', msg:'망치로 두드리면 부품이 망가져요.'}],
+  controls: [{k:'wormDir', t:'choice', label:'원동축(3) 넣는 방향', opts:[['same','유면창과 같은 방향(왼쪽)'],['opp','유면창 반대 방향(오른쪽)']], act: st => st.wormDir === 'opp' ? '방향을 확인했어요: 원동축은 유면창(17)과 같은 방향이 되면 안 돼요.' : ''},
+    {k:'testBtn', t:'btn', label:'회전 시험(시운전)', act: st => { if(st.installed.length < GEAR_ASM.length) return '부품 9개를 모두 조립한 뒤 시운전해요.'; if(!st.dirOk) return '원동축(3) 방향이 유면창(17)과 같아요. 반대 방향으로 다시 조립해요.'; st.test = true; st.testOk = true; return '✓ 회전 시험 정상 — 원동축(웜) → 웜휠 → 종동축, 진동·소음 없음.'; }},
+    {k:'resetBtn', t:'btn', label:'처음부터 다시', act: st => { st.removed = []; st.installed = []; st.test = false; st.testOk = false; st.dirOk = false; st.wormDir = 'same'; st.done = {}; return '작업대를 처음 상태로 되돌렸어요.'; }}],
+  init(st){ if(!st.removed) st.removed = []; if(!st.installed) st.installed = []; if(st.test == null) st.test = false; if(st.testOk == null) st.testOk = false; if(!st.wormDir) st.wormDir = 'same'; if(st.dirOk == null) st.dirOk = false; if(!st.done) st.done = {}; },
+  svg: gearSvg,
+  tray(st){ const dis = st.removed.length >= GEAR_DIS.length; return st.removed.filter(id => !st.installed.includes(id)).map(id => ({key: 'part.' + id, n: id + ' ' + GEAR_NM[id], next: dis && GEAR_ASM[st.installed.length] === id, done: false})); },
+  hint(st){
+    if(st.removed.length < GEAR_DIS.length) return st.tool !== 'tool' ? '먼저 「지그·공기구」를 고르고, 감속기의 부품을 분해 순서대로 눌러요. (12 볼트부터)' : '감속기 부품을 눌러 분해해요. 다음: ' + GEAR_DIS[st.removed.length] + ' ' + GEAR_NM[GEAR_DIS[st.removed.length]];
+    if(st.installed.length < GEAR_ASM.length) return `기구함의 부품을 감속기 위로 끌어다 조립해요. 다음: ${GEAR_ASM[st.installed.length]} ${GEAR_NM[GEAR_ASM[st.installed.length]]}` + (GEAR_ASM[st.installed.length] === '3' ? ' (넣는 방향을 먼저 골라요)' : '');
+    return st.testOk ? '회전 시험까지 마쳤어요. 채점해 보세요.' : '조립을 마쳤어요. 「회전 시험(시운전)」을 눌러 확인해요.';
+  },
+  act(st, {key, verb, val}){
+    if(key.startsWith('part.')){
+      const id = key.slice(5);
+      if(GEAR_OUT[id]) return `${id} ${GEAR_OUT[id]}은(는) 작업 대상에서 제외예요. 1~9, 12번만 분해·조립해요.`;
+      if(st.removed.length < GEAR_DIS.length && !st.installed.includes(id) && verb !== 'drop'){
+        if(st.tool !== 'tool') return '베어링·웜휠 등은 적절한 지그·공기구를 사용해요. 먼저 「지그·공기구」를 골라요.';
+        const exp = GEAR_DIS[st.removed.length];
+        if(id !== exp) return `분해 순서가 달라요. 지금 풀 부품은 「${exp} ${GEAR_NM[exp]}」예요.`;
+        st.removed.push(id); return `✓ ${id} ${GEAR_NM[id]} 분해 (${st.removed.length}/9)`;
+      }
+      if(verb === 'drop' || verb === 'tap'){
+        if(val === 'gear' || verb === 'tap'){
+          if(GEAR_DIS.includes(id) && st.removed.includes(id) && !st.installed.includes(id)){
+            const exp = GEAR_ASM[st.installed.length];
+            if(id !== exp) return `조립 순서가 달라요. 지금 끼울 부품은 「${exp} ${GEAR_NM[exp]}」예요.`;
+            if(id === '3' && st.wormDir !== 'opp') return '원동축(3)을 유면창(17)과 같은 방향에 넣을 수 없어요. 넣는 방향을 「유면창 반대 방향」으로 골라요.';
+            st.installed.push(id); if(id === '3') st.dirOk = true;
+            return `✓ ${id} ${GEAR_NM[id]} 조립 (${st.installed.length}/9)`;
+          }
+          return '기구함의 부품을 감속기 위로 끌어다 놓아요.';
+        }
+        return '감속기 작업대 위에 놓아 주세요.';
+      }
+      return '기구함의 부품을 끌어다 조립하거나, 분해할 때는 부품을 눌러요.';
+    }
+    return '';
+  },
+  tasks: [
+    {k:'g0', label:'지그·공기구 고르기', when: st => st.tool === 'tool'},
+    {k:'g1', label:'분해: 12 볼트 → 5 → 6 → 7 → 8 → 9 → 2 → 3 → 4 순서로 9개 부품 빼기', when: st => st.removed.length === GEAR_DIS.length},
+    {k:'g2', label:'조립 방향: 원동축(3)을 유면창(17) 반대 방향으로 끼우기', when: st => !!st.dirOk},
+    {k:'g3', label:'조립: 4 → 2 → 9 → 3 → 8 → 6 → 7 → 5 → 12 순서로 끼우기', when: st => st.installed.length === GEAR_ASM.length},
+    {k:'g4', label:'회전 시험(시운전): 웜 → 웜휠 → 종동축 정상 회전 확인', when: st => !!st.testOk}
+  ],
+  tasksDone: '감속기 분해·조립과 회전 시험까지 마쳤어요.',
+  grade(st){ return [{ok: st.installed.length === GEAR_ASM.length && !!st.testOk, msg: (st.installed.length === GEAR_ASM.length && st.testOk) ? '부품 1~9, 12번을 분해해 다시 조립하고 회전 시험까지 통과했어요.' : `분해 ${st.removed.length}/9 · 조립 ${st.installed.length}/9 · 회전 시험 ${st.testOk ? '완료' : '전'}`}]; },
+  tick(st){ return !!st.test; }, tickMs: 120
+};
+
+/* ---------- 3. 설비보전기능사 [3과제] · 가스 절단 및 용접 작업대 ---------- */
+function gasKit(k){
+  const cut = MT_GAS[k - 1].cut;
+  return {
+    title: `가스 절단·용접 작업대 (${k}번)`, tab: '⑤ 가스 절단·용접',
+    init(st){ if(st.mark == null) st.mark = 95; if(st.lit == null) st.lit = false; if(st.cut == null) st.cut = false; if(st.marked == null) st.marked = false; if(!st.drilled) st.drilled = []; if(!st.pilot) st.pilot = []; if(!st.tapped) st.tapped = []; if(st.bolts == null) st.bolts = 0; if(st.welded == null) st.welded = false; if(!st.drillTool) st.drillTool = 'd85'; if(!st.tapTool) st.tapTool = 'm8'; if(!st.bolt) st.bolt = 'm8'; if(!st.weldDir) st.weldDir = 'fwd'; },
+    controls: [
+      {k:'mark', t:'range', min:60, max:140, step:1, label:'절단선 위치', unit:'mm', act: st => { st.marked = false; }},
+      {k:'markBtn', t:'btn', label:'줄긋기(마킹)', act: st => { if(Math.abs(st.mark - 100) <= 1){ st.marked = true; return `✓ 절단선 ${st.mark} mm에 줄을 그었어요.`; } return `절단선이 ${st.mark} mm예요. 도면의 절단 위치(100)에 맞춰 줄을 그어요.`; }},
+      {k:'litBtn', t:'btn', label:'토치 점화 / 소화', act: st => { if(!st.marked) return '먼저 절단선에 줄을 그어요.'; st.lit = !st.lit; return st.lit ? '점화 — 가스 불꽃을 절단에 맞게 조정했어요.' : '소화했어요.'; }},
+      {k:'cutBtn', t:'btn', label:'절단 시작 (10분 제한)', act: st => { if(st.cut) return '이미 절단했어요.'; if(!st.lit) return '토치를 먼저 점화해요.'; st.cutT0 = Date.now(); st.cutting = true; return '절단 시작 — 10분 안에 끝내야 해요. (줄·그라인더 가공 금지)'; }},
+      {k:'drillTool', t:'choice', label:'드릴 규격', opts:[['d85','Ø8.5'],['d12','Ø12'],['d10','Ø10']]},
+      {k:'tapTool', t:'choice', label:'핸드탭', opts:[['m8','M8×1.25'],['m10','M10×1.5 스파이럴'],['m12','M12×1.75']]},
+      {k:'bolt', t:'choice', label:'조립 볼트', opts:[['m8','M8×20 · 2개'],['m10','M10×20 · 2개'],['m10x30','M10×30 · 4개']]},
+      {k:'weldDir', t:'choice', label:'용접 진행', opts:[['fwd','전진법(앞으로 밀며)'],['back','후진법(뒤로 당기며)']]}
+    ],
+    svg(st){
+      const x0 = 80, y0 = 130, W = 400, H = 160, mpx = x0 + st.mark * 2;
+      let s = wsSvgOpen('0 0 760 420', '가스 절단·용접 작업대') + '<rect x="0" y="0" width="760" height="420" rx="12" fill="#fbfdfd" stroke="#d3dae3"/>';
+      s += '<text x="20" y="28" font-size="14" font-weight="700" fill="#14213d">연강판 200×80 6t — 가스 절단·드릴·탭·조립·용접 작업대</text>';
+      s += `<text x="20" y="46" font-size="11" fill="#4a5568">도면: ${esc(cut)}</text>`;
+      // ruler
+      s += `<line x1="${x0}" y1="${y0 - 14}" x2="${x0 + W}" y2="${y0 - 14}" stroke="#14213d" stroke-width="1.5"/>`;
+      for(let mm = 0; mm <= 200; mm += 20) s += `<line x1="${x0 + mm * 2}" y1="${y0 - 20}" x2="${x0 + mm * 2}" y2="${y0 - 10}" stroke="#14213d"/><text x="${x0 + mm * 2}" y="${y0 - 24}" text-anchor="middle" font-size="10" fill="#4a5568">${mm}</text>`;
+      if(!st.cut){
+        s += `<rect x="${x0}" y="${y0}" width="${W}" height="${H}" rx="4" fill="#cfd8e3" stroke="#14213d" stroke-width="2"/>`;
+        s += `<line x1="${mpx}" y1="${y0 - 6}" x2="${mpx}" y2="${y0 + H + 6}" stroke="${st.marked ? '#c0392b' : '#94a3b8'}" stroke-width="2.4" stroke-dasharray="${st.marked ? '0' : '6 4'}"/>`;
+        s += `<circle cx="${mpx}" cy="${y0 - 6}" r="6" fill="${st.marked ? '#c0392b' : '#94a3b8'}"/><text x="${mpx}" y="${y0 + H + 24}" text-anchor="middle" font-size="11" fill="#c0392b">절단선 ${st.mark} mm</text>`;
+        if(st.lit) s += `<path d="M${mpx} ${y0 - 2} q -10 18 0 30 q 10 -12 0 -30z" fill="#f59e0b" stroke="#c2410c"/><text x="${mpx + 18}" y="${y0 + 30}" font-size="11" fill="#c2410c">토치 불꽃</text>`;
+        if(st.cutting) s += `<text x="${x0 + W / 2}" y="${y0 + H + 60}" text-anchor="middle" font-size="13" fill="#0b7a70" font-weight="700">절단 중… 남은 시간 ${Math.ceil(10 - (Date.now() - st.cutT0) / 1000)}분</text>`;
+      } else {
+        const gap = st.bolts >= 2 ? 0 : 10, overlap = st.bolts >= 2 ? 40 : 0;
+        const lx = x0, lw = mpx - x0;
+        const rx = mpx + gap - overlap, rw = W - lw;
+        s += `<rect x="${lx}" y="${y0}" width="${lw}" height="${H}" rx="4" fill="#cfd8e3" stroke="#14213d" stroke-width="2"/><text x="${lx + lw / 2}" y="${y0 + H + 20}" text-anchor="middle" font-size="11" fill="#4a5568">왼쪽 판 ${st.mark}×80 (M10 탭 2곳)</text>`;
+        s += `<rect x="${rx}" y="${y0}" width="${rw}" height="${H}" rx="4" fill="#d7dee8" stroke="#14213d" stroke-width="2"/><text x="${rx + rw / 2}" y="${y0 + H + 20}" text-anchor="middle" font-size="11" fill="#4a5568">오른쪽 판 (Ø12 구멍 2곳)</text>`;
+        // right plate holes (drill Ø12) — clickable
+        [['hole.r1', rx + rw * 0.45, y0 + 45], ['hole.r2', rx + rw * 0.72, y0 + 110]].forEach(([key, hx, hy]) => {
+          const done = st.drilled.includes(key);
+          s += `<g data-k="${key}" data-act="drill" class="kspot" tabindex="0" role="button" aria-label="오른쪽 판 구멍 ${key}"><circle cx="${hx}" cy="${hy}" r="17" fill="rgba(0,0,0,0)"/><circle cx="${hx}" cy="${hy}" r="${done ? 12 : 9}" fill="${done ? '#fff' : 'none'}" stroke="${done ? '#0b7a70' : '#64748b'}" stroke-width="2" stroke-dasharray="${done ? '0' : '4 3'}"/><text x="${hx}" y="${hy + 26}" text-anchor="middle" font-size="10" fill="${done ? '#0b7a70' : '#64748b'}">${done ? 'Ø12 ✓' : '구멍 ' + (key.endsWith('1') ? '1' : '2')}</text></g>`;
+        });
+        // left plate holes (drill Ø8.5 → tap M10)
+        [['hole.l1', lx + lw * 0.35, y0 + 45], ['hole.l2', lx + lw * 0.65, y0 + 110]].forEach(([key, hx, hy]) => {
+          const tapped = st.tapped.includes(key), pilot = st.pilot.includes(key);
+          s += `<g data-k="${key}" data-act="hole" class="kspot" tabindex="0" role="button" aria-label="왼쪽 판 M10 구멍 ${key}"><circle cx="${hx}" cy="${hy}" r="17" fill="rgba(0,0,0,0)"/><circle cx="${hx}" cy="${hy}" r="${tapped ? 11 : pilot ? 8 : 9}" fill="${tapped ? '#fde68a' : pilot ? '#fff' : 'none'}" stroke="${tapped ? '#b7791f' : '#64748b'}" stroke-width="2" stroke-dasharray="${pilot || tapped ? '0' : '4 3'}"/><text x="${hx}" y="${hy + 26}" text-anchor="middle" font-size="10" fill="${tapped ? '#b7791f' : '#64748b'}">${tapped ? 'M10 탭 ✓' : pilot ? 'Ø8.5 밑구멍' : 'M10 구멍 ' + (key.endsWith('1') ? '1' : '2')}</text></g>`;
+        });
+        if(st.bolts >= 2){
+          s += `<rect x="${lx + lw - 40}" y="${y0}" width="40" height="${H}" fill="#fde68a" opacity=".55"/><text x="${lx + lw - 20}" y="${y0 - 6}" text-anchor="middle" font-size="10" fill="#92400e">겹침 20 mm</text>`;
+          s += `<circle cx="${lx + lw - 12}" cy="${y0 + 45}" r="7" fill="#475569"/><circle cx="${lx + lw - 28}" cy="${y0 + 110}" r="7" fill="#475569"/><text x="${lx + lw - 20}" y="${y0 + H + 38}" text-anchor="middle" font-size="11" fill="#475569">M10×20 볼트 2개 체결 ✓</text>`;
+          if(st.welded) s += `<path d="M${lx + lw - 46} ${y0 + 4} L ${lx + lw - 46} ${y0 + H - 4}" stroke="#ea580c" stroke-width="7" stroke-linecap="round" stroke-dasharray="10 4"/><text x="${lx + lw - 46}" y="${y0 + H + 56}" text-anchor="middle" font-size="11" fill="#ea580c">용접 비드 (${st.weldDir === 'fwd' ? '전진법' : '후진법'}) ✓</text>`;
+        }
+      }
+      s += '<rect data-drop="plate" x="60" y="100" width="500" height="250" fill="rgba(0,0,0,0)"/>';
+      return s + '</svg>';
+    },
+    tray(st){
+      if(!st.cut) return [];
+      const items = [{key: 'part.bolt', n: '육각볼트 M10×20', done: st.bolts >= 2, next: st.bolts < 2 && st.drilled.length === 2 && st.tapped.length === 2}];
+      if(st.bolts >= 2) items.push({key: 'part.rod', n: '용접봉 E4301 Ø3.2', done: st.welded, next: !st.welded});
+      return items;
+    },
+    hint(st){
+      if(!st.marked || Math.abs(st.mark - 100) > 1) return '① 절단선 위치를 100 mm로 맞추고 「줄긋기(마킹)」을 눌러요.';
+      if(!st.cut) return st.cutting ? '절단 중이에요… 10분(앱에서는 10초) 안에 끝나요.' : (st.lit ? '「절단 시작」을 눌러요.' : '「토치 점화」를 누른 뒤 절단을 시작해요.');
+      if(st.drilled.length < 2) return '② 드릴 규격을 고르고 오른쪽 판의 구멍 2곳을 눌러 뚫어요.';
+      if(st.tapped.length < 2) return '③ 핸드탭을 고르고, 왼쪽 판 구멍을 눌러 Ø8.5 밑구멍 → M10 탭을 내요.';
+      if(st.bolts < 2) return '④ 볼트 규격을 고르고, 기구함의 볼트를 판 위로 끌어다 놓아요(20 mm 겹침).';
+      if(!st.welded) return '⑤ 용접 진행 방향을 고르고, 용접봉을 판 위로 끌어다 용접해요.';
+      return '모든 작업을 마쳤어요. 채점해 보세요.';
+    },
+    act(st, {key, verb, val}){
+      if(key === 'hole.r1' || key === 'hole.r2'){
+        if(!st.cut) return '먼저 판을 절단해요.';
+        if(st.drilled.includes(key)) return '이미 뚫은 구멍이에요.';
+        if(st.drillTool !== 'd12') return '드릴 규격이 맞지 않아요. 도면의 Ø12 구멍에 맞는 드릴을 골라요.';
+        st.drilled.push(key); return `✓ Ø12 구멍 ${st.drilled.length}/2`;
+      }
+      if(key === 'hole.l1' || key === 'hole.l2'){
+        if(!st.cut) return '먼저 판을 절단해요.';
+        if(st.tapped.includes(key)) return '이미 탭을 낸 구멍이에요.';
+        if(!st.pilot.includes(key)){ if(st.drillTool !== 'd85') return 'M10 탭의 밑구멍은 Ø8.5 드릴로 먼저 뚫어요.'; st.pilot.push(key); return `✓ Ø8.5 밑구멍 ${st.pilot.length}/2 — 이제 M10×1.5 핸드탭을 골라 눌러요.`; }
+        if(st.tapTool !== 'm10') return '탭 규격이 맞지 않아요. 도면의 M10 구멍에 맞는 핸드탭(스파이럴)을 골라요.';
+        st.tapped.push(key); return `✓ M10×1.5 탭 가공 ${st.tapped.length}/2`;
+      }
+      if(key === 'part.bolt'){
+        if(!st.cut) return '먼저 판을 절단해요.';
+        if(st.drilled.length < 2 || st.tapped.length < 2) return '드릴·탭 가공을 먼저 마쳐요.';
+        if(st.bolt !== 'm10') return '볼트 규격이 맞지 않아요. 도면의 조립 볼트를 다시 골라요.';
+        if(st.bolts >= 2) return '볼트 2개를 모두 조립했어요.';
+        st.bolts++; return st.bolts === 1 ? '✓ 첫 번째 M10×20 볼트를 조립했어요. (20 mm 겹침)' : '✓ 볼트 2개 조립 완료 — 20 mm 겹침으로 체결했어요.';
+      }
+      if(key === 'part.rod'){
+        if(st.bolts < 2) return '볼트로 조립한 뒤 용접해요.';
+        if(st.welded) return '이미 용접했어요.';
+        st.welded = true; return `✓ 피복아크 용접(E4301 Ø3.2) — ${st.weldDir === 'fwd' ? '전진법' : '후진법'}으로 비드를 쌓았어요.`;
+      }
+      return '';
+    },
+    read(st){
+      const r = [];
+      if(st.cutting) r.push({l: '절단 남은 시간', v: Math.max(0, Math.ceil(10 - (Date.now() - st.cutT0) / 1000)), u: '분'});
+      else if(st.cut) r.push({l: '절단', v: '완료'});
+      r.push({l: '구멍 Ø12', v: st.drilled.length + '/2'}, {l: 'M10 탭', v: st.tapped.length + '/2'}, {l: '볼트', v: st.bolts + '/2'});
+      return r;
+    },
+    tick(st){ if(st.cutting && Date.now() - st.cutT0 >= 10000){ st.cutting = false; st.cut = true; st.lit = false; st.cutDone = true; } return !!st.cutting; },
+    tasks: [
+      {k:'g1', label:'마킹: 절단선 100 mm에 줄긋기', when: st => st.marked && Math.abs(st.mark - 100) <= 1},
+      {k:'g2', label:'절단: 점화 후 10분 이내 절단 완료', when: st => !!st.cut},
+      {k:'g3', label:'드릴: Ø12로 오른쪽 판 구멍 2곳', when: st => st.drilled.length === 2},
+      {k:'g4', label:'탭: Ø8.5 밑구멍 → 핸드탭 M10×1.5로 왼쪽 판 2곳', when: st => st.tapped.length === 2},
+      {k:'g5', label:'조립: M10×20 볼트 2개로 20 mm 겹침 조립', when: st => st.bolts >= 2},
+      {k:'g6', label:'용접: 용접봉 E4301 Ø3.2로 겹침 이음 용접(진행 방향 확인)', when: st => !!st.welded}
+    ],
+    tasksDone: '가스 절단·용접 작업 순서를 모두 마쳤어요.',
+    grade(st){ const ok = !!(st.cut && st.drilled.length === 2 && st.tapped.length === 2 && st.bolts >= 2 && st.welded); return [{ok, msg: ok ? '마킹 → 절단 → 드릴 → 탭 → 조립 → 용접까지 도면대로 마쳤어요.' : '작업 과제 중 아직 남은 단계가 있어요.'}]; }
+  };
+}
+
+/* v81: 작업대(키트)를 과제에 연결 — 절차형(proc) 과제는 작업대로 바꾸고, 실습판(cert) 과제에는 ⑤ 모드로 붙여요 */
+(function(){
+  const byId = id => MISSIONS.find(m => m.id === id);
+  const attach = (id, K) => { const m = byId(id); if(!m) return; m.sim.board.kit = K; if(m.sim.board.picks && m.sim.board.picks.length) K.picks = m.sim.board.picks; };
+  attach('elev-rope', KIT_ROPE);
+  attach('mt-gear-1', KIT_GEAR);
+  for(let k = 1; k <= 8; k++) attach('mt-gas-' + String(k).padStart(2, '0'), gasKit(k));
+})();
+
+/* ---------- 4. 전자기능사 [과제2] · 만능기판 부품 꽂기 + 계측기 프로브 작업대 ---------- */
+function ecKit(k){
+  const cnt = k <= 3, clk = EC_V[k].clk, oscF = {1: 1000, 2: 1, 3: 100, 4: 1100, 5: 500, 6: 200}[k] || 1000;
+  const parts = cnt ? [
+    ['u1', 'U1 발진부 ' + clk, 'ic'], ['u4', 'U4 74LS90', 'ic'], ['u2', 'U2 CD4510', 'ic'], ['u3', 'U3 CD4511', 'ic'],
+    ['fnd', 'FND DS1', 'fnd'], ['r1', 'R1 저항 1 kΩ', 'res'], ['c1', 'C1 콘덴서 10 μF', 'cap'], ['led', 'LED 적색', 'led'],
+    ['s1', 'S1 스위치 UP/DOWN', 'sw'], ['sp', '스피커(부저)', 'sp'], ['m', '모터 M', 'motor']
+  ] : [
+    ['u1', 'U1 발진부 ' + clk, 'ic'], ['u3', 'U3 CD4051', 'ic'], ['u4', 'U4 ADC0804', 'ic'], ['ledbar', 'LED BAR 8 (RP1)', 'ic'],
+    ['vr1', 'VR1 가변저항 10 kΩ', 'pot'], ['s3', 'S3 DIP 스위치', 'sw'], ['d1', 'D1 LED', 'led'], ['s2', 'S2 Tact 스위치', 'sw'], ['s1', 'S1 스위치', 'sw']
+  ];
+  const orientOf = t => t === 'ic' || t === 'fnd' || t === 'led';
+  const cell = i => ({x: 40 + (i % 4) * 175, y: 76 + Math.floor(i / 4) * 108, w: 162, h: 92});
+  const nm = t => ({ic:'IC', fnd:'FND', res:'저항', cap:'콘덴서', led:'LED', sw:'스위치', sp:'부저', motor:'모터', pot:'가변저항'}[t] || t);
+  return {
+    title: `전자기능사 만능기판 조립·측정 작업대 (${k}번)`, tab: '⑤ 부품 꽂기·프로브 측정',
+    init(st){ if(!st.placed) st.placed = []; if(!st.orient) st.orient = 'up'; if(st.pwr == null) st.pwr = false; if(!st.meter) st.meter = 'v'; if(!st.measured) st.measured = {}; if(!st.lastMeas) st.lastMeas = null; },
+    controls: [
+      {k:'orient', t:'choice', label:'꽂을 때 방향', opts:[['up','정방향(IC 노치 위 · LED + 오른쪽)'],['down','180° 회전']]},
+      {k:'pwr', t:'toggle', label:'전원 공급 (VCC 5.2 V)'},
+      {k:'meter', t:'choice', label:'계측기', opts:[['v','멀티미터 DC 전압'],['f','멀티미터 주파수'],['s','오실로스코프']]}
+    ],
+    svg(st){
+      const all = st.placed.length === parts.length, on = st.pwr && all;
+      let s = wsSvgOpen('0 0 760 520', '전자기능사 만능기판 작업대') + '<rect x="20" y="50" width="720" height="440" rx="14" fill="#f1f7f4" stroke="#14213d" stroke-width="2"/>';
+      s += '<text x="34" y="34" font-size="14" font-weight="700" fill="#14213d">만능기판(PCB) — 부품을 자리로 끌어다 꽂고, 전원을 켠 뒤 프로브로 측정해요</text>';
+      s += '<text x="34" y="72" font-size="11" fill="#4a5568">부품 자리: ' + parts.length + '곳 · 꽂은 부품 ' + st.placed.length + '/' + parts.length + '</text>';
+      parts.forEach(([pk, pn, pt], i) => {
+        const c = cell(i), placed = st.placed.includes(pk), fp = pk === 'fnd' && cnt;
+        let g = `<g data-drop="fp.${pk}">`;
+        if(!placed){
+          g += `<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="8" fill="#fff" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4"/><text x="${c.x + c.w / 2}" y="${c.y + c.h / 2 - 4}" text-anchor="middle" font-size="12" fill="#64748b">${esc(pn.split(' ')[0])} 자리</text><text x="${c.x + c.w / 2}" y="${c.y + c.h / 2 + 13}" text-anchor="middle" font-size="10" fill="#94a3b8">${esc(nm(pt))} 꽂는 곳</text>`;
+        } else {
+          g += `<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="8" fill="#e6f4ef" stroke="#0b7a70" stroke-width="2"/>`;
+          if(pt === 'ic') g += `<path d="M${c.x + 16} ${c.y + 1} a8 8 0 0 0 16 0" fill="#fff" stroke="#0b7a70" stroke-width="2"/><text x="${c.x + c.w / 2}" y="${c.y + c.h / 2 + 2}" text-anchor="middle" font-size="12" font-weight="700" fill="#14213d">${esc(pn)}</text><text x="${c.x + c.w / 2}" y="${c.y + c.h - 8}" text-anchor="middle" font-size="10" fill="#0b7a70">노치 위 ▲</text>`;
+          else if(pt === 'fnd'){
+            const dig = on ? String(Math.floor(Date.now() / 500) % 10) : '8';
+            g += `<text x="${c.x + c.w / 2}" y="${c.y + c.h / 2 + 16}" text-anchor="middle" font-size="40" font-weight="800" fill="${on ? '#c0392b' : '#64748b'}">${dig}</text><text x="${c.x + c.w - 8}" y="${c.y + c.h - 6}" text-anchor="end" font-size="9" fill="#0b7a70">핀1 ▼</text>`;
+          } else if(pt === 'led'){
+            g += `<circle cx="${c.x + c.w / 2}" cy="${c.y + c.h / 2 - 4}" r="14" fill="${on ? '#e74c3c' : '#dde3ea'}" stroke="#14213d" stroke-width="2"/><text x="${c.x + c.w / 2}" y="${c.y + c.h - 8}" text-anchor="middle" font-size="10" fill="#0b7a70">+ 오른쪽 →</text>`;
+          } else if(pt === 'motor'){
+            const a = on ? (Date.now() / 6) % 360 : 0;
+            g += `<g transform="rotate(${a.toFixed(0)} ${c.x + c.w / 2} ${c.y + c.h / 2})"><circle cx="${c.x + c.w / 2}" cy="${c.y + c.h / 2}" r="18" fill="#e2e8f0" stroke="#14213d" stroke-width="2"/><path d="M${c.x + c.w / 2} ${c.y + c.h / 2 - 18} L${c.x + c.w / 2} ${c.y + c.h / 2 + 18} M${c.x + c.w / 2 - 18} ${c.y + c.h / 2} L${c.x + c.w / 2 + 18} ${c.y + c.h / 2}" stroke="#14213d" stroke-width="2.5"/></g><text x="${c.x + c.w / 2}" y="${c.y + c.h - 8}" text-anchor="middle" font-size="10" fill="${on ? '#1d7a42' : '#64748b'}">${on ? '회전 ●' : '정지'}</text>`;
+          } else {
+            g += `<text x="${c.x + c.w / 2}" y="${c.y + c.h / 2 + 2}" text-anchor="middle" font-size="12" font-weight="700" fill="#14213d">${esc(pn)}</text><text x="${c.x + c.w / 2}" y="${c.y + c.h - 8}" text-anchor="middle" font-size="10" fill="#0b7a70">꽂음 ✓</text>`;
+          }
+        }
+        s += g + '</g>';
+      });
+      // probe points
+      const pts = [['pt.tp', 'TP'], ['pt.vcc', 'VCC'], ['pt.gnd', 'GND'], ['pt.q', cnt ? 'QA(12)' : 'X(3)']];
+      pts.forEach(([key, lb], i) => {
+        const x = 90 + i * 150, y = 466, sel = st.lastMeas && st.lastMeas.key === key;
+        s += `<g data-k="${key}" data-act="probe" tabindex="0" role="button" aria-label="${lb} 측정점" class="kprobe"><circle cx="${x}" cy="${y}" r="20" fill="rgba(0,0,0,0)"/><circle cx="${x}" cy="${y}" r="13" fill="${sel ? '#2b6cb0' : '#fff'}" stroke="#14213d" stroke-width="2"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="10" font-weight="${sel ? '700' : '400'}" fill="${sel ? '#fff' : '#14213d'}">${lb}</text></g>`;
+      });
+      return s + '</svg>';
+    },
+    tray(st){ const need = parts.find(q => !st.placed.includes(q[0])); return parts.filter(p => !st.placed.includes(p[0])).map(([pk, pn]) => ({key: 'part.' + pk, n: pn, next: need && need[0] === pk})); },
+    hint(st){
+      if(st.placed.length < parts.length) return `만능기판의 같은 이름 자리로 부품을 끌어다 꽂아요. (${st.placed.length}/${parts.length}) IC는 노치가 위, LED는 +가 오른쪽이에요.`;
+      if(!st.pwr) return '부품을 다 꽂았어요. 「전원 공급 (VCC 5.2 V)」을 켜요.';
+      if(st.measured.tpF == null) return '계측기를 골라 TP(발진 출력)를 눌러 주파수를 재요.';
+      if(st.measured.vcc == null) return 'VCC 측정점을 눌러 전원 전압(5.2 V)을 확인해요.';
+      return 'FND·LED·모터 동작까지 확인했어요. 채점해 보세요.';
+    },
+    act(st, {key, verb, val}){
+      if(key.startsWith('part.')){
+        const pk = key.slice(5), P = parts.find(q => q[0] === pk); if(!P) return '';
+        if(st.placed.includes(pk)) return '이미 꽂은 부품이에요.';
+        if(verb === 'drop' && val !== 'fp.' + pk) return '부품 이름과 같은 자리(점선 칸)에 놓아 주세요.';
+        if(orientOf(P[2]) && st.orient === 'down'){
+          if(P[2] === 'ic') return 'IC 노치가 아래를 향해요. 「정방향(노치 위)」으로 돌려서 꽂아요.';
+          if(P[2] === 'led') return 'LED 극성이 반대예요. 다리 긴 쪽(+)이 오른쪽으로 가게 꽂아요.';
+          return 'FND 핀 1(소수점) 방향이 반대예요. 180° 돌려서 꽂아요.';
+        }
+        st.placed.push(pk); return `✓ ${P[1]} 꽂음 (${st.placed.length}/${parts.length})`;
+      }
+      if(key.startsWith('pt.')){
+        if(!st.pwr) return '전원을 먼저 켜요. (전원이 없으면 0 V예요)';
+        if(st.placed.length < parts.length) return '부품을 모두 꽂은 뒤 측정해요.';
+        const m = st.meter, id = key.slice(3);
+        const fTxt = f => f >= 1000 ? (f / 1000).toFixed(2) + ' kHz' : f + ' Hz';
+        let r;
+        if(id === 'tp'){ if(m === 'v') r = {v: '2.60', u: 'V (평균)'}; else r = {v: fTxt(oscF), u: m === 's' ? '(오실로스코프 주기 ' + (1000 / oscF).toFixed(2) + ' ms)' : ''}; if(m !== 'v') st.measured.tpF = oscF; }
+        else if(id === 'vcc'){ if(m === 'f') r = {v: '0', u: 'Hz (직류라 주파수 없음)'}; else r = {v: '5.20', u: 'V'}; if(m !== 'f') st.measured.vcc = 5.2; }
+        else if(id === 'gnd'){ if(m === 'f') r = {v: '0', u: 'Hz'}; else r = {v: '0.00', u: 'V'}; }
+        else if(id === 'q'){ if(m === 'v') r = {v: (1.2 + 0.6 * (Math.floor(Date.now() / 400) % 2)).toFixed(2), u: 'V (펄스)'}; else r = {v: fTxt(cnt ? oscF / 10 : oscF), u: ''}; if(m !== 'v') st.measured.qF = cnt ? oscF / 10 : oscF; }
+        st.lastMeas = {key, at: ({tp: 'TP (발진 출력)', vcc: 'VCC (5.2 V)', gnd: 'GND', q: cnt ? 'QA(12)' : 'X(3)'})[id], ...r};
+        return `${st.lastMeas.at} 측정: ${r.v} ${r.u}`;
+      }
+      return '';
+    },
+    read(st){ const mn = ({v: '멀티미터 DC 전압', f: '멀티미터 주파수', s: '오실로스코프'})[st.meter]; return [{l: '계측기', v: mn}, {l: '측정점', v: st.lastMeas ? st.lastMeas.at : '—'}, {l: '측정값', v: st.lastMeas ? st.lastMeas.v + ' ' + st.lastMeas.u : '—'}]; },
+    tick(st){ return !!st.pwr && st.placed.length === parts.length; }, tickMs: 420,
+    tasks: [
+      {k:'e1', label:'만능기판에 부품 모두 꽂기(IC 노치 위 · LED 극성 · FND 방향)', when: st => st.placed.length === parts.length},
+      {k:'e2', label:'전원 ON (VCC 5.2 V) 후 FND·LED·모터 동작 확인', when: st => !!st.pwr && st.placed.length === parts.length},
+      {k:'e3', label:'TP(발진 출력) 주파수 측정', when: st => st.measured.tpF != null},
+      {k:'e4', label:'VCC 전압(5.2 V) 측정', when: st => st.measured.vcc != null},
+      {k:'e5', label:'QA / X 출력 주파수 측정', when: st => st.measured.qF != null}
+    ],
+    tasksDone: '부품을 꽂고 전원 ON 후 계측기 프로브로 주파수·전압을 측정했어요.',
+    grade(st){ const ok = st.placed.length === parts.length && !!st.pwr && st.measured.tpF != null && st.measured.vcc != null; return [{ok, msg: ok ? '만능기판 조립과 멀티미터·오실로스코프 측정을 마쳤어요.' : `부품 ${st.placed.length}/${parts.length} · 전원 ${st.pwr ? 'ON' : 'OFF'} · 측정 ${Object.keys(st.measured).length}항목`}]; }
+  };
+}
+
+/* ---------- 5. 신재생에너지(태양광) · 차광막·어레이·프로브 측정 작업대 ---------- */
+function solarKit(k){
+  const MOD = {voc: 21.5, isc: 5.2};
+  const cfg = {s2p2: {n: '2직렬 × 2병렬', voc: MOD.voc * 2, isc: MOD.isc * 2}, s4: {n: '4직렬', voc: MOD.voc * 4, isc: MOD.isc}, p4: {n: '4병렬', voc: MOD.voc, isc: MOD.isc * 4}};
+  return {
+    title: '태양광 발전설비 작업대', tab: '⑤ 차광막·프로브 측정',
+    init(st){ if(st.shade == null) st.shade = false; if(!st.cfg) st.cfg = 's4'; if(st.sun == null) st.sun = 1000; if(st.meter == null) st.meter = 'v'; if(!st.measured) st.measured = {}; if(!st.lastMeas) st.lastMeas = null; if(!st.leads) st.leads = 'ok'; },
+    controls: [
+      {k:'shade', t:'toggle', label:'차광막 덮기', onT:'덮음 (빛 차단)', offT:'벗김 (빛 받음)'},
+      {k:'cfg', t:'choice', label:'모듈 어레이 결선', opts:[['s2p2','2직렬 × 2병렬'],['s4','4직렬'],['p4','4병렬']]},
+      {k:'leads', t:'choice', label:'프로브 극성', opts:[['ok','빨간 리드 → + (정상)'],['rev','빨간 리드 → − (반대)']]},
+      {k:'meter', t:'choice', label:'계측기', opts:[['v','멀티미터 DC 전압(Voc)'],['a','멀티미터 DC 전류(Isc)'],['ir','절연저항계(메거)'],['gr','접지저항계']]}
+    ],
+    svg(st){
+      const C = cfg[st.cfg], lit = !st.shade, irr = lit ? st.sun / 1000 : 0;
+      const voc = +(C.voc * irr).toFixed(1), isc = +(C.isc * irr).toFixed(1);
+      let s = wsSvgOpen('0 0 760 400', '태양광 발전설비 작업대') + '<rect x="0" y="0" width="760" height="400" rx="12" fill="#fbfdfd" stroke="#d3dae3"/>';
+      s += '<text x="20" y="26" font-size="14" font-weight="700" fill="#14213d">모듈 어레이 작업대 — 차광막·직병렬·계측기 프로브</text>';
+      // sun
+      s += `<circle cx="700" cy="70" r="22" fill="${lit ? '#f6c343' : '#cbd5e1'}" stroke="#b7791f"/>`;
+      for(let i = 0; i < 4; i++){ const x = 80 + i * 150, y = 70;
+        s += `<rect x="${x}" y="${y}" width="120" height="80" rx="6" fill="#1e3a5f" stroke="#14213d" stroke-width="2"/><path d="M${x} ${y + 26} H${x + 120} M${x} ${y + 52} H${x + 120} M${x + 40} ${y} V${y + 80} M${x + 80} ${y} V${y + 80}" stroke="#7fb3d5" stroke-width="1.4"/>`;
+      }
+      // array wiring
+      const series = st.cfg !== 'p4';
+      s += `<path d="M200 90 H230 V60 H320 V90" fill="none" stroke="#c0392b" stroke-width="2.4"/>` + `<path d="M500 90 H530 V60 H560" fill="none" stroke="#2b6cb0" stroke-width="2.4"/>`;
+      if(st.shade) s += '<rect x="70" y="60" width="640" height="100" rx="8" fill="#334155" opacity=".86"/><text x="390" y="118" text-anchor="middle" font-size="20" font-weight="800" fill="#f8fafc">차광막 덮음 — 빛 차단</text>';
+      s += `<text x="40" y="196" font-size="12" fill="#14213d">어레이 결선: ${C.n}${series ? ' (직렬 → 전압 ↑)' : ' (병렬 → 전류 ↑)'} · 일사량 ${st.shade ? 0 : st.sun} W/m²</text>`;
+      // meter box
+      s += `<rect x="40" y="220" width="270" height="120" rx="10" fill="#111827" stroke="#0b1220"/><text x="56" y="244" font-size="11" fill="#93c5fd">${({v:'멀티미터 DC 전압',a:'멀티미터 DC 전류',ir:'절연저항계(메거)',gr:'접지저항계'})[st.meter]}</text>`;
+      s += `<text x="56" y="286" font-size="26" font-weight="800" fill="#a7f3d0">${st.lastMeas ? esc(String(st.lastMeas.v)) + ' ' + esc(String(st.lastMeas.u)) : '----'}</text><text x="56" y="318" font-size="12" fill="#e5e7eb">${st.lastMeas ? esc(st.lastMeas.at) : '측정점을 눌러 측정'}</text>`;
+      // array display readout
+      s += `<rect x="330" y="220" width="390" height="120" rx="10" fill="#f8fafc" stroke="#d3dae3"/><text x="346" y="244" font-size="12" fill="#4a5568">어레이 이론값 (1모듈 Voc ${MOD.voc} V · Isc ${MOD.isc} A)</text><text x="346" y="276" font-size="16" font-weight="700" fill="#14213d">Voc ${voc.toFixed(1)} V · Isc ${isc.toFixed(1)} A</text><text x="346" y="306" font-size="11" fill="#4a5568">직렬: 전압 더함 · 병렬: 전류 더함 · 차광 시 0</text>`;
+      // probe points
+      const pts = [['p.dc', '어레이 DC+'], ['p.dcm', '어레이 DC−'], ['p.pe', '접속함 PE'], ['p.rod', '접지봉']];
+      pts.forEach(([key, lb], i) => { const x = 100 + i * 170, y = 376, sel = st.lastMeas && st.lastMeas.key === key; s += `<g data-k="${key}" data-act="probe" tabindex="0" role="button" aria-label="${lb}" class="kprobe"><circle cx="${x}" cy="${y}" r="20" fill="rgba(0,0,0,0)"/><circle cx="${x}" cy="${y}" r="13" fill="${sel ? '#2b6cb0' : '#fff'}" stroke="#14213d" stroke-width="2"/><text x="${x + 20}" y="${y + 4}" font-size="11" fill="#14213d">${lb}</text></g>`; });
+      return s + '</svg>';
+    },
+    hint(st){
+      if(st.measured.voc == null && !st.shade) return '① 차광막을 덮어 Voc가 0 V가 되는지 먼저 확인해요.';
+      if(st.measured.zero == null) return '차광막을 덮은 상태에서 멀티미터 DC 전압으로 어레이 DC+를 눌러 0 V를 확인해요.';
+      if(st.shade) return '차광막을 벗기고 어레이 결선을 도면(2직렬 × 2병렬)으로 맞춰요.';
+      if(st.measured.voc == null || st.measured.isc == null) return '결선을 2직렬 × 2병렬로 두고 Voc(전압)와 Isc(전류)를 각각 측정해요.';
+      if(st.measured.ir == null) return 'DC 차단기를 OFF한 뒤 메거로 절연저항을 측정해요.';
+      if(st.measured.gr == null) return '접지저항계로 접지봉–대지를 측정해요(10 Ω 이하).';
+      return '차광·결선·측정을 모두 마쳤어요. 채점해 보세요.';
+    },
+    act(st, {key}){
+      if(!key.startsWith('p.')) return '';
+      const id = key.slice(2), m = st.meter, lit = !st.shade, C = cfg[st.cfg], irr = lit ? st.sun / 1000 : 0;
+      let r = null;
+      if(id === 'dc' || id === 'dcm'){
+        if(m === 'v'){ let v = +(C.voc * irr).toFixed(1); if(st.leads === 'rev') v = -v; r = {v: v.toFixed(1), u: 'V'};
+          if(!lit){ if(st.measured.zero == null || st.measured.zeroCfg !== st.cfg) st.measured.zero = v; st.measured.zeroCfg = st.cfg; }
+          else if(st.cfg === 's2p2'){ st.measured.voc = v; if(st.leads === 'rev') st.measured.rev = true; } }
+        else if(m === 'a'){ let a = +(C.isc * irr).toFixed(1); if(st.leads === 'rev') a = -a; r = {v: a.toFixed(1), u: 'A'}; if(lit && st.cfg === 's2p2') st.measured.isc = a; }
+        else return 'Voc·Isc는 멀티미터 DC 전압/전류로 측정해요.';
+      } else if(id === 'pe'){ if(m !== 'ir') return '외함 PE는 절연저항계(메거)로 DC–대지 절연저항을 측정해요.'; r = {v: '12.4', u: 'MΩ'}; st.measured.ir = 12.4; }
+      else if(id === 'rod'){ if(m !== 'gr') return '접지봉–대지는 접지저항계(3점법)로 측정해요.'; r = {v: '6.2', u: 'Ω'}; st.measured.gr = 6.2; }
+      if(!r) return '';
+      st.lastMeas = {key, at: ({dc:'어레이 DC+', dcm:'어레이 DC−', pe:'접속함 PE–대지', rod:'접지봉–대지'})[id], ...r};
+      return `${st.lastMeas.at} 측정: ${r.v} ${r.u}` + (st.leads === 'rev' && (id === 'dc' || id === 'dcm') && (m === 'v' || m === 'a') ? ' — 값이 −예요. 빨간 리드가 −에 물려 있어요(극성 반대).' : '');
+    },
+    read(st){ return [{l:'결선', v: cfg[st.cfg].n}, {l:'차광막', v: st.shade ? '덮음' : '벗김'}, {l:'측정점', v: st.lastMeas ? st.lastMeas.at : '—'}, {l:'측정값', v: st.lastMeas ? st.lastMeas.v + ' ' + st.lastMeas.u : '—'}]; },
+    tasks: [
+      {k:'s1', label:'차광막 덮기 → 어레이 DC+에서 Voc 0 V 확인', when: st => st.measured.zero != null},
+      {k:'s2', label:'차광막 벗기고 어레이를 2직렬 × 2병렬로 결선', when: st => !st.shade && st.cfg === 's2p2'},
+      {k:'s3', label:'멀티미터로 개방전압 Voc 측정 (2직렬 → 43.0 V)', when: st => st.measured.voc != null && st.cfg === 's2p2'},
+      {k:'s4', label:'멀티미터로 단락전류 Isc 측정 (2병렬 → 10.4 A)', when: st => st.measured.isc != null && st.cfg === 's2p2'},
+      {k:'s5', label:'메거로 절연저항 측정 (1 MΩ 이상 합격)', when: st => st.measured.ir != null},
+      {k:'s6', label:'접지저항계로 접지저항 측정 (10 Ω 이하 합격)', when: st => st.measured.gr != null}
+    ],
+    tasksDone: '차광막 확인 → 어레이 결선 → Voc·Isc·절연·접지저항 측정까지 마쳤어요.',
+    grade(st){ const ok = !!(st.measured.voc != null && st.measured.isc != null && st.measured.ir != null && st.measured.gr != null); return [{ok, msg: ok ? '태양광 어레이 결선과 계측기 측정(개방전압·단락전류·절연저항·접지저항)을 마쳤어요.' : '아직 측정하지 않은 항목이 있어요.'}]; }
+  };
+}
+
+/* ---------- 6. 공조냉동기계기능사 · 동관 재단·R24 벤딩·확관 작업대 ---------- */
+function hvacKit(form){
+  const F = HVAC_FORMS[form];
+  const LEN = form === 1 ? {p38: 1300, p12: 410} : {p38: 835, p12: 410};
+  return {
+    title: `동관 작업대 (${form}형 · 재단·R24 벤딩·확관)`, tab: '⑤ 동관 재단·굽힘·확관',
+    init(st){ if(!st.pipe) st.pipe = 'p38'; if(st.len == null) st.len = 1200; if(st.cut == null) st.cut = false; if(!st.angle) st.angle = '90'; if(!st.dir) st.dir = 'up'; if(st.bent == null) st.bent = false; if(st.flare == null) st.flare = false; if(!st.seen) st.seen = {}; },
+    controls: [
+      {k:'pipe', t:'choice', label:'고를 동관', opts:[['p38','3/8" 동관 (R24 굽힘)'],['p12','1/2" 동관 (후레아)']], act: st => { st.cut = false; st.bent = false; st.flare = false; return ''; }},
+      {k:'len', t:'range', min: 300, max: 1400, step: 5, label:'자를 대고 재단 길이를 정해요', unit:'mm', act: st => { st.cut = false; }},
+      {k:'cutBtn', t:'btn', label:'동관 커터로 절단', act: st => { const t = LEN[st.pipe]; if(Math.abs(st.len - t) <= 10){ st.cut = true; st.cutLen = st.len; return `✓ ${st.pipe === 'p38' ? '3/8"' : '1/2"'} 동관 ${st.len} mm 절단 — 도면 치수 ${t} mm와 ±10 mm 안이에요.`; } return `절단 길이가 ${st.len} mm예요. 도면 치수(${t} mm)와 ±10 mm를 넘으면 실격이에요.`; }},
+      {k:'angle', t:'choice', label:'R24 벤더 굽힘 각도', opts:[['45','45°'],['90','90°'],['135','135°'],['180','180°']]},
+      {k:'dir', t:'choice', label:'굽힘 방향', opts:[['up','위로 굽힘'],['down','아래로 굽힘']]},
+      {k:'bendBtn', t:'btn', label:'R24 벤더로 굽히기', act: st => { if(!st.cut) return '먼저 동관을 도면 길이로 절단해요.'; if(st.angle !== '90'){ st.bent = false; return `굽힘 각도가 ${st.angle}°예요. 도면의 굽힘 각도는 90°이고 안쪽 반지름은 R24예요.`; } st.bent = true; st.bentDir = st.dir; st.seen.bend = true; return '✓ R24 벤더로 90° 굽힘 — 안쪽 반지름 24 mm 유지, 찌그러짐 없음.'; }},
+      {k:'flareBtn', t:'btn', label:'동관 끝 확관(후레아 가공)', act: st => { if(!st.cut) return '먼저 절단해요.'; st.flare = true; return '✓ 확관(후레아) 가공 — 끝이 나팔 모양으로 벌어졌어요. 느슨한 너트를 먼저 끼우는 것을 잊지 마세요.'; }}
+    ],
+    svg(st){
+      const x0 = 70, x1 = 660, y = 250, mmpx = (x1 - x0) / 1400;
+      let s = wsSvgOpen('0 0 760 400', '동관 작업대') + '<rect x="0" y="0" width="760" height="400" rx="12" fill="#fbfdfd" stroke="#d3dae3"/>';
+      s += `<text x="20" y="26" font-size="14" font-weight="700" fill="#14213d">${st.pipe === 'p38' ? '3/8" 연질 동관 (R24)' : '1/2" 연질 동관 (후레아)'} — 재단 ${st.cut ? st.cutLen + ' mm' : '—'} · 도면 길이 ${LEN[st.pipe]} mm</text>`;
+      // ruler
+      s += `<line x1="${x0}" y1="${y - 44}" x2="${x1}" y2="${y - 44}" stroke="#14213d" stroke-width="1.5"/>`;
+      for(let mm = 0; mm <= 1400; mm += 100) s += `<line x1="${x0 + mm * mmpx}" y1="${y - 50}" x2="${x0 + mm * mmpx}" y2="${y - 38}" stroke="#14213d"/><text x="${x0 + mm * mmpx}" y="${y - 54}" text-anchor="middle" font-size="10" fill="#4a5568">${mm}</text>`;
+      const L = st.cut ? st.cutLen : st.len, ex = x0 + L * mmpx;
+      // pipe (copper)
+      if(!st.bent){
+        s += `<rect x="${x0}" y="${y - 9}" width="${ex - x0}" height="18" rx="9" fill="#d98c4a" stroke="#7c3f13" stroke-width="2"/>`;
+        if(st.flare) s += `<path d="M${ex} ${y - 9} L ${ex + 22} ${y - 20} L ${ex + 22} ${y + 20} L ${ex} ${y + 9} Z" fill="#e6a15e" stroke="#7c3f13" stroke-width="2"/>`;
+      } else {
+        const bx = x0 + (L - 120) * mmpx;
+        const d = st.bentDir === 'up' ? -1 : 1;
+        s += `<path d="M${x0} ${y} H ${bx} A 58 58 0 0 ${st.bentDir === 'up' ? 0 : 1} ${bx + 58} ${y + d * 58} V ${y + d * 180}" fill="none" stroke="#d98c4a" stroke-width="18" stroke-linecap="round"/><path d="M${x0} ${y} H ${bx} A 58 58 0 0 ${st.bentDir === 'up' ? 0 : 1} ${bx + 58} ${y + d * 58} V ${y + d * 180}" fill="none" stroke="#f0b27a" stroke-width="6" stroke-linecap="round"/>`;
+        s += `<circle cx="${bx + 58}" cy="${y + d * 58}" r="30" fill="none" stroke="#7c3f13" stroke-dasharray="4 3"/><text x="${bx + 100}" y="${y + d * 58 + 4}" font-size="11" fill="#7c3f13">R24 굽힘${st.bentDir === 'up' ? '↑' : '↓'} 90°</text>`;
+        if(st.flare) s += `<path d="M${bx + 58} ${y + d * 180} L ${bx + 58 + 22} ${y + d * 200} L ${bx - 22 + 58} ${y + d * 200} L ${bx + 58} ${y + d * 180} Z" fill="#e6a15e" stroke="#7c3f13" stroke-width="2"/>`;
+      }
+      s += `<text x="${x0 + 6}" y="${y + 40}" font-size="11" fill="#4a5568">연질 동관 · 굽힘부 찌그러짐 금지 · 치수오차 ±10 mm 초과 실격</text>`;
+      return s + '</svg>';
+    },
+    hint(st){
+      if(!st.cut) return `자를 대고 ${st.pipe === 'p38' ? '3/8"' : '1/2"'} 동관을 도면 길이(${LEN[st.pipe]} mm)에 맞춰 절단해요.`;
+      if(!st.bent) return 'R24 벤더로 굽힘 각도 90°를 골라 굽혀요.';
+      if(!st.flare) return '동관 끝을 확관(후레아)해요. ④ 운전·측정에서 땜·후레아 접속·기밀시험까지 이어요.';
+      return '재단·굽힘·확관을 마쳤어요. ④ 운전·측정으로 이어서 채점해요.';
+    },
+    act(st, {key, verb, val}){
+      if(key === 'part.die') return '';
+      return '';
+    },
+    tray(){ return []; },
+    tasks: [
+      {k:'h1', label:'3/8" 동관을 도면 길이로 절단 (치수오차 ±10 mm)', when: st => st.cut && st.pipe === 'p38' && Math.abs((st.cutLen || 0) - LEN.p38) <= 10},
+      {k:'h2', label:'R24 벤더로 90° 굽힘', when: st => !!st.bent && st.bentDir != null},
+      {k:'h3', label:'동관 끝 확관(후레아 가공)', when: st => !!st.flare}
+    ],
+    tasksDone: '동관 재단·R24 벤딩·확관을 마쳤어요.',
+    grade(st){ const ok = st.cut && st.pipe === 'p38' && Math.abs((st.cutLen || 0) - LEN.p38) <= 10 && st.bent && st.flare; return [{ok, msg: ok ? '동관을 도면 치수대로 절단하고 R24로 90° 굽혀 확관했어요.' : '동관 재단·굽힘·확관 중 남은 단계가 있어요.'}]; }
+  };
+}
+
+/* ---------- 7. 자동화설비 [시험1] · 도면 투상 배치 작업대 ---------- */
+function cadKit(no){
+  const d = AU_CAD[no - 1];
+  const views = [['front', '정면도'], ['top', '평면도'], ['side', '우측면도']];
+  const SLOT = {front: {x: 250, y: 230, w: 150, h: 110}, top: {x: 250, y: 90, w: 150, h: 110}, side: {x: 430, y: 230, w: 150, h: 110}};
+  const SNAME = {front: 'A 자리', top: 'B 자리', side: 'C 자리'};
+  return {
+    title: `도면 투상 배치 작업대 (도면 ${no} · ${d[1]})`, tab: '⑤ 투상 배치',
+    init(st){ if(!st.slot) st.slot = {front: '', top: '', side: ''}; if(!st.orders) st.orders = 0; },
+    svg(st){
+      let s = wsSvgOpen('0 0 760 480', '도면 투상 배치 작업대') + '<rect x="0" y="0" width="760" height="480" rx="12" fill="#fbfdfd" stroke="#d3dae3"/>';
+      // A3 frame 420x297 -> 1.2 px/mm
+      s += '<rect x="110" y="52" width="530" height="392" fill="#fff" stroke="#14213d" stroke-width="2.4"/><rect x="120" y="62" width="510" height="372" fill="none" stroke="#0ea5e9" stroke-width="1.6"/>';
+      s += '<text x="122" y="86" font-size="11" fill="#0ea5e9">윤곽선 420×297 · 중심 마크(하늘색 0.70 mm)</text>';
+      s += '<rect x="470" y="360" width="160" height="74" fill="none" stroke="#16a34a" stroke-width="1.4"/><text x="550" y="392" text-anchor="middle" font-size="11" fill="#16a34a">표제란 · 주서</text><text x="550" y="410" text-anchor="middle" font-size="10" fill="#16a34a">척도 1:1</text>';
+      Object.keys(SLOT).forEach(sk => {
+        const c = SLOT[sk], v = st.slot[sk];
+        if(!v) s += `<g data-drop="slot.${sk}"><rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="6 4" stroke-width="1.6"/><text x="${c.x + c.w / 2}" y="${c.y + c.h / 2 + 4}" text-anchor="middle" font-size="12" fill="#64748b">${SNAME[sk]}</text></g>`;
+        else s += `<g><rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="6" fill="#e6f4ef" stroke="#0b7a70" stroke-width="2"/><text x="${c.x + c.w / 2}" y="${c.y + c.h / 2 + 4}" text-anchor="middle" font-size="13" font-weight="700" fill="#14213d">${views.find(q => q[0] === v)[1]}</text></g>`;
+      });
+      s += `<text x="380" y="474" text-anchor="middle" font-size="11" fill="#4a5568">도면 ${no}(${esc(d[1])}): ${esc(d[2])}</text>`;
+      return s + '</svg>';
+    },
+    tray(st){ return views.filter(([k]) => !Object.values(st.slot).includes(k)).map(([k, n]) => ({key: 'view.' + k, n, next: false})); },
+    hint(st){ return Object.values(st.slot).some(v => !v) ? '도면의 세 투상(정면도·평면도·우측면도)을 제3각법 자리에 끌어다 놓아요. (평면도는 정면도 위, 우측면도는 정면도 오른쪽)' : '투상 배치를 마쳤어요. 아래 조건 문제와 함께 채점해요.'; },
+    act(st, {key, verb, val}){
+      if(!key.startsWith('view.')) return '';
+      const v = key.slice(5);
+      if(Object.values(st.slot).includes(v)) return '이미 놓은 투상이에요.';
+      const sk = verb === 'drop' ? String(val).replace('slot.', '') : null;
+      if(verb === 'drop' && !SLOT[sk]) return '도면의 빈 자리(A·B·C)에 놓아 주세요.';
+      if(verb === 'tap'){ const empty = Object.keys(st.slot).find(x => !st.slot[x]); if(!empty) return '놓을 자리가 없어요.'; st.slot[empty] = v; return `${views.find(q => q[0] === v)[1]}을(를) ${SNAME[empty]}에 놓았어요. 자리가 맞는지 제3각법으로 확인해요.`; }
+      if(sk !== v) return `제3각법 배치가 아니에요. ${views.find(q => q[0] === v)[1]}의 자리를 다시 생각해 봐요. (평면도는 정면도 위, 우측면도는 정면도 오른쪽)`;
+      st.slot[sk] = v; return `✓ ${views.find(q => q[0] === v)[1]} — ${SNAME[sk]}에 맞게 놓았어요.`;
+    },
+    tasks: [
+      {k:'c1', label:'제3각법으로 투상 배치: 정면도 중앙 · 평면도 위 · 우측면도 오른쪽', when: st => st.slot.front === 'front' && st.slot.top === 'top' && st.slot.side === 'side'}
+    ],
+    tasksDone: '제3각법 투상 배치를 맞췄어요.',
+    grade(st){ const ok = st.slot.front === 'front' && st.slot.top === 'top' && st.slot.side === 'side'; return [{ok, msg: ok ? '도면 420×297 윤곽선 안에 세 투상을 제3각법 자리대로 배치했어요.' : '투상 배치가 아직 도면과 달라요. 평면도는 정면도 위, 우측면도는 정면도 오른쪽이에요.'}]; }
+  };
+}
+(function(){
+  const byId = id => MISSIONS.find(m => m.id === id);
+  const attach = (id, K) => { const m = byId(id); if(!m) return; m.sim.board.kit = K; if(m.sim.board.picks && m.sim.board.picks.length) K.picks = m.sim.board.picks; };
+  for(let k = 1; k <= 6; k++) attach('ec-' + k, ecKit(k));
+  attach('so1', solarKit(1)); attach('so2', solarKit(2));
+  attach('hv1', hvacKit(1)); attach('hv2', hvacKit(2));
+  for(let no = 1; no <= 20; no++) attach('au-cad-' + String(no).padStart(2, '0'), cadKit(no));
+})();
 
 function pickStage(m){
   const tabs = h('div', {class:'chs', role:'group', 'aria-label':'고르기'}), slot = h('div');
