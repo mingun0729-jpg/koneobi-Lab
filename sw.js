@@ -1,4 +1,4 @@
-const CACHE_NAME = 'koneobi-lab-v9';
+const CACHE_NAME = 'koneobi-lab-v10';
 const ASSETS = [
   './',
   './index.html',
