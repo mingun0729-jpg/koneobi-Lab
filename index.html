@@ -24,7 +24,7 @@
 #webNo{position:fixed;z-index:2147483001;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;padding:16px;border-radius:14px;background:#fff;box-shadow:0 2px 20px rgba(0,0,0,.24);font-size:16px;line-height:1.5;color:#1f2328}#webNo button{display:block;width:100%;min-height:48px;margin-top:12px;border:0;border-radius:12px;background:#0b6b62;color:#fff;font:inherit;font-weight:600}</style>
 <script>
 /* 앱보다 먼저 있어야 하는 값: 몇 번째 빌드인지, AI 조교 주소, 새 버전 확인, 파일을 못 받았을 때 */
-window.LABWEB = {b:'97-09c28ed763', sa:navigator.standalone === true || matchMedia('(display-mode: standalone)').matches, ai:'https://koneobi-ai-worker.mingun29.workers.dev/tutor',
+window.LABWEB = {b:'97-1b920a2f1a', sa:navigator.standalone === true || matchMedia('(display-mode: standalone)').matches, ai:'https://koneobi-ai-worker.mingun29.workers.dev/tutor',
   check:async () => { try{ const r = await fetch('./version.json', {cache:'no-store'}), d = await r.json(); return +d.ver || 0; }catch(_){ return 0; } },
   no(){ if(document.getElementById('webNo')) return; const d = document.createElement('div'), b = document.createElement('button'); d.id = 'webNo'; d.setAttribute('role', 'alert'); d.textContent = '앱을 다 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.'; b.type = 'button'; b.textContent = '다시 열기'; b.onclick = () => location.reload(); d.append(b); document.body.append(d); }};
 if(LABWEB.sa) document.documentElement.classList.add('sa');
@@ -48,7 +48,7 @@ if(LABWEB.sa) document.documentElement.classList.add('sa');
   addEventListener('hashchange', wait); })();
 </script>
 <script src="./a/nd.c44ef6edf6.js" onerror="LABWEB.no()"></script>
-<script src="./a/app.b78bb1f10f.js" onerror="LABWEB.no()"></script>
+<script src="./a/app.d0e90672df.js" onerror="LABWEB.no()"></script>
 <script src="./a/pic.dd5b54abb1.js" onerror="LABWEB.no()"></script>
 <script>
 /* 웹판에만 있는 부분: 인터넷 없이 열기(서비스워커), 새 버전으로 바꾸기, 기록 지키기 */
