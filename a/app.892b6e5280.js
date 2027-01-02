@@ -8861,7 +8861,7 @@ function mtStep(s){
     if(a && b){ s.both += dt; if(V.c) s.vp[id] = 'c'; } else if(V.s === 1) s.vp[id] = a ? 'a' : 'b'; else if(V.c) s.vp[id] = a ? 'a' : b ? 'b' : 'c'; else if(a) s.vp[id] = 'a'; else if(b) s.vp[id] = 'b'; });
   const F = mtFlow(s.net, s.vp), C = mtCy(s.P); let mk = false;
   C.forEach(c => { const v0 = s.v[c], p0 = s.pos[c], v = F.v[c] || 0; let p = Math.max(0, Math.min(1, p0 + v*dt/s.stroke)); const mv = p === p0 ? 0 : v; s.pos[c] = p;
-    if(Math.sign(mv) !== Math.sign(v0)){ if(v0) s.log.push({t:s.t, c, d:Math.sign(v0), k:'e', p}); if(mv) s.log.push({t:s.t, c, d:Math.sign(mv), k:'s', p:p0, v:Math.abs(mv)}); mk = true; } s.v[c] = mv; });
+    if(Math.sign(mv) !== Math.sign(v0)){ if(v0) s.log.push({t:s.t, c, d:Math.sign(v0), k:'e', p:p0}); if(mv) s.log.push({t:s.t, c, d:Math.sign(mv), k:'s', p:p0, v:Math.abs(mv)}); mk = true; } s.v[c] = mv; });
   if(mk) s.tr.push([s.t, ...C.map(c => s.pos[c])]);
   return s;
 }
@@ -14512,8 +14512,8 @@ const CHECK = {
   }
 };
 
-const APP_VER = 94;
-const CHECKED = {ver:94, n:317};
+const APP_VER = 95;
+const CHECKED = {ver:95, n:317};
 const View = $('#view');
 function back(hash, t){ return h('a', {class:'back', href:'#' + hash}, '‹ ', t); }
 const HOME_ICON = {
@@ -18542,7 +18542,8 @@ const WR = (() => {
   const make = (id, seed) => { const g = gen(seed), R = (a, b, s = 1) => r4(a + Math.floor(g()*(Math.round((b - a)/s) + 1))*s), P = L => L[Math.floor(g()*L.length)], S = (L, m) => { const a = L.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(g()*(i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, m); }; for(let i = 0; i < 3; i++) g(); return {id, k:Q[id].k, ...Q[id].f(R, P, S)}; };
   const nz = t => String(t || '').toLowerCase().replace(/[\s·・\-–—_/,.'"「」()（）[\]]/g, '').replace(/(입니다|이에요|예요|이다|임)$/, '');
   const num = t => { const q = String(t || '').replace(/[−–—]/g, '-').replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 0xFEE0)).replace(/(\d),(?=\d{3}(?:\D|$))/g, '$1').match(/-?(?:\d+\.?\d*|\.\d+)/); return q ? parseFloat(q[0]) : null; };
-  const isW = (t, f) => { const a = nz(t); if(!a || f.ok.some(x => x[0] === '!' && a.includes(nz(x.slice(1))))) return false; return [f.m, ...f.ok.filter(x => x[0] !== '!')].some(x => { const k = nz(x), eq = x[0] === '='; return eq ? a === nz(x.slice(1)) : a === k || a === k + '색' || (k.length > 2 && a.includes(k) && a.length <= k.length + 7); }); };
+  const isA = (a, f) => { if(!a || f.ok.some(x => x[0] === '!' && a.includes(nz(x.slice(1))))) return false; return [f.m, ...f.ok.filter(x => x[0] !== '!')].some(x => { const k = nz(x), eq = x[0] === '='; return eq ? a === nz(x.slice(1)) : a === k || a === k + '색' || (k.length > 2 && a.includes(k) && a.length <= k.length + 7); }); };
+  const isW = (t, f) => { const s = String(t || '').replace(/^\s*답\s*[:：]/, ''), P = s.split(/[()（）]/).map(nz).filter(Boolean); return isA(nz(s), f) || (P.length > 1 && P.every(a => isA(a, f))); }; /* v95: 괄호 안팎의 이름이 모두 맞으면 맞아요 */
   const hitY = (t, L, used) => { const a = nz(t); if(a.length < 2) return -1; return L.findIndex((q, i) => !used.has(i) && q[1].every(g => g.some(k => a.includes(nz(k))))); };
   const cells = q => q.a.reduce((z, f) => z + (f.t === 'y' ? f.cnt : 1), 0);
   /* 1 %까지 맞다고 봐요. 둘째 자리에서 반올림한 것도 맞게 두되, 0.1보다 작은 값은 느슨해지지 않게 해요 */
