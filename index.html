@@ -24,12 +24,12 @@
 #webNo{position:fixed;z-index:2147483001;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;padding:16px;border-radius:14px;background:#fff;box-shadow:0 2px 20px rgba(0,0,0,.24);font-size:16px;line-height:1.5;color:#1f2328}#webNo button{display:block;width:100%;min-height:48px;margin-top:12px;border:0;border-radius:12px;background:#0b6b62;color:#fff;font:inherit;font-weight:600}</style>
 <script>
 /* 앱보다 먼저 있어야 하는 값: 몇 번째 빌드인지, AI 조교 주소, 새 버전 확인, 파일을 못 받았을 때 */
-window.LABWEB = {b:'93-280ff3df51', sa:navigator.standalone === true || matchMedia('(display-mode: standalone)').matches, ai:'https://koneobi-ai-worker.mingun29.workers.dev/tutor',
+window.LABWEB = {b:'93-3d060d42c0', sa:navigator.standalone === true || matchMedia('(display-mode: standalone)').matches, ai:'https://koneobi-ai-worker.mingun29.workers.dev/tutor',
   check:async () => { try{ const r = await fetch('./version.json', {cache:'no-store'}), d = await r.json(); return +d.ver || 0; }catch(_){ return 0; } },
   no(){ if(document.getElementById('webNo')) return; const d = document.createElement('div'), b = document.createElement('button'); d.id = 'webNo'; d.setAttribute('role', 'alert'); d.textContent = '앱을 다 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.'; b.type = 'button'; b.textContent = '다시 열기'; b.onclick = () => location.reload(); d.append(b); document.body.append(d); }};
 if(LABWEB.sa) document.documentElement.classList.add('sa');
 </script>
-<link rel="stylesheet" href="./a/app.f0fe218940.css" onerror="LABWEB.no()">
+<link rel="stylesheet" href="./a/app.77f7277dfd.css" onerror="LABWEB.no()">
 </head>
 <body>
 <div id="saTop" aria-hidden="true"></div>
@@ -42,13 +42,13 @@ if(LABWEB.sa) document.documentElement.classList.add('sa');
 <script>
 (() => { const D = document, B = D.body, v = D.getElementById('view');
   D.querySelectorAll('link[media=print]').forEach(l => { const f = () => { l.media = 'all'; }; if(l.sheet) f(); else l.addEventListener('load', f); });
-  const wait = () => { if(!D.getElementById('b0')) return; B.dataset.nv = /^#(m|free|do|quiz|hand|shop|mock|fix|fin|exam)-?/.test(location.hash) ? 'full' : 'page'; v.innerHTML = '<div class="n-pg nd" id="b0"><p class="n-b0m" role="status">준비하고 있어요</p></div>'; };
+  const wait = () => { if(!D.getElementById('b0')) return; B.dataset.nv = /^#(m|free|do|quiz|hand|shop|mock|fix|fin)-?/.test(location.hash) ? 'full' : 'page'; v.innerHTML = '<div class="n-pg nd" id="b0"><p class="n-b0m" role="status">준비하고 있어요</p></div>'; };
   B.dataset.nv = 'page'; let old = null; try{ old = localStorage.getItem('elab:v1'); }catch(_){}
   if(!/^#?(home)?$/.test(location.hash)) wait(); else if(old) D.querySelector('#b0 .n-hst').classList.add('n-b0o');
   addEventListener('hashchange', wait); })();
 </script>
 <script src="./a/nd.07ca429212.js" onerror="LABWEB.no()"></script>
-<script src="./a/app.b2c25231ac.js" onerror="LABWEB.no()"></script>
+<script src="./a/app.ef6fe6fd90.js" onerror="LABWEB.no()"></script>
 <script src="./a/pic.1d03d59fa1.js" onerror="LABWEB.no()"></script>
 <script>
 /* 웹판에만 있는 부분: 인터넷 없이 열기(서비스워커), 새 버전으로 바꾸기, 기록 지키기 */
