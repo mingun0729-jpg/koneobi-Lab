@@ -1419,7 +1419,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .n-sg{position:relative;min-height:0;overflow:hidden;background:linear-gradient(#ebe9e5,#dbd8d3)}
 .n-sg>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .n-sg>canvas:active{cursor:grabbing}
-.n-sg .n-ph{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#eef0f2}
+.n-sg .n-ph{position:absolute;inset:0;margin:0;min-height:0;width:100%;height:100%;object-fit:contain;background:#eef0f2}
 .n-ov{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .n-ov>*{position:absolute;left:0;top:0;will-change:transform}
 .n-ring{width:0;height:0;pointer-events:none}
