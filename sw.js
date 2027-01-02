@@ -1,6 +1,6 @@
 /* 커너비 Lab 서비스워커. tools/v91/web.pl이 만들어요(직접 고치지 않아요).
    한 번 연 앱을 인터넷 없이도 열리게 파일을 저장해 둬요. 파일 이름에 내용 표시가 붙어 있어서, 내용이 바뀌면 이름도 바뀌어요 */
-const B = '96-0f4373d302', CACHE = 'koneobi-lab-' + B, FILES = ['./', './a/app.fb079c1219.css', './a/nd.c423b9a1b2.js', './a/app.3714dd2001.js', './a/pic.dd5b54abb1.js', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
+const B = '97-09c28ed763', CACHE = 'koneobi-lab-' + B, FILES = ['./', './a/app.c8d6b6e7ea.css', './a/nd.c44ef6edf6.js', './a/app.b78bb1f10f.js', './a/pic.dd5b54abb1.js', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 const KIND = {js:/javascript/, css:/text\/css/};
 
 /* 설치: 새 버전의 파일을 모두 받은 다음에만 바꿔요. 하나라도 못 받으면 예전 버전을 그대로 써요 */
