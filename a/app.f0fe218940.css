@@ -2194,6 +2194,7 @@ details.simnote summary{min-height:44px}.dwcb .btn{min-height:42px}.res .lnk{min
 .n-mbf{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin-top:10px;padding:8px 2px;border:0;border-top:1px solid var(--ln);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .n-mbf span{flex:1;min-width:0}.n-mbf b{display:block;font-size:15px;font-weight:600}.n-mbf small{display:block;font-size:13.5px;color:var(--mut)}.n-mbf svg{flex:none;width:18px;height:18px;color:var(--mut)}
 @media (max-width:899px){.n-mbh .n-mbj button{min-height:46px}.n-mbh .n-mbf{min-height:48px;margin-top:6px}}
+/* v93 실전 시험 */
 .n-hst>.rxcd{grid-column:1/-1}.rxcd .rxic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:11px;background:var(--act);color:var(--ac)}.rxcd .rxic svg{width:26px;height:26px}.rxcd.on{border-color:var(--ac)}.rxcd.on .n-m small{color:var(--ac);font-weight:600}
 .n-pg>.rxcd{margin:4px 0 10px}
 .rxpg{width:100%;max-width:600px}.rxpg .n-ac{margin-top:18px}.rxpg .n-nt{margin-top:10px}.rxpg .n-sb{margin-top:10px;color:#3d454d;line-height:1.55}
